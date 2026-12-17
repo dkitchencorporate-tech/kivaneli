@@ -1133,7 +1133,7 @@
       }
 
       try {
-        const dropeaRes = await fetch('/api/dropea-catalog?action=list_shop_products');
+        const dropeaRes = await adminFetch('/api/dropea-catalog?action=list_shop_products');
         const dropeaData = await dropeaRes.json();
         dropeaShopItems = (dropeaData && dropeaData.data && dropeaData.data.items) || [];
       } catch (e) {
@@ -1627,8 +1627,11 @@
       box.innerHTML = '<div class="text-stone-400 text-[11px] p-2">Buscando...</div>';
 
       try {
-        const res = await fetch('/api/dropea-catalog?action=search_catalog&q=' + encodeURIComponent(q));
+        const res = await adminFetch('/api/dropea-catalog?action=search_catalog&q=' + encodeURIComponent(q));
         const data = await res.json();
+        if (!res.ok || data.success === false) {
+          throw new Error((data && data.error) || 'Error consultando el catálogo de Dropea');
+        }
         const items = (data && data.data && data.data.items) || [];
 
         if (!items.length) {
@@ -1801,9 +1804,8 @@
         // Link the product to the Dropea shop first (idempotent — Dropea just no-ops if
         // it's already linked) so orders for it always resolve to a real, shippable variant.
         if (payload.dropea_product_id && payload.dropea_variant_id) {
-          await fetch('/api/dropea-catalog?action=link_product', {
+          await adminFetch('/api/dropea-catalog?action=link_product', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               product_id: payload.dropea_product_id,
               variant_id: payload.dropea_variant_id,
