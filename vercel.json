@@ -5,12 +5,27 @@
     { "source": "/catalogo", "destination": "/catalogo.html" },
     { "source": "/producto", "destination": "/producto.html" },
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/blog", "destination": "/blog.html" }
+    { "source": "/blog", "destination": "/blog.html" },
+    { "source": "/api/admin-login", "destination": "/api/admin?route=login" },
+    { "source": "/api/admin-data", "destination": "/api/admin?route=data" },
+    { "source": "/api/admin-actions", "destination": "/api/admin?route=actions" },
+    { "source": "/api/admin-products", "destination": "/api/admin?route=products" },
+    { "source": "/api/dropea-catalog", "destination": "/api/admin?route=dropea-catalog" },
+    { "source": "/api/dropea-order", "destination": "/api/orders?route=cod" },
+    { "source": "/api/create-checkout-session", "destination": "/api/orders?route=stripe" },
+    { "source": "/api/products", "destination": "/api/public?route=products" },
+    { "source": "/api/customer-actions", "destination": "/api/public?route=customer" },
+    { "source": "/api/stripe-webhook", "destination": "/api/webhooks?source=stripe" },
+    { "source": "/api/dropea-webhook", "destination": "/api/webhooks?source=dropea" }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
@@ -20,12 +35,20 @@
           "value": "DENY"
         },
         {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
-        },
-        {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(self)"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://connect.facebook.net https://analytics.tiktok.com https://www.googletagmanager.com https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https://*.public.blob.vercel-storage.com https://*.blob.vercel-storage.com https://*.dropea.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.tiktok.com https://www.facebook.com https://connect.facebook.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; object-src 'none'; upgrade-insecure-requests"
         }
       ]
     },
@@ -54,17 +77,25 @@
       ]
     },
     {
-      "source": "/(catalogo|producto|checkout|admin|blog|seguimiento)",
+      "source": "/(catalogo|producto|checkout|blog|seguimiento)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(admin|admin\\.html)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
       ]
     }
   ],
   "functions": {
-    "api/dropea-order.js": { "maxDuration": 30 },
-    "api/stripe-webhook.js": { "maxDuration": 30 }
+    "api/admin.js": { "maxDuration": 30 },
+    "api/orders.js": { "maxDuration": 30 },
+    "api/webhooks.js": { "maxDuration": 30 }
   },
   "crons": [
-    { "path": "/api/admin-actions?action=check_stock_alerts", "schedule": "0 8 * * *" }
+    { "path": "/api/admin?route=actions&action=check_stock_alerts", "schedule": "0 8 * * *" }
   ]
 }

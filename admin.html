@@ -102,14 +102,14 @@
         <p class="text-xs text-stone-500 font-medium">Panel Administrativo de Alta Seguridad</p>
       </div>
 
-      <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-left">
+      <form id="loginStepForm" onsubmit="handleAdminLogin(event)" class="space-y-4 text-left">
         <div>
           <label class="text-xs font-bold text-stone-700">Correo</label>
-          <input type="email" id="adminEmail" required value="beauty@kivaneli.es" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-xs focus:border-[#D48B80] outline-none bg-white font-medium">
+          <input type="email" id="adminEmail" required placeholder="correo@kivaneli.es" autocomplete="username" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-xs focus:border-[#D48B80] outline-none bg-white font-medium">
         </div>
         <div>
           <label class="text-xs font-bold text-stone-700">Contraseña de Administrador</label>
-          <input type="password" id="adminPass" required placeholder="••••••••••••" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-xs focus:border-[#D48B80] outline-none bg-white font-medium">
+          <input type="password" id="adminPass" required placeholder="••••••••••••" autocomplete="current-password" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-xs focus:border-[#D48B80] outline-none bg-white font-medium">
         </div>
         
         <p id="authError" class="text-xs text-rose-600 font-bold hidden text-center"></p>
@@ -119,6 +119,27 @@
           <span>ACCEDER AL PANEL DE GESTIÓN</span>
         </button>
       </form>
+
+      <div id="otpStepBox" class="hidden space-y-4 text-left">
+        <div class="rounded-2xl bg-[#FAF7F2] border border-[#D48B80]/30 p-3.5 text-center">
+          <p class="text-[11px] font-bold text-[#B86B60] uppercase tracking-wider">Verificación en 2 pasos (2FA)</p>
+          <p id="otpInfoText" class="text-xs text-stone-600 mt-1">Hemos enviado un código de 6 dígitos a tu correo.</p>
+        </div>
+        <form id="otpStepForm" onsubmit="handleVerifyOtp(event)" class="space-y-4">
+          <div>
+            <label class="text-xs font-bold text-stone-700">Código OTP (6 dígitos)</label>
+            <input type="text" id="adminOtpCode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-center font-mono text-lg tracking-[0.45em] font-bold focus:border-[#D48B80] outline-none bg-white">
+          </div>
+          <p id="otpError" class="text-xs text-rose-600 font-bold hidden text-center"></p>
+          <button type="submit" class="w-full bg-[#181514] text-white py-3.5 rounded-xl font-bold text-xs tracking-wider uppercase hover:bg-[#D48B80] transition shadow-md flex items-center justify-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            <span>VERIFICAR Y ENTRAR</span>
+          </button>
+        </form>
+        <button type="button" onclick="resetAdminLoginStep()" class="w-full text-[11px] text-stone-500 hover:text-[#181514] font-semibold py-1">
+          ← Volver a introducir credenciales
+        </button>
+      </div>
 
       <div class="text-[10px] text-stone-400 border-t border-stone-100 pt-3">
         Acceso protegido y encriptado
@@ -978,12 +999,27 @@
 
       if (res.status === 401) {
         sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+        if (typeof resetAdminLoginStep === 'function') resetAdminLoginStep();
         document.getElementById('mainDashboard').classList.add('hidden');
         document.getElementById('authScreen').classList.remove('hidden');
         throw new Error('Sesión expirada, vuelve a iniciar sesión.');
       }
 
       return res;
+    }
+
+    let pendingChallengeId = null;
+
+    function resetAdminLoginStep() {
+      pendingChallengeId = null;
+      const loginForm = document.getElementById('loginStepForm');
+      const otpBox = document.getElementById('otpStepBox');
+      const otpInput = document.getElementById('adminOtpCode');
+      const otpErr = document.getElementById('otpError');
+      if (otpBox) otpBox.classList.add('hidden');
+      if (loginForm) loginForm.classList.remove('hidden');
+      if (otpInput) otpInput.value = '';
+      if (otpErr) otpErr.classList.add('hidden');
     }
 
     let allOrders = [];
@@ -994,8 +1030,7 @@
     let allReferralOptins = [];
     let currentActiveLandingId = 'kivaneli-piel-de-seda';
 
-    // Authentication Guard — credentials are verified server-side in /api/admin-login,
-    // never compared in the browser (the old version hardcoded the real password in this file).
+    // Authentication Guard — credentials + 2FA OTP are verified server-side in /api/admin-login.
     async function handleAdminLogin(e) {
       e.preventDefault();
       const emailInput = document.getElementById('adminEmail').value.trim().toLowerCase();
@@ -1012,7 +1047,20 @@
         });
         const data = await res.json();
 
-        if (res.ok && data.success && data.token) {
+        if (res.ok && data.success && data.requires_2fa && data.challenge_id) {
+          pendingChallengeId = data.challenge_id;
+          err.classList.add('hidden');
+          document.getElementById('adminPass').value = '';
+          const info = document.getElementById('otpInfoText');
+          if (info) {
+            info.innerText = `Hemos enviado un código de 6 dígitos a ${data.masked_email || 'tu correo'}. Caduca en 10 min.`;
+          }
+          document.getElementById('loginStepForm').classList.add('hidden');
+          document.getElementById('otpStepBox').classList.remove('hidden');
+          const otpInput = document.getElementById('adminOtpCode');
+          if (otpInput) { otpInput.value = ''; otpInput.focus(); }
+          if (window.lucide) lucide.createIcons();
+        } else if (res.ok && data.success && data.token) {
           sessionStorage.setItem(ADMIN_TOKEN_KEY, data.token);
           err.classList.add('hidden');
           document.getElementById('authScreen').classList.add('hidden');
@@ -1032,7 +1080,50 @@
       }
     }
 
-    function handleLogout() {
+    async function handleVerifyOtp(e) {
+      e.preventDefault();
+      const otpInput = document.getElementById('adminOtpCode');
+      const code = otpInput ? otpInput.value.trim() : '';
+      const otpErr = document.getElementById('otpError');
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verify_otp', challenge_id: pendingChallengeId, code })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success && data.token) {
+          sessionStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+          resetAdminLoginStep();
+          document.getElementById('authScreen').classList.add('hidden');
+          document.getElementById('mainDashboard').classList.remove('hidden');
+          loadAdminData();
+          if (window.lucide) lucide.createIcons();
+        } else {
+          throw new Error(data.error || 'Código de verificación incorrecto');
+        }
+      } catch (otpVerifyErr) {
+        if (otpErr) {
+          otpErr.innerText = otpVerifyErr.message;
+          otpErr.classList.remove('hidden');
+        }
+        if (otpInput) { otpInput.value = ''; otpInput.focus(); }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await adminFetch('/api/admin-login', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'logout_all' })
+        });
+      } catch (e) {}
       sessionStorage.removeItem(ADMIN_TOKEN_KEY);
       window.location.reload();
     }
