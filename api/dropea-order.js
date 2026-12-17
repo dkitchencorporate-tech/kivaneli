@@ -132,10 +132,11 @@ module.exports = async (req, res) => {
 
     if (dropeaRes && dropeaRes.data && dropeaRes.data.success && dropeaRes.data.data) {
       dropeaOrderId = dropeaRes.data.data.id;
-      dropeaStatus = 'SYNCED_DROPEA_LIVE';
+      // COD orders are left PENDING in Dropea until manual WhatsApp/phone verification.
+      dropeaStatus = 'SYNCED_PENDING_CONFIRMATION';
 
       await sql`
-        UPDATE orders SET dropea_order_id = ${String(dropeaOrderId)}, shipping_status = 'CONFIRMED', updated_at = now()
+        UPDATE orders SET dropea_order_id = ${String(dropeaOrderId)}, shipping_status = 'PENDING_CONFIRMATION', updated_at = now()
         WHERE order_number = ${orderNumber}
       `;
     }

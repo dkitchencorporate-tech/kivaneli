@@ -1887,6 +1887,7 @@
       const STATUS_MAP = {
         CANCELLED: { label: 'Cancelado', cls: 'bg-rose-100 text-rose-700' },
         DELIVERED: { label: 'Entregado', cls: 'bg-emerald-100 text-emerald-800' },
+        PENDING_CONFIRMATION: { label: 'Pendiente confirmar (COD)', cls: 'bg-sky-100 text-sky-800' },
         CONFIRMED: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
         IN_PREPARATION: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
         PROCESSING: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
@@ -1900,7 +1901,7 @@
 
         // Ventas reales = ni canceladas ni todavía sin pagar/confirmar.
         if (!isCancelled && o.shipping_status !== 'AWAITING_PAYMENT') totalRev += amt;
-        if (o.shipping_status === 'IN_PREPARATION' || o.shipping_status === 'CONFIRMED' || o.shipping_status === 'PROCESSING') pendingCount++;
+        if (o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'IN_PREPARATION' || o.shipping_status === 'CONFIRMED' || o.shipping_status === 'PROCESSING') pendingCount++;
 
         // Anti-Fraud Risk Check
         const isMadridZip = o.customer_zip && (o.customer_zip.startsWith('28') || o.customer_zip.length === 5);

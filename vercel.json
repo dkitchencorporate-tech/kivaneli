@@ -60,6 +60,10 @@
       ]
     }
   ],
+  "functions": {
+    "api/dropea-order.js": { "maxDuration": 30 },
+    "api/stripe-webhook.js": { "maxDuration": 30 }
+  },
   "crons": [
     { "path": "/api/admin-actions?action=check_stock_alerts", "schedule": "0 8 * * *" }
   ]
