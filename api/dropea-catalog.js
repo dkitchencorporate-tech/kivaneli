@@ -2,6 +2,7 @@
 // Interfaces with https://es.public-api.dropea.com/dropshipper to manage shop products
 
 const https = require('https');
+const { requireAdmin } = require('../lib/_auth');
 
 const DROPEA_API_TOKEN = process.env.DROPEA_API_TOKEN;
 const DROPEA_STORE_ID = process.env.DROPEA_STORE_ID || 18516;
@@ -47,6 +48,14 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
+
+  res.setHeader('Cache-Control', 'no-store');
+
+  try {
+    requireAdmin(req);
+  } catch (e) {
+    return res.status(e.statusCode || 401).json({ success: false, error: e.message });
+  }
 
   const action = req.query.action || 'list_shop_products';
 
