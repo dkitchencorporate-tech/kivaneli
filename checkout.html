@@ -307,6 +307,12 @@
             </span>
           </label>
 
+          <!-- Checkout Error Banner (shown on COD or Card failure, cart preserved) -->
+          <div id="checkoutErrorBox" role="alert" aria-live="assertive" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-start gap-2.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5"></i>
+            <span id="checkoutErrorText" class="leading-relaxed"></span>
+          </div>
+
           <!-- Submit Order Button -->
           <div class="pt-4 space-y-2">
             <button type="submit" id="btnConfirmCheckout" class="btn-shimmer w-full bg-rose-gradient text-white py-4 sm:py-5 px-6 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl shadow-[#D48B80]/40 hover:scale-[1.01] transition flex items-center justify-center gap-2">
@@ -482,6 +488,7 @@
 
     function handlePaymentModeChange(mode) {
       checkoutPaymentMethod = mode;
+      clearCheckoutError();
       const lCOD = document.getElementById('chkLabelCOD');
       const lCard = document.getElementById('chkLabelCard');
 
@@ -552,12 +559,40 @@
       updateCheckoutSummary();
     }
 
+    function showCheckoutError(message) {
+      const box = document.getElementById('checkoutErrorBox');
+      const text = document.getElementById('checkoutErrorText');
+      if (!box || !text) return;
+      text.textContent = message || 'No se pudo procesar tu pedido. Revisa los datos e inténtalo de nuevo.';
+      box.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function clearCheckoutError() {
+      const box = document.getElementById('checkoutErrorBox');
+      const text = document.getElementById('checkoutErrorText');
+      if (box) box.classList.add('hidden');
+      if (text) text.textContent = '';
+    }
+
+    function restoreCheckoutButton() {
+      const btn = document.getElementById('btnConfirmCheckout');
+      if (!btn) return;
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i><span id="btnConfirmText"></span>';
+      updateCheckoutSummary();
+      if (window.lucide) lucide.createIcons();
+    }
+
     async function submitCheckoutOrder(e) {
       e.preventDefault();
       if (!window.kivaneliCart || window.kivaneliCart.items.length === 0) {
         alert('Tu cesta está vacía. Añade al menos un producto.');
         return;
       }
+
+      clearCheckoutError();
 
       const btn = document.getElementById('btnConfirmCheckout');
       btn.disabled = true;
@@ -615,36 +650,50 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          const data = await res.json();
-          if (data.success && data.checkout_url) {
+          const data = await res.json().catch(() => null);
+          if (res.ok && data && data.success && data.checkout_url) {
             window.location.href = data.checkout_url;
             return;
           }
-          throw new Error(data.error || 'No se pudo iniciar el pago con tarjeta');
+          throw new Error((data && data.error) || 'No se pudo iniciar el pago con tarjeta');
         } catch (err) {
-          alert('Error al iniciar el pago con tarjeta: ' + err.message);
-          btn.disabled = false;
-          btn.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5"></i><span id="btnConfirmText">PAGAR CON TARJETA (5% DTO)</span>';
-          if (window.lucide) lucide.createIcons();
+          showCheckoutError('Error al iniciar el pago con tarjeta: ' + err.message);
+          restoreCheckoutButton();
           return;
         }
       }
 
-      // COD path — creates and dispatches the order immediately, no payment to wait for.
+      // COD path — only confirm, fire Purchase pixel and clear cart when the server
+      // explicitly confirms the order (res.ok && codData.success === true).
+      let codData = null;
       try {
-        await fetch('/api/dropea-order', {
+        const res = await fetch('/api/dropea-order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-      } catch(err) {
+        codData = await res.json().catch(() => null);
+        if (!res.ok || !codData || codData.success !== true) {
+          const serverError = (codData && codData.error)
+            || 'No se pudo confirmar tu pedido contra-reembolso. Revisa tus datos o la disponibilidad de los productos e inténtalo de nuevo.';
+          showCheckoutError(serverError);
+          restoreCheckoutButton();
+          return;
+        }
+      } catch (err) {
         console.error('Dropea API fetch error:', err);
+        showCheckoutError('Error de conexión al tramitar tu pedido. Tu cesta sigue guardada; por favor, inténtalo de nuevo.');
+        restoreCheckoutButton();
+        return;
       }
 
-      // Show success
-      showCheckoutSuccess(orderNumber, email, name, { total, itemIds: items.map(i => i.id) });
+      const confirmedOrderNumber = (codData && codData.order_number) || orderNumber;
+      const confirmedTotal = (codData && typeof codData.total_amount === 'number') ? codData.total_amount : total;
 
-      // Clear Cart
+      // Show success (and fire Purchase pixel) only after verified server confirmation
+      showCheckoutSuccess(confirmedOrderNumber, email, name, { total: confirmedTotal, itemIds: items.map(i => i.id) });
+
+      // Clear Cart only after verified server confirmation
       window.kivaneliCart.items = [];
       window.kivaneliCart.saveCart();
     }
