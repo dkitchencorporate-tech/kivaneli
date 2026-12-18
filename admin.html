@@ -200,13 +200,13 @@
 
       <div class="glass-card p-6 rounded-3xl space-y-2 border border-[#D48B80]/20">
         <div class="flex items-center justify-between text-xs font-bold text-stone-500 uppercase tracking-wider">
-          <span>Ventas Totales (COD + Online)</span>
+          <span>Ventas Cobradas / Entregadas</span>
           <i data-lucide="euro" class="w-4 h-4 text-emerald-600"></i>
         </div>
         <div id="statTotalRevenue" class="font-serif-luxury text-3xl font-black text-[#181514]">0,00 €</div>
         <div class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
           <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
-          <span id="statTotalOrdersCount">0 pedidos registrados</span>
+          <span id="statTotalOrdersCount">0 pedidos · 0,00 € pend. COD</span>
         </div>
       </div>
 
@@ -499,8 +499,8 @@
           </div>
 
           <button onclick="testDropeaWebhookLocal()" class="w-full text-xs bg-emerald-700 text-white px-3.5 py-2.5 rounded-xl font-bold hover:bg-emerald-800 transition flex items-center justify-center gap-1.5 shadow-sm">
-            <i data-lucide="activity" class="w-4 h-4"></i>
-            <span>Probar Webhook Dropea</span>
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Verificar Protección HMAC Webhook</span>
           </button>
         </div>
 
@@ -1956,30 +1956,88 @@
       }
     }
 
+    function escHtml(val) {
+      return String(val == null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function classifySpanishZip(zip) {
+      const clean = String(zip || '').replace(/\s+/g, '').trim();
+      if (!/^(?:0[1-9]|[1-4]\d|5[0-2])\d{3}$/.test(clean)) {
+        return { zone: 'INVALID', label: '🟡 Revisar CP', cls: 'bg-amber-100 text-amber-800' };
+      }
+      if (/^(?:35|38|51|52)/.test(clean)) {
+        return { zone: 'ISLANDS_EXTRA', label: '🔴 Canarias/Ceuta/Melilla', cls: 'bg-rose-100 text-rose-700' };
+      }
+      if (clean.startsWith('07')) {
+        return { zone: 'BALEARES', label: '🔵 Baleares (GLS 96|1)', cls: 'bg-sky-100 text-sky-800' };
+      }
+      return { zone: 'PENINSULA', label: '🟢 Península ES', cls: 'bg-emerald-100 text-emerald-800' };
+    }
+
+    function buildOrderWhatsAppUrl(o) {
+      const digitsOnly = String(o.customer_phone || '').replace(/\D+/g, '');
+      let phoneWa = digitsOnly;
+      if (phoneWa.startsWith('00')) phoneWa = phoneWa.slice(2);
+      if (/^[6789]\d{8}$/.test(phoneWa)) phoneWa = '34' + phoneWa;
+
+      const amt = (parseFloat(o.total_amount) || 0).toFixed(2).replace('.', ',');
+      const firstName = String(o.customer_name || 'clienta').trim().split(/\s+/)[0] || 'clienta';
+      const codNote = o.payment_method === 'COD'
+        ? `con pago contra reembolso en efectivo (${amt} € al repartidor al recibirlo)`
+        : `ya abonado (${amt} €)`;
+      const msg = `Hola ${firstName}, te escribimos de KIVANELI para confirmar tu pedido ${o.order_number} (${o.pack_selected}) ${codNote} a la dirección: ${o.customer_address}, ${o.customer_zip} ${o.customer_city}. ¿Nos confirmas que los datos son correctos para enviarlo?`;
+      return `https://wa.me/${phoneWa}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function renderReliabilityBadge(rel, estimatedProfit) {
+      const parts = [];
+      if (rel && typeof rel === 'object') {
+        const level = String(rel.level || 'DESCONOCIDO').toUpperCase();
+        const delivered = Number(rel.delivered_count || 0);
+        const total = Number(rel.total_computable || 0);
+        let cls = 'bg-stone-100 text-stone-700';
+        if (level === 'GOOD' || level === 'HIGH') cls = 'bg-emerald-100 text-emerald-800';
+        else if (level === 'MEDIUM' || level === 'REGULAR') cls = 'bg-amber-100 text-amber-800';
+        else if (level === 'BAD' || level === 'LOW') cls = 'bg-rose-100 text-rose-700';
+        const stats = total > 0 ? ` (${delivered}/${total} ent.)` : '';
+        parts.push(`<div class="mt-1"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold inline-block ${cls}">Dropea: ${escHtml(level)}${stats}</span></div>`);
+      }
+      if (estimatedProfit != null && !Number.isNaN(Number(estimatedProfit))) {
+        const profStr = Number(estimatedProfit).toFixed(2).replace('.', ',');
+        parts.push(`<div class="text-[10px] text-emerald-700 font-semibold mt-0.5">Margen est.: ${profStr} €</div>`);
+      }
+      return parts.join('');
+    }
+
     // Render Orders
     function renderOrders() {
       const tbody = document.getElementById('ordersTableBody');
       document.getElementById('ordersTableCount').innerText = allOrders.length;
-      document.getElementById('statTotalOrdersCount').innerText = allOrders.length + ' pedidos registrados';
 
-      let totalRev = 0;
+      let collectedRev = 0;
+      let pendingCodRev = 0;
       let pendingCount = 0;
 
       if (!allOrders.length) {
         tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-stone-400">No hay pedidos registrados en este momento.</td></tr>';
         document.getElementById('statTotalRevenue').innerText = '0,00 €';
+        document.getElementById('statTotalOrdersCount').innerText = '0 pedidos · 0,00 € pend. COD';
         document.getElementById('statPendingOrders').innerText = '0';
         return;
       }
 
-      // Estados reales — nunca se cuenta como venta ni se muestra como "Entregado" un pedido
-      // cancelado. Antes cualquier estado que no fuera IN_PREPARATION caía por defecto en
-      // "Entregado", así que un pedido cancelado o de prueba inflaba las ventas totales.
       const STATUS_MAP = {
         CANCELLED: { label: 'Cancelado', cls: 'bg-rose-100 text-rose-700' },
         DELIVERED: { label: 'Entregado', cls: 'bg-emerald-100 text-emerald-800' },
+        IN_TRANSIT: { label: 'En tránsito', cls: 'bg-indigo-100 text-indigo-800' },
+        INCIDENT: { label: 'Incidencia', cls: 'bg-rose-100 text-rose-700' },
         PENDING_CONFIRMATION: { label: 'Pendiente confirmar (COD)', cls: 'bg-sky-100 text-sky-800' },
-        CONFIRMED: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
+        CONFIRMED: { label: 'Confirmado', cls: 'bg-amber-100 text-amber-800' },
         IN_PREPARATION: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
         PROCESSING: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
         AWAITING_PAYMENT: { label: 'Esperando pago', cls: 'bg-stone-200 text-stone-600' }
@@ -1989,53 +2047,76 @@
         const amt = parseFloat(o.total_amount) || 0;
         const isCancelled = o.shipping_status === 'CANCELLED';
         const isDelivered = o.shipping_status === 'DELIVERED';
+        const isPaid = o.payment_status === 'PAID' || o.payment_status === 'COMPLETED' || isDelivered;
 
-        // Ventas reales = ni canceladas ni todavía sin pagar/confirmar.
-        if (!isCancelled && o.shipping_status !== 'AWAITING_PAYMENT') totalRev += amt;
-        if (o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'IN_PREPARATION' || o.shipping_status === 'CONFIRMED' || o.shipping_status === 'PROCESSING') pendingCount++;
+        if (!isCancelled && isPaid) {
+          collectedRev += amt;
+        } else if (!isCancelled && !isPaid && o.payment_method === 'COD') {
+          pendingCodRev += amt;
+        }
 
-        // Anti-Fraud Risk Check
-        const isMadridZip = o.customer_zip && (o.customer_zip.startsWith('28') || o.customer_zip.length === 5);
-        const riskBadge = isMadridZip
-          ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">🟢 Seguro</span>'
-          : '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">🟡 Revisar CP</span>';
+        if (o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'IN_PREPARATION' || o.shipping_status === 'CONFIRMED' || o.shipping_status === 'PROCESSING' || o.shipping_status === 'IN_TRANSIT') pendingCount++;
 
-        const paymentBadge = o.payment_status === 'PAID' || o.payment_status === 'COMPLETED'
+        const zipRisk = classifySpanishZip(o.customer_zip);
+        const riskBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold inline-block ${zipRisk.cls}">${zipRisk.label}</span>${renderReliabilityBadge(o.dropea_reliability, o.estimated_profit)}`;
+
+        const paymentBadge = (o.payment_status === 'PAID' || o.payment_status === 'COMPLETED')
           ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">✅ Pagado</span>'
           : isCancelled
             ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-500 text-[10px] font-bold">— Cancelado</span>'
             : '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 text-[10px] font-bold">💶 Cobro pendiente (COD)</span>';
 
         const status = STATUS_MAP[o.shipping_status] || { label: o.shipping_status || 'Desconocido', cls: 'bg-stone-100 text-stone-600' };
+        const safeOrderAttr = escHtml(String(o.order_number || '').replace(/['"\\<>]/g, ''));
+        const waUrl = buildOrderWhatsAppUrl(o);
+        const trackUrl = o.tracking_url || (o.tracking_code ? `https://www.gls-spain.es/es/seguimiento/?match=${encodeURIComponent(o.tracking_code)}` : '');
 
         return `
           <tr class="hover:bg-[#FAF7F2] transition ${isCancelled ? 'opacity-60' : ''}">
             <td class="p-4 font-mono font-bold text-[#181514]">
-              ${o.order_number}
+              ${escHtml(o.order_number)}
+              ${o.dropea_order_id ? `<div class="text-[10px] text-stone-400 font-normal">Dropea #${escHtml(o.dropea_order_id)}</div>` : ''}
               <div class="mt-1">${paymentBadge}</div>
             </td>
-            <td class="p-4 font-semibold text-[#181514]">${o.customer_name}</td>
+            <td class="p-4 font-semibold text-[#181514]">${escHtml(o.customer_name)}</td>
             <td class="p-4 text-stone-600">
-              <div>${o.customer_phone}</div>
-              <div class="text-[10px] text-stone-400">${o.customer_email || '-'}</div>
+              <div>${escHtml(o.customer_phone)}</div>
+              <div class="text-[10px] text-stone-400">${escHtml(o.customer_email || '-')}</div>
             </td>
             <td class="p-4 text-stone-600">
-              <div>${o.customer_address}</div>
-              <div class="text-[10px] text-stone-400 font-mono">${o.customer_zip} ${o.customer_city}</div>
+              <div>${escHtml(o.customer_address)}</div>
+              <div class="text-[10px] text-stone-400 font-mono">${escHtml(o.customer_zip)} ${escHtml(o.customer_city)}</div>
+              ${trackUrl ? `<a href="${escHtml(trackUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-indigo-700 font-bold hover:underline">📦 Seguir envío</a>` : ''}
             </td>
-            <td class="p-4 text-stone-800 font-medium">${o.pack_selected}</td>
+            <td class="p-4 text-stone-800 font-medium">${escHtml(o.pack_selected)}</td>
             <td class="p-4 font-bold text-[#D48B80]">${amt.toFixed(2)} €</td>
             <td class="p-4">${riskBadge}</td>
-            <td class="p-4 space-y-1">
+            <td class="p-4 space-y-1.5">
               <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold inline-block ${status.cls}">
-                ${status.label}
+                ${escHtml(status.label)}
               </span>
               ${!isDelivered && !isCancelled ? `
-                <button onclick="confirmDropeaDeliveryManually('${o.order_number}')" class="block text-[10px] font-bold text-emerald-700 hover:underline">
+                <a href="${escHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="block text-[10px] font-bold text-emerald-700 hover:underline">
+                  💬 WhatsApp 1-clic
+                </a>
+                ${o.dropea_order_id ? `
+                  <button onclick="refreshOrderReliability('${safeOrderAttr}')" class="block text-[10px] font-bold text-sky-700 hover:underline">
+                    🛡️ Fiabilidad Dropea
+                  </button>
+                ` : ''}
+                ${o.dropea_order_id && o.shipping_status === 'PENDING_CONFIRMATION' ? `
+                  <button onclick="confirmOrderInDropea('${safeOrderAttr}')" class="block text-[10px] font-bold text-indigo-700 hover:underline">
+                    ✅ Confirmar en Dropea
+                  </button>
+                ` : ''}
+                <button onclick="confirmDropeaDeliveryManually('${safeOrderAttr}')" class="block text-[10px] font-bold text-emerald-700 hover:underline">
                   ⚡ Marcar Entregado
                 </button>
+                <button onclick="handleCancelOrder('${safeOrderAttr}')" class="block text-[10px] font-bold text-rose-600 hover:underline">
+                  🚫 Cancelar (Dropea + BD)
+                </button>
               ` : ''}
-              <button onclick="handleDeleteOrder('${o.order_number}')" class="block text-[10px] font-bold text-stone-400 hover:text-rose-600 hover:underline">
+              <button onclick="handleDeleteOrder('${safeOrderAttr}')" class="block text-[10px] font-bold text-stone-400 hover:text-rose-600 hover:underline">
                 🗑️ Eliminar (prueba/error)
               </button>
             </td>
@@ -2043,7 +2124,8 @@
         `;
       }).join('');
 
-      document.getElementById('statTotalRevenue').innerText = totalRev.toFixed(2).replace('.', ',') + ' €';
+      document.getElementById('statTotalRevenue').innerText = collectedRev.toFixed(2).replace('.', ',') + ' €';
+      document.getElementById('statTotalOrdersCount').innerText = `${allOrders.length} pedidos · ${pendingCodRev.toFixed(2).replace('.', ',')} € pend. COD`;
       document.getElementById('statPendingOrders').innerText = pendingCount;
     }
 
@@ -2168,15 +2250,21 @@
     function renderEmailLogs(logs) {
       const tbody = document.getElementById('emailLogsTableBody');
       if (!logs.length) return;
-      tbody.innerHTML = logs.map(l => `
-        <tr>
-          <td class="p-3 font-semibold text-[#181514]">${l.recipient_email}</td>
-          <td class="p-3 font-mono text-stone-600">${l.template_slug}</td>
-          <td class="p-3 font-mono text-purple-700 font-bold">${l.coupon_included || '-'}</td>
-          <td class="p-3 text-stone-500">${new Date(l.sent_at).toLocaleString('es-ES')}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Despachado</span></td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = logs.map(l => {
+        const isFailed = String(l.status || '').toUpperCase() === 'FAILED';
+        const statusBadge = isFailed
+          ? '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">Error</span>'
+          : '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Despachado</span>';
+        return `
+          <tr>
+            <td class="p-3 font-semibold text-[#181514]">${escHtml(l.recipient_email)}</td>
+            <td class="p-3 font-mono text-stone-600">${escHtml(l.template_slug)}</td>
+            <td class="p-3 font-mono text-purple-700 font-bold">${escHtml(l.coupon_included || '-')}</td>
+            <td class="p-3 text-stone-500">${new Date(l.sent_at).toLocaleString('es-ES')}</td>
+            <td class="p-3">${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     // Modals
@@ -2353,27 +2441,73 @@
       }
     }
 
-    async function testDropeaWebhookLocal() {
-      const testPayload = {
-        tópico: 'atualização_de_status_do_pedido',
-        id_do_pedido: 'KIV-TEST-' + Math.floor(1000 + Math.random() * 9000),
-        status_anterior: 'em_transito',
-        novo_status: 'entregue',
-        codigo_rastreio: 'ES-GLS-99281920',
-        atualizado_em: new Date().toISOString()
-      };
+    async function confirmOrderInDropea(orderNumber) {
+      if (!confirm(`¿Confirmar el pedido ${orderNumber} en Dropea para iniciar su preparación y envío?`)) return;
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'confirm_order', order_number: orderNumber })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Dropea no pudo confirmar el pedido');
+        alert(`✅ Pedido ${orderNumber} confirmado en Dropea (estado CONFIRMED).`);
+        loadAdminData();
+      } catch (err) {
+        alert('Error al confirmar en Dropea: ' + err.message);
+      }
+    }
 
+    async function refreshOrderReliability(orderNumber) {
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'refresh_order_reliability', order_number: orderNumber })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'No se pudo consultar la fiabilidad');
+        const rel = data.dropea_reliability;
+        const profitLine = data.estimated_profit != null ? `\nMargen estimado: ${Number(data.estimated_profit).toFixed(2).replace('.', ',')} €` : '';
+        const relLine = rel
+          ? `Nivel Dropea: ${rel.level || 'N/D'}\nEntregados: ${rel.delivered_count || 0}/${rel.total_computable || 0}`
+          : 'Dropea aún no tiene historial suficiente para esta clienta.';
+        alert(`🛡️ Fiabilidad Dropea (${orderNumber})\n${relLine}${profitLine}`);
+        loadAdminData();
+      } catch (err) {
+        alert('Error al consultar fiabilidad Dropea: ' + err.message);
+      }
+    }
+
+    async function handleCancelOrder(orderNumber) {
+      if (!confirm(`¿Cancelar el pedido ${orderNumber} en Dropea y marcarlo como CANCELADO en nuestra base?`)) return;
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'cancel_order', order_number: orderNumber })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Error al cancelar el pedido');
+        alert(`🚫 Pedido ${orderNumber} cancelado en Dropea y marcado como CANCELLED.`);
+        loadAdminData();
+      } catch (err) {
+        alert('Error al cancelar el pedido: ' + err.message);
+      }
+    }
+
+    async function testDropeaWebhookLocal() {
       try {
         const res = await fetch('/api/dropea-webhook', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(testPayload)
+          body: JSON.stringify({ ping: true })
         });
-        const data = await res.json();
-        alert('📡 Webhook Dropea Test:\n' + JSON.stringify(data, null, 2));
-        loadAdminData();
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          alert('🛡️ HMAC Webhook Dropea ACTIVO y protegido:\nEl endpoint rechazó correctamente una petición sin firma (HTTP 401).');
+        } else {
+          alert(`⚠️ Respuesta inesperada HTTP ${res.status} del webhook:\n` + JSON.stringify(data, null, 2));
+        }
       } catch (err) {
-        alert('Error al probar webhook: ' + err.message);
+        alert('Error al comprobar el webhook: ' + err.message);
       }
     }
 

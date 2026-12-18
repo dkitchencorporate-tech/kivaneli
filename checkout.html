@@ -504,8 +504,9 @@
       updateCheckoutSummary();
     }
 
-    async function applyCheckoutCoupon() {
-      const code = document.getElementById('checkoutCouponInput').value.trim().toUpperCase();
+    async function applyCheckoutCoupon({ silentIfInvalid = false } = {}) {
+      const input = document.getElementById('checkoutCouponInput');
+      const code = input.value.trim().toUpperCase();
       const msg = document.getElementById('checkoutCouponMsg');
       if (!code) return;
 
@@ -518,31 +519,54 @@
         if (!data.success) {
           checkoutCoupon = '';
           checkoutCouponDiscount = 0;
-          msg.innerText = '❌ ' + (data.error || 'Código no válido.');
-          msg.className = 'text-xs font-bold text-rose-600';
-          msg.classList.remove('hidden');
+          if (silentIfInvalid) {
+            input.value = '';
+            msg.classList.add('hidden');
+          } else {
+            msg.innerText = '❌ ' + (data.error || 'Código no válido.');
+            msg.className = 'text-xs font-bold text-rose-600';
+            msg.classList.remove('hidden');
+          }
         } else if (subtotal < data.min_order_amount) {
           checkoutCoupon = '';
           checkoutCouponDiscount = 0;
-          msg.innerText = `❌ Pedido mínimo de ${data.min_order_amount.toFixed(2).replace('.', ',')} € para este cupón.`;
-          msg.className = 'text-xs font-bold text-rose-600';
-          msg.classList.remove('hidden');
+          if (silentIfInvalid) {
+            input.value = '';
+            msg.classList.add('hidden');
+          } else {
+            msg.innerText = `❌ Pedido mínimo de ${data.min_order_amount.toFixed(2).replace('.', ',')} € para este cupón.`;
+            msg.className = 'text-xs font-bold text-rose-600';
+            msg.classList.remove('hidden');
+          }
         } else {
           checkoutCoupon = data.code;
           checkoutCouponDiscount = data.discount_type === 'PERCENTAGE'
             ? subtotal * (data.discount_value / 100)
             : data.discount_value;
-          msg.innerText = `✨ ¡Cupón ${data.code} aplicado!`;
+          msg.innerText = `✨ ¡Cupón ${data.code} aplicado${silentIfInvalid ? ' automáticamente por invitación' : ''}!`;
           msg.className = 'text-xs font-bold text-emerald-700';
           msg.classList.remove('hidden');
         }
       } catch (err) {
-        msg.innerText = '❌ No se pudo validar el cupón, inténtalo de nuevo.';
-        msg.className = 'text-xs font-bold text-rose-600';
-        msg.classList.remove('hidden');
+        if (!silentIfInvalid) {
+          msg.innerText = '❌ No se pudo validar el cupón, inténtalo de nuevo.';
+          msg.className = 'text-xs font-bold text-rose-600';
+          msg.classList.remove('hidden');
+        }
       }
 
       updateCheckoutSummary();
+    }
+
+    function autoApplyReferralCouponIfEligible() {
+      const refCode = typeof getActiveReferralCode === 'function' ? getActiveReferralCode() : null;
+      if (!refCode || checkoutCoupon) return;
+      if (!window.kivaneliCart || !window.kivaneliCart.items || window.kivaneliCart.items.length === 0) return;
+
+      const input = document.getElementById('checkoutCouponInput');
+      if (!input || input.value.trim()) return;
+      input.value = 'SEDA10';
+      applyCheckoutCoupon({ silentIfInvalid: true });
     }
 
     function showCheckoutError(message) {
@@ -779,7 +803,10 @@
     function startCheckoutRenderOnce() {
       if (checkoutRenderStarted) return;
       checkoutRenderStarted = true;
-      if (!handleStripeRedirectReturn()) renderCheckoutPage();
+      if (!handleStripeRedirectReturn()) {
+        renderCheckoutPage();
+        autoApplyReferralCouponIfEligible();
+      }
     }
 
     document.addEventListener('kivaneli:cart-ready', startCheckoutRenderOnce);
