@@ -22,6 +22,34 @@ const KIVANELI_PRODUCTS_FALLBACK = {
     dropeaVariantSku: 'ADEUS_16181',
     slug: 'adeus-crema-corporal'
   },
+  'crema-corporal-colageno': {
+    id: 'crema-corporal-colageno',
+    name: 'Crema Corporal Colágeno',
+    shortName: 'Crema Corporal Colágeno',
+    price: 23.50,
+    regularPrice: 35.00,
+    impulsePrice: 23.50,
+    image: 'https://bbat0wycatf2x7t7.public.blob.vercel-storage.com/products/images/1789069255826-Gemini_Generated_Image_vxm98rvxm98rvxm9-D85pjf1pON4YAaFHIZh6npPzcT6krl.jpeg',
+    category: 'Ritual Completo',
+    badge: 'Colágeno',
+    dropeaVariantId: 32051,
+    dropeaVariantSku: 'LOCION-BOTOX',
+    slug: 'crema-corporal-colageno'
+  },
+  'serum-facial-colageno-botox': {
+    id: 'serum-facial-colageno-botox',
+    name: 'Sérum Facial de Colágeno Efecto Tensor (30 ml)',
+    shortName: 'Sérum Tensor 30ml',
+    price: 19.90,
+    regularPrice: 29.90,
+    impulsePrice: 14.95,
+    image: 'https://bbat0wycatf2x7t7.public.blob.vercel-storage.com/products/images/1789069182303-Gemini_Generated_Image_2iyyby2iyyby2iyy-6P9UBZmTzk8LsZWkHRwFe9cPB9RoMW.jpeg',
+    category: 'Cuidado Facial',
+    badge: 'EFECTO TENSOR · 30 ML',
+    dropeaVariantId: 32053,
+    dropeaVariantSku: 'SERUM-BOTOX',
+    slug: 'serum-facial-colageno-botox'
+  },
   'kormesic-parches-colageno': {
     id: 'kormesic-parches-colageno',
     name: 'Parches de Colágeno & Hidrogel Körmesic™ (60 uds / 30 pares)',
@@ -34,35 +62,8 @@ const KIVANELI_PRODUCTS_FALLBACK = {
     badge: '60 UDS · HIDROGEL',
     dropeaVariantId: 32055,
     dropeaVariantSku: 'EYEMASK-BOTOX',
+    inStock: false,
     slug: 'kormesic-parches-colageno'
-  },
-  'jabon-acido-kojico': {
-    id: 'jabon-acido-kojico',
-    name: 'Jabón Clarificante Ácido Kójico + Hialurónico (100 g)',
-    shortName: 'Jabón Kójico 100g',
-    price: 16.95,
-    regularPrice: 24.90,
-    impulsePrice: 12.95,
-    image: 'assets/images/kojic_soap_box.jpg',
-    category: 'Limpieza & Tono',
-    badge: '100 G · CLARIFICANTE',
-    dropeaVariantId: 32591,
-    dropeaVariantSku: 'JABONHYALUKISS',
-    slug: 'jabon-acido-kojico'
-  },
-  'pack-ritual-completo': {
-    id: 'pack-ritual-completo',
-    name: 'Pack Ritual Boticario 3-en-1 (ADEUS + Parches + Jabón)',
-    shortName: 'Pack Ritual 3-en-1',
-    price: 59.95,
-    regularPrice: 94.70,
-    impulsePrice: 59.95,
-    image: 'assets/images/pack_ritual_3in1_collage.svg',
-    category: 'Ritual Completo',
-    badge: 'AHORRA 35€ · RITUAL COMPLETO',
-    dropeaVariantId: 32674,
-    dropeaVariantSku: 'PACK_RITUAL_3IN1',
-    slug: 'pack-ritual-completo'
   }
 };
 
@@ -254,7 +255,7 @@ class KivaneliCart {
     // Render Impulse Cross-sells (Only individual items not in cart)
     if (crossSellsContainer) {
       const cartItemIds = this.items.map(i => i.id);
-      const availableUpsells = Object.values(KIVANELI_PRODUCTS).filter(p => p.id !== 'pack-ritual-completo' && p.inStock !== false && !cartItemIds.includes(p.id));
+      const availableUpsells = Object.values(KIVANELI_PRODUCTS).filter(p => !p.bundleItems && p.inStock !== false && p.showInUpsell !== false && !cartItemIds.includes(p.id));
 
       if (availableUpsells.length === 0 || this.items.length === 0) {
         crossSellsContainer.innerHTML = '';

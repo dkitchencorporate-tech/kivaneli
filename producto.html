@@ -62,6 +62,35 @@
       0% { transform: translate(-100%, -100%) rotate(30deg); }
       100% { transform: translate(100%, 100%) rotate(30deg); }
     }
+    #productFullDescription h1,
+    #productFullDescription h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 700;
+      color: #181514;
+      font-size: 1rem;
+      margin-top: 1rem;
+    }
+    #productFullDescription ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    #productFullDescription table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.75rem;
+    }
+    #productFullDescription th,
+    #productFullDescription td {
+      border: 1px solid #e7e5e4;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+      font-size: 0.75rem;
+    }
+    #productFullDescription th {
+      background: #FAF7F2;
+      font-weight: 700;
+      color: #181514;
+    }
   </style>
 </head>
 <body class="selection:bg-[#D48B80] selection:text-white min-h-screen flex flex-col justify-between">
@@ -84,7 +113,7 @@
         <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-[11px] font-bold tracking-[0.16em] text-stone-700 uppercase">
           <a href="catalogo.html" class="hover:text-[#D48B80] transition text-[#B86B60] font-black">Catálogo</a>
           <a href="index.html#formula" class="hover:text-[#D48B80] transition">El Ritual</a>
-          <a href="index.html#testimonios" class="hover:text-[#D48B80] transition">Opiniones</a>
+          <a href="index.html#garantias" class="hover:text-[#D48B80] transition">Garantías</a>
           <a href="index.html#amigas" class="hover:text-[#D48B80] transition text-purple-800 font-extrabold flex items-center gap-1">
             <i data-lucide="gift" class="w-3.5 h-3.5 text-purple-600"></i>
             Club Amigas
@@ -115,7 +144,7 @@
           <a href="index.html" class="p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">Página Principal</a>
           <a href="catalogo.html" class="p-2.5 rounded-xl bg-purple-50 text-purple-900 font-extrabold">Catálogo Completo</a>
           <a href="index.html#formula" class="p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">El Ritual</a>
-          <a href="index.html#testimonios" class="p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">Opiniones Reales</a>
+          <a href="index.html#garantias" class="p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">Garantías KIVANELI</a>
           <a href="index.html#amigas" class="p-2.5 rounded-xl bg-purple-50 text-purple-800 font-extrabold">Club Amigas (Doble Regalo)</a>
           <a href="blog.html" class="p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">Biblioteca Boticaria</a>
         </nav>
@@ -192,8 +221,9 @@
               <span id="productCategoryTag" class="text-[10px] font-extrabold uppercase tracking-widest text-[#B86B60] bg-[#F6EAE7] px-3 py-0.5 rounded-full">
                 Cuidado Personal de Autor
               </span>
-              <div class="flex items-center text-amber-400 text-xs">
-                ★★★★★ <span class="text-stone-500 text-[11px] ml-1 font-semibold">(1.420 valoraciones)</span>
+              <div class="inline-flex items-center gap-1.5 text-emerald-700 text-[11px] font-bold bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span>Envío 24/48h · Pago en puerta</span>
               </div>
             </div>
 
@@ -257,6 +287,12 @@
       </div>
     </div>
 
+    <!-- 📖 FULL PRODUCT DESCRIPTION (from Neon description_html, sanitized) -->
+    <section id="productFullDescriptionBox" class="hidden glass-card rounded-3xl p-6 sm:p-8 border border-[#D48B80]/20 bg-white space-y-4">
+      <h2 class="font-serif-luxury font-bold text-lg sm:text-xl text-[#181514]">Detalle e Indicaciones de Uso</h2>
+      <div id="productFullDescription" class="space-y-3 text-sm text-stone-700 leading-relaxed"></div>
+    </section>
+
     <!-- 🔄 BOTTOM SECTION: QUICK SWITCH TO OTHER PRODUCTS -->
     <div class="pt-12 border-t border-[#D48B80]/20 space-y-6">
       <div class="flex items-end justify-between gap-4">
@@ -302,7 +338,7 @@
             <li><a href="index.html" class="hover:text-[#D48B80] transition">Página Principal</a></li>
             <li><a href="catalogo.html" class="hover:text-[#D48B80] transition text-[#B86B60] font-bold">Catálogo Completo</a></li>
             <li><a href="index.html#formula" class="hover:text-[#D48B80] transition">El Ritual</a></li>
-            <li><a href="index.html#testimonios" class="hover:text-[#D48B80] transition">Opiniones Reales</a></li>
+            <li><a href="index.html#garantias" class="hover:text-[#D48B80] transition">Garantías KIVANELI</a></li>
             <li><a href="blog.html" class="hover:text-[#D48B80] transition">Biblioteca / Blog</a></li>
           </ul>
         </div>
@@ -322,6 +358,7 @@
           <p class="text-stone-500 text-[11px]">Soporte oficial boticario:</p>
           <div class="space-y-1 text-[11px] text-stone-300">
             <div><strong class="text-stone-400">Email:</strong> beauty@kivaneli.es</div>
+            <div><strong class="text-stone-400">WhatsApp:</strong> <a href="https://wa.me/34623550119" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-semibold">+34 623 550 119</a></div>
             <div><strong class="text-stone-400">Horario:</strong> Lunes a Viernes 09:00 - 19:00h</div>
           </div>
             <a href="seguimiento.html" class="inline-block mt-2 text-[11px] font-bold text-[#D48B80] hover:underline">📦 Seguimiento de Pedido</a>
@@ -400,8 +437,8 @@
         spec3: 'Enriquecido con ácido hialurónico para mantener la hidratación natural'
       },
       'pack-ritual-completo': {
-        title: 'Pack Ritual Boticario Completo (ADEUS™ 300g + Sérum Botox™ + Jabón Kójico)',
-        subtitle: 'El ritual definitivo de belleza y cuidado personal: Limpieza clarificante con el Jabón Kójico, regeneración y masaje con la Crema ADEUS™ 300g, y firmeza antiedad para el rostro con el Sérum Facial de Colágeno Efecto Botox.',
+        title: 'Pack Ritual Boticario Completo (ADEUS™ 300g + Sérum Tensor™ + Jabón Kójico)',
+        subtitle: 'El ritual definitivo de belleza y cuidado personal: Limpieza clarificante con el Jabón Kójico, regeneración y masaje con la Crema ADEUS™ 300g, y firmeza cosmética para el rostro con el Sérum Facial de Colágeno Efecto Tensor.',
         category: 'Ritual Completo',
         categoryTag: 'Ritual Completo · 3 Productos Físicos',
         price: 59.95,
@@ -410,14 +447,46 @@
         images: [
           'assets/images/pack_ritual_3in1_collage.svg',
           'assets/images/adeus_jar_botanicals.jpg',
-          'https://es.api.dropea.com/api/media/file/product/b905d460b2406c997897ca13/c2da38d6-7b16-5cb9-afa2-14660fcf434c',
           'assets/images/kojic_soap_box.jpg'
         ],
         spec1: 'Incluye los 3 productos físicos oficiales de la Maison Kivaneli',
-        spec2: '1x Tarro ADEUS 300g + 1x Sérum Botox 30ml + 1x Jabón Kójico 100g',
+        spec2: '1x Tarro ADEUS 300g + 1x Sérum Tensor 30ml + 1x Jabón Kójico 100g',
         spec3: 'Envío Prioritario 24h GLS Gratis y opción de Pago Contra-Reembolso'
       }
     };
+
+    function sanitizeProductHtml(rawHtml) {
+      if (!rawHtml) return '';
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(String(rawHtml), 'text/html');
+        doc.querySelectorAll('script, iframe, object, embed, style, link, meta, base, form').forEach(el => el.remove());
+        doc.body.querySelectorAll('*').forEach(el => {
+          [...el.attributes].forEach(attr => {
+            const name = attr.name.toLowerCase();
+            const val = String(attr.value || '').replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+            if (name.startsWith('on') || name === 'srcdoc') {
+              el.removeAttribute(attr.name);
+            } else if ((name === 'href' || name === 'src' || name === 'xlink:href' || name === 'formaction') && (val.startsWith('javascript:') || val.startsWith('data:text/html'))) {
+              el.removeAttribute(attr.name);
+            }
+          });
+        });
+        return doc.body.innerHTML;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function makeReadableSubtitle(plainText, maxLen = 220) {
+      const clean = String(plainText || '').replace(/\s+/g, ' ').trim();
+      if (!clean || clean.length <= maxLen) return clean;
+      const sliced = clean.slice(0, maxLen);
+      const lastDot = sliced.lastIndexOf('.');
+      if (lastDot >= 80) return sliced.slice(0, lastDot + 1);
+      const lastSpace = sliced.lastIndexOf(' ');
+      return (lastSpace >= 80 ? sliced.slice(0, lastSpace) : sliced).trim() + '…';
+    }
 
     // Instant Zero-Lag Renderer
     let currentSlug = 'adeus-crema-corporal';
@@ -427,17 +496,17 @@
       currentSlug = requestedSlug;
     }
 
-    // Any product the admin adds that doesn't have a hand-authored entry above still gets
-    // a real, working fiche built straight from its live catalog data (name, price, photo,
-    // description) — a new product is never a 404 or a copy of the wrong item.
+    // Live Neon catalog data is the single source of truth; PDP_DETAILS only supplies
+    // offline fallback/extra lifestyle images when Neon doesn't specify extra_images.
     function buildPdpFromLiveProduct(slug) {
       const p = KIVANELI_PRODUCTS[slug];
       if (!p) return null;
-      const plainDescription = (p.descriptionHtml || '').replace(/<[^>]*>/g, '').trim();
+      const plainDescription = (p.descriptionHtml || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
       const images = [p.image, ...(p.extraImages || [])].filter(Boolean);
       return {
         title: p.name,
-        subtitle: plainDescription.slice(0, 160) || 'Descubre este producto de la colección KIVANELI.',
+        subtitle: makeReadableSubtitle(plainDescription, 220) || 'Descubre este producto de la colección KIVANELI.',
+        descriptionHtml: p.descriptionHtml || '',
         category: p.category || 'Colección KIVANELI',
         categoryTag: p.category || 'KIVANELI',
         price: p.price,
@@ -445,14 +514,24 @@
         badge: p.badge || 'DISPONIBLE',
         images: images.length ? images : ['assets/images/adeus_jar_botanicals.jpg'],
         spec1: 'Envío Prioritario 24/48h GLS Express',
-        spec2: 'Pago Contra-Reembolso o con Tarjeta',
-        spec3: plainDescription.slice(0, 90) || 'Calidad verificada Maison Botanique'
+        spec2: 'Pago Contra-Reembolso en puerta o Tarjeta SSL',
+        spec3: '14 días de garantía de devolución'
       };
     }
 
     function renderPDP() {
-      const p = PDP_DETAILS[currentSlug] || buildPdpFromLiveProduct(currentSlug);
+      const live = buildPdpFromLiveProduct(currentSlug);
+      const fallback = PDP_DETAILS[currentSlug];
+      const p = live || fallback;
       if (!p) return;
+      if (live && fallback && fallback.images && fallback.images.length > 1 && live.images.length <= 1) {
+        const mergedImages = [...live.images];
+        fallback.images.forEach(img => {
+          if (img && !mergedImages.includes(img)) mergedImages.push(img);
+        });
+        p.images = mergedImages;
+      }
+
       document.title = p.title + ' — KIVANELI';
       document.getElementById('breadcrumbCategory').innerText = p.category;
       document.getElementById('breadcrumbTitle').innerText = p.title;
@@ -460,10 +539,35 @@
       document.getElementById('productTitle').innerText = p.title;
       document.getElementById('productSubtitle').innerText = p.subtitle;
       document.getElementById('productPriceDisplay').innerHTML = p.price.toFixed(2).replace('.', ',') + '&nbsp;€';
-      document.getElementById('productRegularPriceDisplay').innerHTML = p.regularPrice.toFixed(2).replace('.', ',') + '&nbsp;€';
-      document.getElementById('productDiscountPill').innerHTML = 'Ahorras ' + (p.regularPrice - p.price).toFixed(2).replace('.', ',') + '&nbsp;€';
+
+      const regularPriceEl = document.getElementById('productRegularPriceDisplay');
+      const discountPillEl = document.getElementById('productDiscountPill');
+      if (p.regularPrice && p.regularPrice > p.price) {
+        regularPriceEl.innerHTML = p.regularPrice.toFixed(2).replace('.', ',') + '&nbsp;€';
+        regularPriceEl.classList.remove('hidden');
+        discountPillEl.innerHTML = 'Ahorras ' + (p.regularPrice - p.price).toFixed(2).replace('.', ',') + '&nbsp;€';
+        discountPillEl.classList.remove('hidden');
+      } else {
+        regularPriceEl.innerHTML = '';
+        regularPriceEl.classList.add('hidden');
+        discountPillEl.innerHTML = '';
+        discountPillEl.classList.add('hidden');
+      }
+
+      const descBox = document.getElementById('productFullDescriptionBox');
+      const descEl = document.getElementById('productFullDescription');
+      if (descBox && descEl) {
+        if (p.descriptionHtml && p.descriptionHtml.trim()) {
+          descEl.innerHTML = sanitizeProductHtml(p.descriptionHtml);
+          descBox.classList.remove('hidden');
+        } else {
+          descEl.innerHTML = '';
+          descBox.classList.add('hidden');
+        }
+      }
+
       const liveProduct = KIVANELI_PRODUCTS[currentSlug];
-      const outOfStock = liveProduct && liveProduct.inStock === false;
+      const outOfStock = !liveProduct || liveProduct.inStock === false;
 
       const videoBox = document.getElementById('productVideoBox');
       if (liveProduct && liveProduct.videoUrl) {
@@ -492,10 +596,9 @@
       });
       const mainImg = document.getElementById('mainProductImage');
       mainImg.src = p.images[0];
-      // Las 4 fichas curadas a mano tienen fotos ya compuestas para llenar el marco
-      // (object-cover); cualquier producto nuevo trae fotos del proveedor con proporciones
-      // arbitrarias (a menudo cuadradas) — mostrarlas enteras evita que salgan recortadas.
-      const isCurated = !!PDP_DETAILS[currentSlug];
+      // Las fichas curadas tienen fotos ya compuestas para llenar el marco (object-cover);
+      // productos importados traen proporciones arbitrarias — mostrarlas enteras evita recortes.
+      const isCurated = !!PDP_DETAILS[currentSlug] && p.images[0].startsWith('assets/');
       mainImg.classList.toggle('object-cover', isCurated);
       mainImg.classList.toggle('object-contain', !isCurated);
       mainImg.classList.toggle('p-6', !isCurated);
@@ -602,12 +705,16 @@
     }
 
     function addProductToCart() {
+      const prod = KIVANELI_PRODUCTS[currentSlug];
+      if (!prod || prod.inStock === false) return;
       if (window.kivaneliCart) {
         window.kivaneliCart.addItem(currentSlug, 1);
       }
     }
 
     function buyProductNow() {
+      const prod = KIVANELI_PRODUCTS[currentSlug];
+      if (!prod || prod.inStock === false) return;
       if (window.kivaneliCart) {
         window.kivaneliCart.addItem(currentSlug, 1);
         window.location.href = 'checkout.html';
