@@ -262,6 +262,13 @@
         </div>
       </div>
 
+      <div id="walletOrdersAlertBanner" class="hidden rounded-2xl border border-amber-400 bg-amber-50 px-5 py-3.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div>
+          <strong class="font-extrabold">💳 Pedidos pagados con tarjeta esperando recarga en Dropea:</strong>
+          <span id="walletOrdersAlertText"></span>
+        </div>
+      </div>
+
       <div id="walletPausedAlertBanner" class="hidden rounded-2xl border border-red-400 bg-red-50 px-5 py-3.5 text-xs text-red-900 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div>
           <strong class="font-extrabold">🚨 Pago con tarjeta pausado en landings COD:</strong>
@@ -2129,6 +2136,7 @@
       };
 
       const staleCodOrders = [];
+      const walletPendingOrders = [];
       const nowMs = Date.now();
 
       tbody.innerHTML = allOrders.map(o => {
@@ -2140,6 +2148,7 @@
         const ageHours = o.created_at ? (nowMs - new Date(o.created_at).getTime()) / 3600000 : 0;
         const isStaleCod = !isCardOrder && o.shipping_status === 'PENDING_CONFIRMATION' && ageHours >= 2;
         if (isStaleCod) staleCodOrders.push({ order_number: o.order_number, hours: Math.floor(ageHours) });
+        if (o.shipping_status === 'WALLET_INSUFFICIENT') walletPendingOrders.push(o.order_number);
 
         if (!isCancelled && isPaid) {
           collectedRev += amt;
@@ -2240,6 +2249,17 @@
           staleBanner.classList.remove('hidden');
         } else {
           staleBanner.classList.add('hidden');
+        }
+      }
+
+      const walletOrdersBanner = document.getElementById('walletOrdersAlertBanner');
+      const walletOrdersText = document.getElementById('walletOrdersAlertText');
+      if (walletOrdersBanner && walletOrdersText) {
+        if (walletPendingOrders.length > 0) {
+          walletOrdersText.textContent = ` ${walletPendingOrders.length} pedido(s) ya cobrados en Stripe (${walletPendingOrders.join(', ')}). Recarga tu monedero Dropea y pulsa «✅ Confirmar en Dropea» en cada fila.`;
+          walletOrdersBanner.classList.remove('hidden');
+        } else {
+          walletOrdersBanner.classList.add('hidden');
         }
       }
 
