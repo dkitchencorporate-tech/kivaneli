@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pack de 2 Perchas de Ventosa Extrafuerte Sin Taladro — 29,99 € Contra Reembolso | KIVANELI</title>
+  <meta name="description" content="Cuelga toallas, albornoces y utensilios sin taladrar ni dañar azulejos. Acero inoxidable cromado, hasta 5 kg. Pack de 2 por 29,99 € contra reembolso en 24h.">
+  <meta name="theme-color" content="#0B2545">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    .tier-active { border-color: #0B2545 !important; background-color: #EFF6FF !important; box-shadow: 0 8px 24px rgba(11, 37, 69, 0.1); }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 antialiased pb-24 md:pb-0">
+
+  <!-- Top Trust Strip -->
+  <div class="bg-[#0B2545] text-white text-center text-[11px] sm:text-xs font-bold tracking-wide py-2.5 px-3">
+    🔧 SIN TALADRO · PAGO CONTRA REEMBOLSO · ENVÍO 24H LABORABLES PENÍNSULA
+  </div>
+
+  <!-- Minimal Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="#top" class="font-extrabold text-base tracking-[0.22em] text-slate-900">KIVANELI<span class="text-cyan-600">.</span></a>
+      <a href="#pedido-cod" class="bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-extrabold px-4 py-2 rounded-full transition shadow-sm">
+        Pedir ahora · 29,99 €
+      </a>
+    </div>
+  </header>
+
+  <!-- Thank-you State -->
+  <section id="landingThanksState" class="hidden max-w-xl mx-auto px-4 py-12">
+    <div class="bg-white rounded-3xl border border-emerald-200 shadow-xl p-6 sm:p-8 text-center space-y-5">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center text-2xl font-black">✓</div>
+      <div class="space-y-1">
+        <span class="inline-block bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Pedido recibido</span>
+        <h1 class="text-2xl font-extrabold text-slate-900">¡Gracias! Tu pedido está registrado</h1>
+        <p class="text-sm text-slate-600">Nº de pedido: <strong id="thanksOrderNumber" class="font-mono text-slate-900"></strong></p>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left text-sm space-y-2">
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Artículo:</span><strong id="thanksPack" class="text-right text-slate-900"></strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Total al repartidor (efectivo):</span><strong id="thanksTotal" class="text-right text-emerald-700 text-base"></strong></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Dirección:</span><span id="thanksAddress" class="text-right text-slate-800"></span></div>
+        <div class="flex justify-between gap-2"><span class="text-slate-500">Teléfono:</span><span id="thanksPhone" class="text-right font-mono text-slate-800"></span></div>
+      </div>
+
+      <div id="thanksBalearesNote" class="hidden bg-sky-50 border border-sky-200 text-sky-900 rounded-2xl p-3.5 text-xs font-semibold">
+        ℹ️ Envío a Baleares: plazo habitual de entrega 48–72h laborables con GLS.
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 leading-relaxed text-left">
+        <strong>Siguiente paso importante:</strong> En breve te escribiremos por <strong>WhatsApp o llamada</strong> desde nuestro número oficial <strong>+34 623 550 119</strong> para confirmar dirección y horario antes de despachar el paquete.
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-1">
+        <a id="thanksWhatsappBtn" href="https://wa.me/34623550119" target="_blank" rel="noopener noreferrer" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-3.5 px-4 rounded-xl transition">
+          💬 Confirmar ahora por WhatsApp
+        </a>
+        <a id="thanksTrackingLink" href="/seguimiento.html" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3.5 px-4 rounded-xl transition">
+          Seguir mi pedido
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Landing Content -->
+  <main id="landingMainContent">
+
+    <!-- HERO -->
+    <section id="top" class="max-w-5xl mx-auto px-4 pt-6 pb-10 md:py-12">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+
+        <!-- Vertical Video Column -->
+        <div class="md:col-span-5 flex flex-col items-center">
+          <div class="relative w-full max-w-[330px] aspect-[9/16] rounded-3xl overflow-hidden bg-slate-900 shadow-2xl border-4 border-white">
+            <video id="heroProductVideo" class="w-full h-full object-cover" autoplay muted loop playsinline controls preload="metadata" poster="/assets/images/cod/perchas/imagen-1-sin-taladro.webp">
+              <source src="/assets/videos/cod/perchas-hero.mp4" type="video/mp4">
+            </video>
+            <button type="button" id="heroVideoSoundBtn" class="absolute top-3 right-3 bg-slate-950/80 hover:bg-slate-950 text-white text-[11px] font-bold px-3 py-1.5 rounded-full backdrop-blur border border-white/20 transition">
+              🔇 Activar sonido
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-2.5 text-center">Vídeo real del producto · Toca para activar el sonido</p>
+        </div>
+
+        <!-- Offer Column -->
+        <div class="md:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+            <span>✓ Pago contra reembolso</span>
+            <span class="text-cyan-300">•</span>
+            <span>Envío 24h laborables</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
+            Cuelga toallas y utensilios en 3 segundos <span class="text-cyan-700">sin taladrar un solo azulejo</span>
+          </h1>
+
+          <p class="text-slate-600 text-base leading-relaxed">
+            <strong>Pack de 2 Perchas Dobles de Ventosa Extrafuerte (Acero Inoxidable Cromado):</strong> pega la ventosa en azulejo liso, cristal o mampara, gira la rosca de vacío y aguanta hasta 5 kg sin moverse ni dejar marca.
+          </p>
+
+          <!-- Price Box -->
+          <div class="bg-white border-2 border-[#0B2545]/15 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Precio total pack de 2 perchas dobles</div>
+              <div class="flex items-baseline gap-2.5 mt-0.5">
+                <span class="text-3xl sm:text-4xl font-black text-slate-900">29,99 €</span>
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Envío incluido</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">Pagas en efectivo al repartidor cuando lo recibes en casa.</p>
+            </div>
+            <a href="#pedido-cod" class="w-full sm:w-auto text-center bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm px-6 py-4 rounded-xl shadow-lg shadow-cyan-600/20 transition">
+              QUIERO MI PACK →
+            </a>
+          </div>
+
+          <!-- 3 Quick Seals -->
+          <div class="grid grid-cols-3 gap-2.5 text-center text-[11px] font-bold text-slate-700">
+            <div class="bg-white rounded-xl p-2.5 border border-slate-200">🚚 24h Península<br><span class="font-normal text-slate-500">48–72h Baleares</span></div>
+            <div class="bg-white rounded-xl p-2.5 border border-slate-200">💶 0 € hoy<br><span class="font-normal text-slate-500">Pagas al recibir</span></div>
+            <div class="bg-white rounded-xl p-2.5 border border-slate-200">🛡️ 14 días<br><span class="font-normal text-slate-500">Devolución + 2 años</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PROBLEM / SOLUTION + 3 BENEFITS -->
+    <section class="bg-white border-y border-slate-200 py-10">
+      <div class="max-w-5xl mx-auto px-4 space-y-8">
+        <div class="max-w-2xl">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-700">Ideal si vives de alquiler o no quieres obra</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">¿Cansado de ganchos adhesivos que se caen con el vapor?</h2>
+          <p class="text-sm text-slate-600 mt-2">Su sistema mecánico de rosca genera vacío real al girar. Se instala en segundos en baño o cocina, resiste humedad y puedes cambiarlo de sitio cuando quieras sin perder fuerza.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+            <div class="text-2xl">💪</div>
+            <h3 class="font-extrabold text-base text-slate-900">Bloqueo al vacío hasta 5 kg</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Soporta albornoces mojados, toallas grandes y utensilios pesados de cocina sin despegarse.</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+            <div class="text-2xl">✨</div>
+            <h3 class="font-extrabold text-base text-slate-900">Acero inoxidable cromado</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Acabado resistente a la humedad diaria del baño y la ducha, con doble gancho en cada percha.</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+            <div class="text-2xl">🔄</div>
+            <h3 class="font-extrabold text-base text-slate-900">Reutilizable y cero residuos</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Giras en sentido contrario, lo retiras sin marcas ni pegamento y lo colocas en otra pared.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="max-w-5xl mx-auto px-4 py-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Baño, ducha y cocina: fotos reales del Pack de 2</h2>
+        <p class="text-xs text-slate-500">Funciona sobre superficies lisas y no porosas (azulejo liso, cristal, espejo, metal o mueble lacado).</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm aspect-square flex items-center justify-center">
+            <img id="galleryMainImg" src="/assets/images/cod/perchas/imagen-1-sin-taladro.webp" alt="Perchas de ventosa extrafuerte sin taladro" class="w-full h-full object-contain">
+          </div>
+          <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/imagen-1-sin-taladro.webp" data-gallery-alt="Sin taladro sin obra" class="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white ring-2 ring-offset-1 ring-slate-900">
+              <img src="/assets/images/cod/perchas/imagen-1-sin-taladro.webp" alt="Sin taladro" loading="lazy" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/imagen-2-cocina.webp" data-gallery-alt="Cocina ordenada sin agujeros" class="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">
+              <img src="/assets/images/cod/perchas/imagen-2-cocina.webp" alt="Cocina" loading="lazy" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/imagen-3-bano.webp" data-gallery-alt="Aguanta toallas y albornoces en el baño" class="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">
+              <img src="/assets/images/cod/perchas/imagen-3-bano.webp" alt="Baño" loading="lazy" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-0.jpg" data-gallery-alt="Foto real proveedor 1" class="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">
+              <img src="/assets/images/cod/perchas/original-proveedor-0.jpg" alt="Detalle real 1" loading="lazy" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-1.jpg" data-gallery-alt="Foto real proveedor 2" class="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">
+              <img src="/assets/images/cod/perchas/original-proveedor-1.jpg" alt="Detalle real 2" loading="lazy" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-2.jpg" data-gallery-alt="Foto real proveedor 3" class="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">
+              <img src="/assets/images/cod/perchas/original-proveedor-2.jpg" alt="Detalle real 3" loading="lazy" class="w-full h-full object-cover">
+            </button>
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-3.jpg" data-gallery-alt="Foto real proveedor 4" class="aspect-square rounded-xl overflow-hidden border border-slate-200 bg-white">
+              <img src="/assets/images/cod/perchas/original-proveedor-3.jpg" alt="Detalle real 4" loading="lazy" class="w-full h-full object-cover">
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
+          <h3 class="font-extrabold text-lg text-slate-900">Instalación en 3 pasos</h3>
+          <ol class="space-y-3 text-sm text-slate-700">
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-[#0B2545] text-white text-xs font-black flex items-center justify-center shrink-0">1</span><span>Limpia y seca la zona del azulejo, mampara o cristal.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-[#0B2545] text-white text-xs font-black flex items-center justify-center shrink-0">2</span><span>Presiona la ventosa firmemente contra la superficie lisa.</span></li>
+            <li class="flex gap-3"><span class="w-6 h-6 rounded-full bg-[#0B2545] text-white text-xs font-black flex items-center justify-center shrink-0">3</span><span>Gira la rosca cromada hasta hacer tope y cuelga al instante.</span></li>
+          </ol>
+          <div class="bg-cyan-50 border border-cyan-200 rounded-2xl p-3.5 text-xs text-cyan-950 font-medium">
+            📦 <strong>Qué recibes en cada Pack:</strong> 2 perchas dobles de ventosa extrafuerte en acero inoxidable cromado (4 ganchos en total).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COD ORDER FORM -->
+    <section id="pedido-cod" class="max-w-3xl mx-auto px-4 py-10">
+      <div class="bg-white rounded-3xl border-2 border-[#0B2545] shadow-2xl p-5 sm:p-8 space-y-6">
+        <div class="text-center space-y-1.5">
+          <span class="inline-block bg-cyan-100 text-cyan-900 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Sin tarjeta · Pagas al repartidor</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Haz tu pedido contra reembolso</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Elige tu pack y rellena tu dirección. Envío en 24h laborables (Península).</p>
+        </div>
+
+        <!-- Upsell Quantity Selector -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600">1. Elige cantidad (envío incluido en todos los packs)</div>
+
+          <button type="button" data-tier-qty="1" class="w-full text-left border-2 border-slate-200 rounded-2xl p-4 transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-5 h-5 rounded-full border-2 border-[#0B2545] flex items-center justify-center shrink-0">
+                <span class="tier-radio-dot w-2.5 h-2.5 rounded-full bg-[#0B2545] opacity-0 transition"></span>
+              </span>
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">1 Pack (2 perchas dobles)</div>
+                <div class="text-xs text-slate-500">4 ganchos · Ideal para 1 baño</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-black text-lg text-slate-900">29,99 €</div>
+              <div class="text-[10px] font-bold text-emerald-700">Envío gratis</div>
+            </div>
+          </button>
+
+          <button type="button" data-tier-qty="2" class="w-full text-left border-2 border-slate-200 rounded-2xl p-4 transition flex items-center justify-between gap-3 relative">
+            <span class="absolute -top-2.5 right-4 bg-cyan-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">2.º Pack al 50 %</span>
+            <div class="flex items-center gap-3">
+              <span class="w-5 h-5 rounded-full border-2 border-[#0B2545] flex items-center justify-center shrink-0">
+                <span class="tier-radio-dot w-2.5 h-2.5 rounded-full bg-[#0B2545] opacity-0 transition"></span>
+              </span>
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">2 Packs (4 perchas dobles)</div>
+                <div class="text-xs text-slate-500">Ahorras 14,99 € · Baño + Cocina</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] line-through text-slate-400">59,98 €</div>
+              <div class="font-black text-lg text-slate-900">44,99 €</div>
+            </div>
+          </button>
+
+          <button type="button" data-tier-qty="3" class="w-full text-left border-2 border-slate-200 rounded-2xl p-4 transition flex items-center justify-between gap-3 relative">
+            <span class="absolute -top-2.5 right-4 bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">Mejor precio</span>
+            <div class="flex items-center gap-3">
+              <span class="w-5 h-5 rounded-full border-2 border-[#0B2545] flex items-center justify-center shrink-0">
+                <span class="tier-radio-dot w-2.5 h-2.5 rounded-full bg-[#0B2545] opacity-0 transition"></span>
+              </span>
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">3 Packs (6 perchas dobles)</div>
+                <div class="text-xs text-slate-500">Ahorras 34,98 € · Toda la casa organizada</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] line-through text-slate-400">89,97 €</div>
+              <div class="font-black text-lg text-slate-900">54,99 €</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Exact Total Bar -->
+        <div class="bg-[#0B2545] text-white rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-cyan-200 font-bold">Total exacto a pagar al repartidor</div>
+            <div id="codSelectedLabel" class="text-xs text-cyan-100">1 Pack (2 perchas dobles) · Envío incluido</div>
+          </div>
+          <div id="codSummaryTotal" class="text-2xl font-black text-emerald-400 shrink-0">29,99 €</div>
+        </div>
+
+        <!-- Inline Error Box -->
+        <div id="codErrorBox" class="hidden bg-rose-50 border border-rose-300 text-rose-800 rounded-2xl p-3.5 text-xs font-bold">
+          <span id="codErrorText"></span>
+        </div>
+
+        <!-- Shipping Form -->
+        <form id="codOrderForm" class="space-y-3.5" novalidate>
+          <div class="hidden" aria-hidden="true">
+            <input type="text" id="codWebsite" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600">2. Datos de entrega (sin registro)</div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="codName" class="block text-xs font-bold text-slate-700 mb-1">Nombre y apellidos *</label>
+              <input id="codName" type="text" required autocomplete="name" placeholder="Ej. Marta Sánchez Gil" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:border-[#0B2545] outline-none">
+            </div>
+            <div>
+              <label for="codPhone" class="block text-xs font-bold text-slate-700 mb-1">Teléfono móvil (para WhatsApp / GLS) *</label>
+              <input id="codPhone" type="tel" required autocomplete="tel" placeholder="Ej. 612 345 678" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:border-[#0B2545] outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label for="codAddress" class="block text-xs font-bold text-slate-700 mb-1">Dirección completa (calle, nº, piso y puerta) *</label>
+            <input id="codAddress" type="text" required autocomplete="street-address" placeholder="Ej. Calle Gran Vía 42, 4º Izq" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:border-[#0B2545] outline-none">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="codZip" class="block text-xs font-bold text-slate-700 mb-1">Código Postal *</label>
+              <input id="codZip" type="text" inputmode="numeric" maxlength="5" required autocomplete="postal-code" placeholder="Ej. 08010" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-mono focus:border-[#0B2545] outline-none">
+            </div>
+            <div>
+              <label for="codCity" class="block text-xs font-bold text-slate-700 mb-1">Ciudad / Localidad *</label>
+              <input id="codCity" type="text" required autocomplete="address-level2" placeholder="Ej. Barcelona" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:border-[#0B2545] outline-none">
+            </div>
+            <div>
+              <label for="codProvince" class="block text-xs font-bold text-slate-700 mb-1">Provincia *</label>
+              <select id="codProvince" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:border-[#0B2545] outline-none">
+                <option value="">Selecciona provincia</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="codZipNotice" class="hidden"></div>
+
+          <div>
+            <label for="codEmail" class="block text-xs font-bold text-slate-700 mb-1">Email (opcional, para enviarte el seguimiento)</label>
+            <input id="codEmail" type="email" autocomplete="email" placeholder="tuemail@ejemplo.com" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:border-[#0B2545] outline-none">
+          </div>
+
+          <button id="codSubmitBtn" type="submit" class="w-full bg-cyan-600 hover:bg-cyan-700 disabled:opacity-60 text-white font-extrabold text-sm sm:text-base py-4 rounded-2xl shadow-lg shadow-cyan-600/25 transition">
+            <span id="codSubmitBtnLabel">PEDIR CONTRA REEMBOLSO · <span id="codSubmitTotal">29,99 €</span></span>
+          </button>
+
+          <p class="text-[11px] text-slate-500 text-center leading-relaxed">
+            Solo Península y Baleares (sin envíos a Canarias, Ceuta ni Melilla). Al pulsar confirmas tu solicitud y aceptas nuestras <a href="/terminos" class="underline">Condiciones de venta</a> y <a href="/privacidad" class="underline">Política de privacidad</a>.
+          </p>
+        </form>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="max-w-3xl mx-auto px-4 py-8 space-y-3">
+      <h2 class="text-xl font-extrabold text-slate-900">Preguntas frecuentes</h2>
+
+      <details class="bg-white border border-slate-200 rounded-2xl p-4" open>
+        <summary class="font-bold text-sm text-slate-900 cursor-pointer">¿En qué superficies pega la ventosa extrafuerte?</summary>
+        <p class="text-xs text-slate-600 mt-2 leading-relaxed">Adhiere con máxima fuerza sobre superficies lisas y no porosas: azulejo cerámico liso, mampara de cristal, espejo, acero, mármol pulido o mueble lacado. No está recomendada para paredes porosas, gotelé o yeso sin alicatar.</p>
+      </details>
+
+      <details class="bg-white border border-slate-200 rounded-2xl p-4">
+        <summary class="font-bold text-sm text-slate-900 cursor-pointer">¿Cuánto tarda el envío y cómo pago?</summary>
+        <p class="text-xs text-slate-600 mt-2 leading-relaxed">Tras confirmar tus datos por WhatsApp o llamada, enviamos desde España con GLS en <strong>24h laborables en Península</strong> y <strong>48–72h laborables en Baleares</strong>. Pagas en efectivo al repartidor al recibirlo (sin envíos a Canarias, Ceuta ni Melilla).</p>
+      </details>
+
+      <details class="bg-white border border-slate-200 rounded-2xl p-4">
+        <summary class="font-bold text-sm text-slate-900 cursor-pointer">¿Tengo devolución de 14 días y garantía?</summary>
+        <p class="text-xs text-slate-600 mt-2 leading-relaxed">Sí. Dispones de <strong>14 días naturales de derecho de desistimiento</strong> y <strong>2 años de garantía legal</strong> por defecto de fabricación (no cubre daños por uso inadecuado). Atención directa en WhatsApp <a href="https://wa.me/34623550119" class="underline font-bold">+34 623 550 119</a> o <a href="mailto:beauty@kivaneli.es" class="underline font-bold">beauty@kivaneli.es</a>.</p>
+      </details>
+    </section>
+
+  </main>
+
+  <!-- Legal Footer -->
+  <footer class="bg-[#0B2545] text-slate-300 mt-10 py-8 px-4 text-xs">
+    <div class="max-w-5xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="font-extrabold tracking-[0.2em] text-white">KIVANELI<span class="text-cyan-400">.</span></div>
+        <div class="flex flex-wrap gap-4 text-[11px]">
+          <a href="/aviso-legal" class="hover:text-white underline">Aviso Legal</a>
+          <a href="/privacidad" class="hover:text-white underline">Política de Privacidad</a>
+          <a href="/cookies" class="hover:text-white underline">Política de Cookies</a>
+          <a href="/terminos" class="hover:text-white underline">Condiciones y Desistimiento 14 días</a>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400">Atención al cliente: beauty@kivaneli.es · WhatsApp +34 623 550 119 · Envíos España Península y Baleares.</p>
+    </div>
+  </footer>
+
+  <!-- Sticky Mobile Bottom CTA Bar -->
+  <div id="stickyMobileBar" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 z-40 transition-transform duration-200 shadow-[0_-8px_24px_rgba(11,37,69,0.12)]">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[10px] font-bold uppercase text-slate-500">Pago al recibir</div>
+        <div id="stickyBarTotal" class="text-lg font-black text-slate-900 leading-none">29,99 €</div>
+      </div>
+      <a href="#pedido-cod" class="flex-1 text-center bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-xs py-3.5 px-4 rounded-xl shadow-md">
+        PEDIR AHORA · ENVÍO 24H
+      </a>
+    </div>
+  </div>
+
+  <script src="/assets/js/kivaneli-consent.js"></script>
+  <script src="/assets/js/kivaneli-pixels.js"></script>
+  <script src="/assets/js/cod-landing.js"></script>
+  <script>
+    window.initCodLanding({
+      slug: 'perchas-ventosa-pack-2',
+      dropeaVariantId: 44328,
+      shortName: 'Pack de 2 Perchas de Ventosa Extrafuerte Sin Taladro',
+      defaultQty: 1,
+      tiers: [
+        { qty: 1, price: 29.99, summaryLabel: '1 Pack (2 perchas dobles) · Envío incluido', orderLabel: '1x Pack de 2 Perchas de Ventosa Extrafuerte Sin Taladro' },
+        { qty: 2, price: 44.99, summaryLabel: '2 Packs (4 perchas · 2.º al 50 %) · Envío incluido', orderLabel: '2x Pack de 2 Perchas de Ventosa Extrafuerte (4 perchas)' },
+        { qty: 3, price: 54.99, summaryLabel: '3 Packs (6 perchas · Mejor precio) · Envío incluido', orderLabel: '3x Pack de 2 Perchas de Ventosa Extrafuerte (6 perchas)' }
+      ]
+    });
+  </script>
+</body>
+</html>

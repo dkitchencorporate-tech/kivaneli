@@ -22,7 +22,6 @@ jobs:
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update && sudo apt-get install -y ffmpeg
           fi
-          ffmpeg -version | head -n 2
 
       - name: Descargar videos fuente desde draft release
         env:
@@ -32,36 +31,36 @@ jobs:
           gh release download "tmp-cod-raw-20261219" --dir /tmp/raw_videos
           ls -lh /tmp/raw_videos
 
-      - name: Optimizar y corregir videos en cloud (720p H.264 faststart)
+      - name: Optimizar y corregir videos en cloud (540p H.264 mobile faststart)
         run: |
-          # 1. Bolsas hero UGC 20s (limpio, compresion ligera web)
+          # 1. Bolsas hero UGC 20s (limpio, ligero 4G)
           ffmpeg -y -i /tmp/raw_videos/bolsas-video-corto-ugc-20s.mp4 \
-            -vf "scale='min(720,iw)':-2" -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p \
-            -c:a aac -b:a 128k -movflags +faststart assets/videos/cod/bolsas-hero.mp4
+            -vf "scale='min(540,iw)':-2" -c:v libx264 -preset medium -crf 26 -pix_fmt yuv420p \
+            -c:a aac -b:a 96k -movflags +faststart assets/videos/cod/bolsas-hero.mp4
 
           # 2. Bolsas viral largo (recortar a 25.5s antes del fallo TTS "kututesher" y caja solapada, con fade-out)
           ffmpeg -y -i /tmp/raw_videos/bolsas-video-largo-viral-32s.mp4 -t 25.5 \
-            -vf "scale='min(720,iw)':-2,fade=t=out:st=24.8:d=0.7" \
+            -vf "scale='min(540,iw)':-2,fade=t=out:st=24.8:d=0.7" \
             -af "afade=t=out:st=24.7:d=0.8" \
-            -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p \
-            -c:a aac -b:a 128k -movflags +faststart assets/videos/cod/bolsas-demo.mp4
+            -c:v libx264 -preset medium -crf 26 -pix_fmt yuv420p \
+            -c:a aac -b:a 96k -movflags +faststart assets/videos/cod/bolsas-demo.mp4
 
-          # 3. Cepillo hero corto 15s (comprimir de 23 MB a ~2.5 MB para 4G)
+          # 3. Cepillo hero corto 15s (comprimir de 23 MB a ~2 MB para 4G)
           ffmpeg -y -i /tmp/raw_videos/cepillo-video-corto-15s.mp4 \
-            -vf "scale='min(720,iw)':-2" -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p \
-            -c:a aac -b:a 128k -movflags +faststart assets/videos/cod/cepillo-hero.mp4
+            -vf "scale='min(540,iw)':-2" -c:v libx264 -preset medium -crf 26 -pix_fmt yuv420p \
+            -c:a aac -b:a 96k -movflags +faststart assets/videos/cod/cepillo-hero.mp4
 
           # 4. Cepillo viral perro (recortar a 22.6s antes de "Comenta pelos", con fade-out)
           ffmpeg -y -i /tmp/raw_videos/cepillo-video-largo-viral-30s.mp4 -t 22.6 \
-            -vf "scale='min(720,iw)':-2,fade=t=out:st=21.9:d=0.7" \
+            -vf "scale='min(540,iw)':-2,fade=t=out:st=21.9:d=0.7" \
             -af "afade=t=out:st=21.8:d=0.8" \
-            -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p \
-            -c:a aac -b:a 128k -movflags +faststart assets/videos/cod/cepillo-demo.mp4
+            -c:v libx264 -preset medium -crf 26 -pix_fmt yuv420p \
+            -c:a aac -b:a 96k -movflags +faststart assets/videos/cod/cepillo-demo.mp4
 
           # 5. Perchas hero UGC 20s (limpio, sin subtitulos recortados)
           ffmpeg -y -i /tmp/raw_videos/perchas-video-corto-ugc-20s.mp4 \
-            -vf "scale='min(720,iw)':-2" -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p \
-            -c:a aac -b:a 128k -movflags +faststart assets/videos/cod/perchas-hero.mp4
+            -vf "scale='min(540,iw)':-2" -c:v libx264 -preset medium -crf 26 -pix_fmt yuv420p \
+            -c:a aac -b:a 96k -movflags +faststart assets/videos/cod/perchas-hero.mp4
 
           ls -lh assets/videos/cod/
 
@@ -69,10 +68,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/videos/cod/
-          if git diff --cached --quiet; then
-            echo "Sin cambios en videos"
-            exit 0
-          fi
-          git commit -m "media(cod): add cloud-optimized mobile videos for bolsas, cepillo, and perchas"
+          git add -f assets/videos/cod/*.mp4
+          git status --short
+          git commit -m "media(cod): commit cloud-optimized mobile videos for bolsas, cepillo, and perchas"
           git push origin "HEAD:feat/cod-landings-3-products"

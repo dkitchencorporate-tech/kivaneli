@@ -1,6 +1,7 @@
 node_modules/
 *.mp4
 !assets/videos/*.mp4
+!assets/videos/cod/*.mp4
 extracted_frames/
 __pycache__/
 setup_db.js

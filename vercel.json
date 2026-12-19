@@ -6,6 +6,9 @@
     { "source": "/producto", "destination": "/producto.html" },
     { "source": "/admin", "destination": "/admin.html" },
     { "source": "/blog", "destination": "/blog.html" },
+    { "source": "/bolsas", "destination": "/bolsas.html" },
+    { "source": "/cepillo", "destination": "/cepillo.html" },
+    { "source": "/perchas", "destination": "/perchas.html" },
     { "source": "/api/admin-login", "destination": "/api/admin?route=login" },
     { "source": "/api/admin-data", "destination": "/api/admin?route=data" },
     { "source": "/api/admin-actions", "destination": "/api/admin?route=actions" },
@@ -77,7 +80,7 @@
       ]
     },
     {
-      "source": "/(catalogo|producto|checkout|blog|seguimiento)",
+      "source": "/(catalogo|producto|checkout|blog|seguimiento|bolsas|cepillo|perchas)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
       ]
