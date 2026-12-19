@@ -411,12 +411,15 @@
       showFormError('Has cancelado el pago con tarjeta y no se ha realizado ningún cargo. Tus datos siguen guardados: puedes intentarlo de nuevo o pedir ahora contra reembolso (0 € hoy, pagas al recibir).');
     }
 
-    // Query backend card-checkout availability (wallet circuit-breaker)
+    // Query backend card-checkout availability (wallet circuit-breaker / default-paused until top-up)
     fetch('/api/customer-actions?action=get_card_status')
       .then((r) => r.json())
       .then((d) => {
         if (d && d.success && d.enabled === false) {
-          applyCardAvailabilityUI(false, 'Pago con tarjeta temporalmente en mantenimiento · Contra reembolso disponible con entrega 24h.');
+          const msg = d.paused_reason === 'AWAITING_WALLET_TOPUP'
+            ? 'Pago con tarjeta disponible próximamente · Completa ahora tu pedido contra reembolso (0 € hoy, pagas al recibir).'
+            : 'Pago con tarjeta temporalmente en mantenimiento · Contra reembolso disponible con entrega 24h.';
+          applyCardAvailabilityUI(false, msg);
         }
       })
       .catch(() => {});
