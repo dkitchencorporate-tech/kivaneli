@@ -38,24 +38,28 @@
     <div class="bg-white rounded-3xl border border-emerald-200 shadow-xl p-6 sm:p-8 text-center space-y-5">
       <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center text-2xl font-black">✓</div>
       <div class="space-y-1">
-        <span class="inline-block bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Pedido recibido</span>
-        <h1 class="text-2xl font-extrabold text-slate-900">¡Gracias! Tu pedido está registrado</h1>
+        <span id="thanksBadge" class="inline-block bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">Pedido recibido</span>
+        <h1 id="thanksTitle" class="text-2xl font-extrabold text-slate-900">¡Gracias! Tu pedido está registrado</h1>
         <p class="text-sm text-slate-600">Nº de pedido: <strong id="thanksOrderNumber" class="font-mono text-slate-900"></strong></p>
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-left text-sm space-y-2">
         <div class="flex justify-between gap-2"><span class="text-slate-500">Artículo:</span><strong id="thanksPack" class="text-right text-slate-900"></strong></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Total al repartidor (efectivo):</span><strong id="thanksTotal" class="text-right text-emerald-700 text-base"></strong></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Dirección:</span><span id="thanksAddress" class="text-right text-slate-800"></span></div>
-        <div class="flex justify-between gap-2"><span class="text-slate-500">Teléfono:</span><span id="thanksPhone" class="text-right font-mono text-slate-800"></span></div>
+        <div class="flex justify-between gap-2"><span id="thanksTotalLabel" class="text-slate-500">Total al repartidor (efectivo):</span><strong id="thanksTotal" class="text-right text-emerald-700 text-base"></strong></div>
+        <div id="thanksAddressRow" class="flex justify-between gap-2"><span class="text-slate-500">Dirección:</span><span id="thanksAddress" class="text-right text-slate-800"></span></div>
+        <div id="thanksPhoneRow" class="flex justify-between gap-2"><span class="text-slate-500">Teléfono:</span><span id="thanksPhone" class="text-right font-mono text-slate-800"></span></div>
       </div>
 
       <div id="thanksBalearesNote" class="hidden bg-sky-50 border border-sky-200 text-sky-900 rounded-2xl p-3.5 text-xs font-semibold">
         ℹ️ Envío a Baleares: plazo habitual de entrega 48–72h laborables con GLS.
       </div>
 
-      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 leading-relaxed text-left">
+      <div id="thanksCodNextStep" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 leading-relaxed text-left">
         <strong>Siguiente paso importante:</strong> En breve te escribiremos por <strong>WhatsApp o llamada</strong> desde nuestro número oficial <strong>+34 623 550 119</strong> para confirmar dirección y horario antes de despachar el paquete.
+      </div>
+
+      <div id="thanksCardNextStep" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-950 leading-relaxed text-left">
+        <strong>Pagado con tarjeta · Confirmado automáticamente:</strong> No necesitas confirmar por WhatsApp ni abonar nada al repartidor. Tu pedido ya está en preparación y recibirás el seguimiento GLS en tu email.
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3 pt-1">
@@ -275,10 +279,49 @@
           </button>
         </div>
 
+        <!-- Payment Method Hierarchy (COD primary preselected; Card secondary -2 EUR) -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600">2. Elige cómo quieres pagar</div>
+
+          <button type="button" data-payment-method="COD" aria-pressed="true" class="tier-active w-full text-left border-2 border-slate-200 rounded-2xl p-3.5 transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-5 h-5 rounded-full border-2 border-[#0B2545] flex items-center justify-center shrink-0">
+                <span class="pay-radio-dot w-2.5 h-2.5 rounded-full bg-[#0B2545] opacity-100 transition"></span>
+              </span>
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-extrabold text-sm text-slate-900">💶 Contra reembolso</span>
+                  <span class="bg-[#0B2545] text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full">Más elegido</span>
+                </div>
+                <div class="text-xs text-slate-600 font-semibold">0 € hoy, pagas al recibir</div>
+              </div>
+            </div>
+            <div id="codOptionPrice" class="font-black text-base text-slate-900 shrink-0">29,99 €</div>
+          </button>
+
+          <button type="button" data-payment-method="CARD" aria-pressed="false" class="w-full text-left border-2 border-slate-200 rounded-2xl p-3.5 transition flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-5 h-5 rounded-full border-2 border-[#0B2545] flex items-center justify-center shrink-0">
+                <span class="pay-radio-dot w-2.5 h-2.5 rounded-full bg-[#0B2545] opacity-0 transition"></span>
+              </span>
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-extrabold text-sm text-slate-900">💳 Pagar ahora con tarjeta y ahorrar 2 €</span>
+                  <span class="bg-emerald-600 text-white text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full">-2,00 €</span>
+                </div>
+                <div class="text-xs text-slate-500">Pago seguro Stripe · Confirmación automática sin WhatsApp</div>
+              </div>
+            </div>
+            <div id="cardOptionPrice" class="font-black text-base text-emerald-700 shrink-0">27,99 €</div>
+          </button>
+
+          <div id="cardPausedNotice" class="hidden text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></div>
+        </div>
+
         <!-- Exact Total Bar -->
         <div class="bg-[#0B2545] text-white rounded-2xl p-4 flex items-center justify-between gap-3">
           <div>
-            <div class="text-[11px] uppercase tracking-wider text-cyan-200 font-bold">Total exacto a pagar al repartidor</div>
+            <div id="codTotalBarTitle" class="text-[11px] uppercase tracking-wider text-cyan-200 font-bold">Total exacto a pagar al repartidor</div>
             <div id="codSelectedLabel" class="text-xs text-cyan-100">1 Pack (2 perchas dobles) · Envío incluido</div>
           </div>
           <div id="codSummaryTotal" class="text-2xl font-black text-emerald-400 shrink-0">29,99 €</div>
@@ -295,7 +338,7 @@
             <input type="text" id="codWebsite" name="website" tabindex="-1" autocomplete="off">
           </div>
 
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600">2. Datos de entrega (sin registro)</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-600">3. Datos de entrega (sin registro)</div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>

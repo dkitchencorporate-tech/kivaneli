@@ -1,7 +1,8 @@
-// Shared mobile-first COD landing engine for /bolsas, /cepillo, and /perchas.
-// Handles upsell tiers, Spanish phone & postal-code validation (Península + Baleares;
-// blocks Canarias/Ceuta/Melilla), province auto-fill, UTM persistence, Meta/TikTok/GA4
-// tracking via kivaneli-pixels.js, sticky mobile CTA, and resilient POST /api/dropea-order.
+// Shared mobile-first COD + secondary Card (-2 EUR) landing engine for /bolsas, /cepillo, and /perchas.
+// Handles upsell tiers, COD primary preselected + Card secondary (-2 EUR server-side incentive),
+// Spanish phone & postal-code validation (Península + Baleares; blocks Canarias/Ceuta/Melilla),
+// province auto-fill, UTM persistence, pixel discipline (COD => Lead/PedidoCOD; Card => Purchase),
+// sticky mobile CTA, and resilient POST /api/dropea-order + POST /api/create-checkout-session.
 
 (function () {
   const PROVINCES_BY_PREFIX = {
@@ -20,6 +21,7 @@
   const EXCLUDED_PREFIXES = new Set(['35', '38', '51', '52']);
   const UTM_STORAGE_KEY = 'kivaneli_cod_utm_v1';
   const WHATSAPP_NUMBER = '34623550119';
+  const CARD_DISCOUNT_EUR = 2.00;
 
   function formatEur(val) {
     return Number(val || 0).toFixed(2).replace('.', ',') + ' €';
@@ -75,7 +77,7 @@
       return {
         state: 'blocked',
         zip,
-        message: 'Lo sentimos, de momento no realizamos envíos contra reembolso a Canarias, Ceuta ni Melilla (solo Península y Baleares).'
+        message: 'Lo sentimos, de momento no realizamos envíos a Canarias, Ceuta ni Melilla (solo Península y Baleares).'
       };
     }
     const province = PROVINCES_BY_PREFIX[prefix];
@@ -87,7 +89,7 @@
         state: 'baleares',
         zip,
         province,
-        message: 'Envío a Baleares disponible (plazo habitual 48–72h laborables con GLS, pago contra reembolso incluido).'
+        message: 'Envío a Baleares disponible (plazo habitual 48–72h laborables con GLS, envío incluido).'
       };
     }
     return { state: 'ok', zip, province };
@@ -95,7 +97,10 @@
 
   window.initCodLanding = function initCodLanding(config) {
     const utm = captureAndGetUtm();
+    const DRAFT_KEY = 'kivaneli_landing_draft_' + config.slug;
     let selectedQty = config.defaultQty || 1;
+    let selectedPayment = 'COD'; // Primary & preselected by default
+    let cardCheckoutEnabled = true;
     let isSubmitting = false;
 
     const provinceSelect = document.getElementById('codProvince');
@@ -113,8 +118,36 @@
       return config.tiers.find((t) => t.qty === qty) || config.tiers[0];
     }
 
-    function renderTierSelection() {
+    function getEffectiveTotal(tier, method) {
+      const base = Number(tier.price || 0);
+      return method === 'CARD' ? Math.max(0.50, parseFloat((base - CARD_DISCOUNT_EUR).toFixed(2))) : base;
+    }
+
+    function applyCardAvailabilityUI(enabled, noteText) {
+      cardCheckoutEnabled = !!enabled;
+      const cardBtn = document.querySelector('[data-payment-method="CARD"]');
+      const pausedNotice = document.getElementById('cardPausedNotice');
+      if (cardBtn) {
+        cardBtn.disabled = !cardCheckoutEnabled;
+        cardBtn.classList.toggle('opacity-55', !cardCheckoutEnabled);
+        cardBtn.classList.toggle('cursor-not-allowed', !cardCheckoutEnabled);
+      }
+      if (pausedNotice) {
+        if (noteText) pausedNotice.textContent = noteText;
+        pausedNotice.classList.toggle('hidden', cardCheckoutEnabled);
+      }
+      if (!cardCheckoutEnabled && selectedPayment === 'CARD') {
+        selectedPayment = 'COD';
+        renderSelection();
+      }
+    }
+
+    function renderSelection() {
       const tier = getTier(selectedQty);
+      const codPrice = getEffectiveTotal(tier, 'COD');
+      const cardPrice = getEffectiveTotal(tier, 'CARD');
+      const activeTotal = selectedPayment === 'CARD' ? cardPrice : codPrice;
+
       document.querySelectorAll('[data-tier-qty]').forEach((card) => {
         const q = parseInt(card.getAttribute('data-tier-qty'), 10);
         const active = q === selectedQty;
@@ -124,22 +157,58 @@
         if (radio) radio.classList.toggle('opacity-100', active);
       });
 
-      const totalStr = formatEur(tier.price);
+      document.querySelectorAll('[data-payment-method]').forEach((card) => {
+        const m = card.getAttribute('data-payment-method');
+        const active = m === selectedPayment;
+        card.setAttribute('aria-pressed', active ? 'true' : 'false');
+        card.classList.toggle('tier-active', active);
+        const radio = card.querySelector('.pay-radio-dot');
+        if (radio) radio.classList.toggle('opacity-100', active);
+      });
+
+      const codOptionPrice = document.getElementById('codOptionPrice');
+      const cardOptionPrice = document.getElementById('cardOptionPrice');
+      const totalBarTitle = document.getElementById('codTotalBarTitle');
       const summaryLabel = document.getElementById('codSelectedLabel');
       const summaryTotal = document.getElementById('codSummaryTotal');
-      const submitBtnTotal = document.getElementById('codSubmitTotal');
+      const submitBtnLabel = document.getElementById('codSubmitBtnLabel');
       const stickyTotal = document.getElementById('stickyBarTotal');
 
-      if (summaryLabel) summaryLabel.textContent = tier.summaryLabel;
-      if (summaryTotal) summaryTotal.textContent = totalStr;
-      if (submitBtnTotal) submitBtnTotal.textContent = totalStr;
-      if (stickyTotal) stickyTotal.textContent = totalStr;
+      if (codOptionPrice) codOptionPrice.textContent = formatEur(codPrice);
+      if (cardOptionPrice) cardOptionPrice.textContent = formatEur(cardPrice);
+      if (totalBarTitle) {
+        totalBarTitle.textContent = selectedPayment === 'CARD'
+          ? 'Total a pagar ahora con tarjeta (-2,00 € ahorro)'
+          : 'Total exacto a pagar al repartidor';
+      }
+      if (summaryLabel) {
+        summaryLabel.textContent = selectedPayment === 'CARD'
+          ? `${tier.summaryLabel} · Descuento tarjeta aplicado`
+          : tier.summaryLabel;
+      }
+      if (summaryTotal) summaryTotal.textContent = formatEur(activeTotal);
+      if (submitBtnLabel && !isSubmitting) {
+        submitBtnLabel.innerHTML = selectedPayment === 'CARD'
+          ? `PAGAR CON TARJETA (AHORRAS 2 €) · <span id="codSubmitTotal">${formatEur(activeTotal)}</span>`
+          : `PEDIR CONTRA REEMBOLSO · <span id="codSubmitTotal">${formatEur(activeTotal)}</span>`;
+      }
+      if (stickyTotal) stickyTotal.textContent = formatEur(codPrice);
     }
 
     document.querySelectorAll('[data-tier-qty]').forEach((card) => {
       card.addEventListener('click', () => {
         selectedQty = parseInt(card.getAttribute('data-tier-qty'), 10) || 1;
-        renderTierSelection();
+        renderSelection();
+      });
+    });
+
+    document.querySelectorAll('[data-payment-method]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const m = card.getAttribute('data-payment-method');
+        if (m === 'CARD' && !cardCheckoutEnabled) return;
+        selectedPayment = m === 'CARD' ? 'CARD' : 'COD';
+        clearFormError();
+        renderSelection();
       });
     });
 
@@ -203,6 +272,155 @@
       if (box) box.classList.add('hidden');
     }
 
+    function showThanksView({ mode, orderNumber, packLabel, total, addressText, phoneText, email, isBaleares }) {
+      const mainSection = document.getElementById('landingMainContent');
+      const thanksSection = document.getElementById('landingThanksState');
+      const stickyBar = document.getElementById('stickyMobileBar');
+      if (mainSection) mainSection.classList.add('hidden');
+      if (stickyBar) stickyBar.classList.add('hidden');
+      if (thanksSection) thanksSection.classList.remove('hidden');
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const isCard = mode === 'CARD';
+
+      setText('thanksBadge', isCard ? 'Pagado con tarjeta · Confirmado' : 'Pedido recibido');
+      setText('thanksTitle', isCard ? '¡Pago confirmado! Tu pedido ya está en preparación' : '¡Gracias! Tu pedido está registrado');
+      setText('thanksTotalLabel', isCard ? 'Total pagado con tarjeta (ahorro 2 €):' : 'Total al repartidor (efectivo):');
+      setText('thanksOrderNumber', orderNumber || '');
+      setText('thanksPack', packLabel || config.shortName);
+      setText('thanksTotal', formatEur(total));
+
+      const addrRow = document.getElementById('thanksAddressRow');
+      const phoneRow = document.getElementById('thanksPhoneRow');
+      if (addressText) {
+        setText('thanksAddress', addressText);
+        if (addrRow) addrRow.classList.remove('hidden');
+      } else if (addrRow) {
+        addrRow.classList.add('hidden');
+      }
+      if (phoneText) {
+        setText('thanksPhone', phoneText);
+        if (phoneRow) phoneRow.classList.remove('hidden');
+      } else if (phoneRow) {
+        phoneRow.classList.add('hidden');
+      }
+
+      const balearesNote = document.getElementById('thanksBalearesNote');
+      if (balearesNote) balearesNote.classList.toggle('hidden', !isBaleares);
+
+      const codStep = document.getElementById('thanksCodNextStep');
+      const cardStep = document.getElementById('thanksCardNextStep');
+      if (codStep) codStep.classList.toggle('hidden', isCard);
+      if (cardStep) cardStep.classList.toggle('hidden', !isCard);
+
+      const waBtn = document.getElementById('thanksWhatsappBtn');
+      if (waBtn) {
+        if (isCard) {
+          waBtn.classList.add('hidden');
+        } else {
+          waBtn.classList.remove('hidden');
+          const waMsg = `Hola KIVANELI, acabo de hacer el pedido ${orderNumber} (${packLabel} · ${formatEur(total)} contra reembolso) para ${addressText || 'mi domicilio'}. Confirmo que los datos son correctos.`;
+          waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+        }
+      }
+
+      const trackBtn = document.getElementById('thanksTrackingLink');
+      if (trackBtn) {
+        trackBtn.href = `/seguimiento.html?order=${encodeURIComponent(orderNumber || '')}${email ? '&email=' + encodeURIComponent(email) : ''}`;
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function readDraft() {
+      try { return JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (_) { return null; }
+    }
+
+    function saveDraft(draft) {
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (_) {}
+    }
+
+    function restoreDraftToForm(draft) {
+      if (!draft || typeof draft !== 'object') return;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+      setVal('codName', draft.name);
+      setVal('codPhone', draft.phone);
+      setVal('codAddress', draft.address);
+      setVal('codZip', draft.zip);
+      setVal('codCity', draft.city);
+      setVal('codProvince', draft.province);
+      setVal('codEmail', draft.email);
+      if (draft.qty) selectedQty = draft.qty;
+      updateZipFeedback();
+    }
+
+    // Check Stripe return query params BEFORE normal landing interaction
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('stripe_success') === '1') {
+      const paidOrder = urlParams.get('order') || '';
+      const qtyParam = parseInt(urlParams.get('qty') || '1', 10);
+      const tierForReturn = getTier(qtyParam);
+      const paidTotalParam = parseFloat(urlParams.get('total') || '');
+      const paidTotal = Number.isFinite(paidTotalParam) ? paidTotalParam : getEffectiveTotal(tierForReturn, 'CARD');
+      const emailParam = urlParams.get('email') || '';
+      const draft = readDraft();
+      const addressText = draft && draft.address ? `${draft.address}, ${draft.zip} ${draft.city} (${draft.province})` : '';
+      const phoneText = (draft && draft.phone) || '';
+      const packLabel = (draft && draft.packLabel) || tierForReturn.orderLabel;
+      const isBaleares = !!(draft && draft.zip && String(draft.zip).startsWith('07'));
+
+      showThanksView({
+        mode: 'CARD',
+        orderNumber: paidOrder,
+        packLabel,
+        total: paidTotal,
+        addressText,
+        phoneText,
+        email: emailParam || (draft && draft.email) || '',
+        isBaleares
+      });
+
+      // Fire Purchase ONLY for confirmed Stripe payment, deduplicated per orderNumber
+      const pxKey = 'kiv_px_purchase_' + paidOrder;
+      let alreadyTracked = false;
+      try { alreadyTracked = sessionStorage.getItem(pxKey) === '1'; } catch (_) {}
+      if (!alreadyTracked && paidOrder) {
+        const fireCardPurchase = () => {
+          if (window.kivaneliTrack) {
+            window.kivaneliTrack.purchase({
+              orderNumber: paidOrder,
+              total: paidTotal,
+              itemIds: [config.slug]
+            });
+            try { sessionStorage.setItem(pxKey, '1'); } catch (_) {}
+          }
+        };
+        fireCardPurchase();
+        document.addEventListener('kivaneli:consent-updated', () => {
+          try { if (sessionStorage.getItem(pxKey) === '1') return; } catch (_) {}
+          fireCardPurchase();
+        });
+      }
+      try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
+      return;
+    }
+
+    if (urlParams.get('stripe_cancelled') === '1') {
+      const draft = readDraft();
+      restoreDraftToForm(draft);
+      showFormError('Has cancelado el pago con tarjeta y no se ha realizado ningún cargo. Tus datos siguen guardados: puedes intentarlo de nuevo o pedir ahora contra reembolso (0 € hoy, pagas al recibir).');
+    }
+
+    // Query backend card-checkout availability (wallet circuit-breaker)
+    fetch('/api/customer-actions?action=get_card_status')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && d.success && d.enabled === false) {
+          applyCardAvailabilityUI(false, 'Pago con tarjeta temporalmente en mantenimiento · Contra reembolso disponible con entrega 24h.');
+        }
+      })
+      .catch(() => {});
+
     const form = document.getElementById('codOrderForm');
     if (form) {
       form.addEventListener('submit', async (e) => {
@@ -235,17 +453,80 @@
         if (province.length < 2) return showFormError('Selecciona tu provincia.');
 
         const tier = getTier(selectedQty);
+        const effectiveTotal = getEffectiveTotal(tier, selectedPayment);
         const btn = document.getElementById('codSubmitBtn');
         const btnLabel = document.getElementById('codSubmitBtnLabel');
         isSubmitting = true;
         if (btn) btn.disabled = true;
-        if (btnLabel) btnLabel.textContent = 'Confirmando tu pedido...';
-
-        if (window.kivaneliTrack) {
-          window.kivaneliTrack.initiateCheckout({ total: tier.price, itemsCount: tier.qty });
+        if (btnLabel) {
+          btnLabel.textContent = selectedPayment === 'CARD'
+            ? 'Conectando con pasarela segura Stripe...'
+            : 'Confirmando tu pedido...';
         }
 
-        const payload = {
+        if (window.kivaneliTrack) {
+          window.kivaneliTrack.initiateCheckout({ total: effectiveTotal, itemsCount: tier.qty });
+        }
+
+        // Branch A: Secondary CARD payment via Stripe LIVE (-2 EUR applied server-side)
+        if (selectedPayment === 'CARD') {
+          saveDraft({
+            name,
+            phone: normalizedPhone,
+            email,
+            address,
+            zip,
+            city,
+            province,
+            qty: tier.qty,
+            packLabel: tier.orderLabel
+          });
+
+          const cardPayload = {
+            website,
+            customer_name: name,
+            customer_phone: normalizedPhone,
+            customer_email: email,
+            customer_address: address,
+            customer_zip: zip,
+            customer_city: city,
+            customer_province: province,
+            pack_selected: tier.orderLabel,
+            return_path: window.location.pathname,
+            utm,
+            items: [{ id: config.slug, quantity: tier.qty, isImpulse: false, dropeaVariantId: config.dropeaVariantId }]
+          };
+
+          try {
+            const res = await fetch('/api/create-checkout-session', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(cardPayload)
+            });
+            const data = await res.json().catch(() => null);
+            if (res.status === 409 && data && data.code === 'CARD_UNAVAILABLE_WALLET') {
+              isSubmitting = false;
+              if (btn) btn.disabled = false;
+              applyCardAvailabilityUI(false, 'Pago con tarjeta temporalmente en mantenimiento · Hemos seleccionado contra reembolso para ti.');
+              showFormError(data.error || 'El pago con tarjeta no está disponible ahora. Puedes completar tu pedido contra reembolso (0 € hoy, pagas al recibir).');
+              return;
+            }
+            if (!res.ok || !data || data.success !== true || !data.checkout_url) {
+              throw new Error((data && data.error) || 'No pudimos abrir el pago con tarjeta ahora mismo. Puedes intentarlo de nuevo o pedir contra reembolso.');
+            }
+            window.location.href = data.checkout_url;
+            return;
+          } catch (err) {
+            isSubmitting = false;
+            if (btn) btn.disabled = false;
+            renderSelection();
+            showFormError(err.message || 'Error al conectar con Stripe. Tus datos siguen guardados.');
+            return;
+          }
+        }
+
+        // Branch B: Primary COD payment via Dropea (fires Lead / PedidoCOD — NEVER Purchase!)
+        const codPayload = {
           website,
           customer_name: name,
           customer_phone: normalizedPhone,
@@ -264,7 +545,7 @@
           const res = await fetch('/api/dropea-order', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(codPayload)
           });
           const data = await res.json().catch(() => null);
           if (!res.ok || !data || data.success !== true) {
@@ -275,47 +556,29 @@
           const confirmedTotal = typeof data.total_amount === 'number' ? data.total_amount : tier.price;
 
           if (window.kivaneliTrack) {
-            window.kivaneliTrack.purchase({
+            window.kivaneliTrack.leadCod({
               orderNumber: confirmedOrderNum,
               total: confirmedTotal,
-              itemIds: [config.slug]
+              itemIds: [config.slug],
+              contentName: config.shortName
             });
           }
 
-          const mainSection = document.getElementById('landingMainContent');
-          const thanksSection = document.getElementById('landingThanksState');
-          const stickyBar = document.getElementById('stickyMobileBar');
-          if (mainSection) mainSection.classList.add('hidden');
-          if (stickyBar) stickyBar.classList.add('hidden');
-          if (thanksSection) thanksSection.classList.remove('hidden');
-
-          const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-          setText('thanksOrderNumber', confirmedOrderNum);
-          setText('thanksPack', tier.orderLabel);
-          setText('thanksTotal', formatEur(confirmedTotal));
-          setText('thanksAddress', `${address}, ${zip} ${city} (${province})`);
-          setText('thanksPhone', normalizedPhone);
-
-          const balearesNote = document.getElementById('thanksBalearesNote');
-          if (balearesNote) balearesNote.classList.toggle('hidden', !data.is_baleares);
-
-          const waBtn = document.getElementById('thanksWhatsappBtn');
-          if (waBtn) {
-            const waMsg = `Hola KIVANELI, acabo de hacer el pedido ${confirmedOrderNum} (${tier.orderLabel} · ${formatEur(confirmedTotal)} contra reembolso) para ${address}, ${zip} ${city}. Confirmo que los datos son correctos.`;
-            waBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
-          }
-
-          const trackBtn = document.getElementById('thanksTrackingLink');
-          if (trackBtn) {
-            trackBtn.href = `/seguimiento.html?order=${encodeURIComponent(confirmedOrderNum)}${email ? '&email=' + encodeURIComponent(email) : ''}`;
-          }
-
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          showThanksView({
+            mode: 'COD',
+            orderNumber: confirmedOrderNum,
+            packLabel: tier.orderLabel,
+            total: confirmedTotal,
+            addressText: `${address}, ${zip} ${city} (${province})`,
+            phoneText: normalizedPhone,
+            email,
+            isBaleares: !!data.is_baleares
+          });
         } catch (err) {
-          showFormError(err.message || 'Error de conexión. Tus datos siguen guardados; inténtalo de nuevo.');
           isSubmitting = false;
           if (btn) btn.disabled = false;
-          if (btnLabel) btnLabel.innerHTML = `PEDIR CONTRA REEMBOLSO · <span id="codSubmitTotal">${formatEur(tier.price)}</span>`;
+          renderSelection();
+          showFormError(err.message || 'Error de conexión. Tus datos siguen guardados; inténtalo de nuevo.');
         }
       });
     }
@@ -342,7 +605,7 @@
       });
     }
 
-    renderTierSelection();
+    renderSelection();
 
     // Fire ViewContent once pixels are ready
     const fireView = () => {

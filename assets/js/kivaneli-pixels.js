@@ -9,6 +9,7 @@
   const isConfigured = (v) => !!v;
   let loaded = false;
   let configFetched = false;
+  const pendingQueue = [];
 
   async function fetchPixelConfig() {
     if (configFetched) return;
@@ -66,6 +67,26 @@
     if (hasAds) window.gtag('config', cfg.GOOGLE_ADS_ID);
   }
 
+  function dispatchNow(eventName, params) {
+    try {
+      if (window.fbq && isConfigured(cfg.META_PIXEL_ID)) {
+        if (eventName.meta) window.fbq('track', eventName.meta, params.meta || {});
+        if (eventName.metaCustom) window.fbq('trackCustom', eventName.metaCustom, params.meta || {});
+      }
+      if (window.ttq && isConfigured(cfg.TIKTOK_PIXEL_ID)) {
+        if (eventName.tiktok) window.ttq.track(eventName.tiktok, params.tiktok || {});
+        if (eventName.tiktokCustom) window.ttq.track(eventName.tiktokCustom, params.tiktok || {});
+      }
+      if (window.gtag && isConfigured(cfg.GA4_MEASUREMENT_ID)) {
+        if (eventName.ga4) window.gtag('event', eventName.ga4, params.ga4 || {});
+        if (eventName.ga4Custom) window.gtag('event', eventName.ga4Custom, params.ga4 || {});
+      }
+      if (window.gtag && isConfigured(cfg.GOOGLE_ADS_ID) && eventName.googleAdsConversionLabel) {
+        window.gtag('event', 'conversion', { send_to: `${cfg.GOOGLE_ADS_ID}/${eventName.googleAdsConversionLabel}`, ...(params.ga4 || {}) });
+      }
+    } catch (e) { console.warn('Pixel tracking error (non-fatal):', e); }
+  }
+
   async function loadAllIfConsented() {
     if (loaded) return;
     if (!window.kivaneliConsent || !window.kivaneliConsent.hasMarketingConsent()) return;
@@ -75,6 +96,10 @@
     loadMeta();
     loadTikTok();
     loadGoogle();
+    while (pendingQueue.length > 0) {
+      const next = pendingQueue.shift();
+      dispatchNow(next.eventName, next.params);
+    }
   }
 
   document.addEventListener('kivaneli:consent-updated', loadAllIfConsented);
@@ -82,15 +107,13 @@
   loadAllIfConsented();
 
   function fire(eventName, params) {
-    if (!loaded) return;
-    try {
-      if (window.fbq && isConfigured(cfg.META_PIXEL_ID)) window.fbq('track', eventName.meta, params.meta || {});
-      if (window.ttq && isConfigured(cfg.TIKTOK_PIXEL_ID)) window.ttq.track(eventName.tiktok, params.tiktok || {});
-      if (window.gtag && isConfigured(cfg.GA4_MEASUREMENT_ID)) window.gtag('event', eventName.ga4, params.ga4 || {});
-      if (window.gtag && isConfigured(cfg.GOOGLE_ADS_ID) && eventName.googleAdsConversionLabel) {
-        window.gtag('event', 'conversion', { send_to: `${cfg.GOOGLE_ADS_ID}/${eventName.googleAdsConversionLabel}`, ...(params.ga4 || {}) });
+    if (!loaded) {
+      if (window.kivaneliConsent && window.kivaneliConsent.hasMarketingConsent() && pendingQueue.length < 15) {
+        pendingQueue.push({ eventName, params });
       }
-    } catch (e) { console.warn('Pixel tracking error (non-fatal):', e); }
+      return;
+    }
+    dispatchNow(eventName, params);
   }
 
   window.kivaneliTrack = {
@@ -118,11 +141,21 @@
         ga4: { value: cart.total, currency: 'EUR' }
       }
     ),
+    // COD order submission fires Lead + custom PedidoCOD (NEVER Purchase; Purchase for COD is reserved for delivered+collected)
+    leadCod: (order) => fire(
+      { meta: 'Lead', metaCustom: 'PedidoCOD', tiktok: 'SubmitForm', tiktokCustom: 'PedidoCOD', ga4: 'generate_lead', ga4Custom: 'pedido_cod' },
+      {
+        meta: { value: order.total, currency: 'EUR', content_ids: order.itemIds || [], content_name: order.contentName || '', order_id: order.orderNumber },
+        tiktok: { value: order.total, currency: 'EUR', content_id: (order.itemIds && order.itemIds[0]) || '' },
+        ga4: { value: order.total, currency: 'EUR', transaction_id: order.orderNumber, payment_method: 'COD' }
+      }
+    ),
+    // Purchase fires ONLY for confirmed card payments (Stripe paid) with the real charged amount
     purchase: (order) => fire(
       { meta: 'Purchase', tiktok: 'CompletePayment', ga4: 'purchase' },
       {
-        meta: { value: order.total, currency: 'EUR', content_ids: order.itemIds || [] },
-        tiktok: { value: order.total, currency: 'EUR' },
+        meta: { value: order.total, currency: 'EUR', content_ids: order.itemIds || [], order_id: order.orderNumber },
+        tiktok: { value: order.total, currency: 'EUR', content_id: (order.itemIds && order.itemIds[0]) || '' },
         ga4: { value: order.total, currency: 'EUR', transaction_id: order.orderNumber }
       }
     )

@@ -234,9 +234,12 @@
     <div id="tabOrders" class="space-y-6">
 
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
           <h2 class="font-serif-luxury font-bold text-xl text-[#181514]">Registro de Pedidos</h2>
           <span id="ordersTableCount" class="text-xs bg-stone-200 px-2.5 py-1 rounded-full font-bold">0</span>
+          <button id="btnToggleCardLandings" onclick="handleToggleCardLandings()" class="text-[11px] font-bold px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 hover:opacity-85 transition">
+            💳 Tarjeta landings: Activa
+          </button>
         </div>
         
         <div class="flex items-center gap-3">
@@ -249,6 +252,24 @@
             <span>Actualizar</span>
           </button>
         </div>
+      </div>
+
+      <!-- Alert Banners: Stale COD >2h & Dropea Wallet Circuit-Breaker -->
+      <div id="staleCodAlertBanner" class="hidden rounded-2xl border border-rose-300 bg-rose-50 px-5 py-3.5 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div>
+          <strong class="font-extrabold">⏰ Atención ventana GLS 24h:</strong>
+          <span id="staleCodAlertText"></span>
+        </div>
+      </div>
+
+      <div id="walletPausedAlertBanner" class="hidden rounded-2xl border border-red-400 bg-red-50 px-5 py-3.5 text-xs text-red-900 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div>
+          <strong class="font-extrabold">🚨 Pago con tarjeta pausado en landings COD:</strong>
+          <span id="walletPausedAlertText"></span>
+        </div>
+        <button onclick="toggleCardLandingsStatus(true)" class="bg-red-700 hover:bg-red-800 text-white font-bold px-3.5 py-2 rounded-xl text-[11px] transition shrink-0">
+          Ya recargué Dropea · Reactivar tarjeta
+        </button>
       </div>
 
       <div class="glass-card rounded-3xl overflow-hidden shadow-xl border border-stone-200">
@@ -1923,12 +1944,75 @@
       }
     }
 
+    let cardLandingsConfig = { enabled: true, wallet_paused_reason: null, wallet_last_shortfall: null };
+
+    function renderCardLandingsBanner() {
+      const btn = document.getElementById('btnToggleCardLandings');
+      const banner = document.getElementById('walletPausedAlertBanner');
+      const txt = document.getElementById('walletPausedAlertText');
+      const enabled = cardLandingsConfig && cardLandingsConfig.enabled !== false;
+
+      if (btn) {
+        btn.textContent = enabled ? '💳 Tarjeta landings: Activa' : '⏸️ Tarjeta landings: Pausada';
+        btn.className = enabled
+          ? 'text-[11px] font-bold px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 hover:opacity-85 transition'
+          : 'text-[11px] font-bold px-3 py-1 rounded-full border border-rose-300 bg-rose-100 text-rose-800 hover:opacity-85 transition';
+      }
+
+      if (banner && txt) {
+        if (!enabled) {
+          const reason = cardLandingsConfig.wallet_last_shortfall
+            ? `Motivo: ${cardLandingsConfig.wallet_last_shortfall}. Recarga el monedero en Dropea antes de reactivar.`
+            : 'Pausada manualmente desde el panel. Las landings aceptan contra reembolso con normalidad.';
+          txt.textContent = reason;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+    }
+
+    async function handleToggleCardLandings() {
+      const currentlyEnabled = cardLandingsConfig && cardLandingsConfig.enabled !== false;
+      const nextEnabled = !currentlyEnabled;
+      const promptMsg = nextEnabled
+        ? '¿Reactivar el pago con tarjeta (-2 €) en las 3 landings COD? Asegúrate de tener saldo suficiente en tu monedero de Dropea (recomendado mínimo 50–100 €).'
+        : '¿Pausar temporalmente el pago con tarjeta en las 3 landings COD? El contra reembolso seguirá funcionando con normalidad.';
+      if (!confirm(promptMsg)) return;
+      await toggleCardLandingsStatus(nextEnabled);
+    }
+
+    async function toggleCardLandingsStatus(enabled) {
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'set_card_landings_status', enabled: !!enabled, clear_wallet_pause: !!enabled })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Error al actualizar estado');
+        cardLandingsConfig = {
+          enabled: data.config && data.config.enabled !== false && !data.config.wallet_paused_reason,
+          wallet_paused_reason: data.config && data.config.wallet_paused_reason,
+          wallet_last_shortfall: data.config && data.config.wallet_last_shortfall
+        };
+        renderCardLandingsBanner();
+        alert(enabled
+          ? '✅ Pago con tarjeta REACTIVADO en /bolsas, /cepillo y /perchas.'
+          : '⏸️ Pago con tarjeta PAUSADO en las 3 landings COD.');
+      } catch (err) {
+        alert('Error al cambiar estado de tarjeta: ' + err.message);
+      }
+    }
+
     // Load All Data — one aggregated call to the Neon-backed /api/admin-data endpoint.
     async function loadAdminData() {
       try {
         const res = await adminFetch('/api/admin-data');
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'No se pudieron cargar los datos');
+
+        cardLandingsConfig = data.cardLandingsConfig || { enabled: true };
+        renderCardLandingsBanner();
 
         allOrders = data.orders || [];
         renderOrders();
@@ -2036,18 +2120,26 @@
         DELIVERED: { label: 'Entregado', cls: 'bg-emerald-100 text-emerald-800' },
         IN_TRANSIT: { label: 'En tránsito', cls: 'bg-indigo-100 text-indigo-800' },
         INCIDENT: { label: 'Incidencia', cls: 'bg-rose-100 text-rose-700' },
-        PENDING_CONFIRMATION: { label: 'Pendiente confirmar (COD)', cls: 'bg-sky-100 text-sky-800' },
-        CONFIRMED: { label: 'Confirmado', cls: 'bg-amber-100 text-amber-800' },
+        WALLET_INSUFFICIENT: { label: '🚨 Saldo Dropea insuficiente', cls: 'bg-red-600 text-white' },
+        PENDING_CONFIRMATION: { label: '⏳ Pendiente confirmar (COD)', cls: 'bg-amber-100 text-amber-900 border border-amber-300' },
+        CONFIRMED: { label: 'Confirmado', cls: 'bg-emerald-100 text-emerald-800' },
         IN_PREPARATION: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
         PROCESSING: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
-        AWAITING_PAYMENT: { label: 'Esperando pago', cls: 'bg-stone-200 text-stone-600' }
+        AWAITING_PAYMENT: { label: 'Esperando pago Stripe', cls: 'bg-stone-200 text-stone-600' }
       };
+
+      const staleCodOrders = [];
+      const nowMs = Date.now();
 
       tbody.innerHTML = allOrders.map(o => {
         const amt = parseFloat(o.total_amount) || 0;
         const isCancelled = o.shipping_status === 'CANCELLED';
         const isDelivered = o.shipping_status === 'DELIVERED';
+        const isCardOrder = o.payment_method !== 'COD';
         const isPaid = o.payment_status === 'PAID' || o.payment_status === 'COMPLETED' || isDelivered;
+        const ageHours = o.created_at ? (nowMs - new Date(o.created_at).getTime()) / 3600000 : 0;
+        const isStaleCod = !isCardOrder && o.shipping_status === 'PENDING_CONFIRMATION' && ageHours >= 2;
+        if (isStaleCod) staleCodOrders.push({ order_number: o.order_number, hours: Math.floor(ageHours) });
 
         if (!isCancelled && isPaid) {
           collectedRev += amt;
@@ -2055,24 +2147,33 @@
           pendingCodRev += amt;
         }
 
-        if (o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'IN_PREPARATION' || o.shipping_status === 'CONFIRMED' || o.shipping_status === 'PROCESSING' || o.shipping_status === 'IN_TRANSIT') pendingCount++;
+        if (o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'WALLET_INSUFFICIENT' || o.shipping_status === 'IN_PREPARATION' || o.shipping_status === 'CONFIRMED' || o.shipping_status === 'PROCESSING' || o.shipping_status === 'IN_TRANSIT') pendingCount++;
 
         const zipRisk = classifySpanishZip(o.customer_zip);
         const riskBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold inline-block ${zipRisk.cls}">${zipRisk.label}</span>${renderReliabilityBadge(o.dropea_reliability, o.estimated_profit)}`;
 
-        const paymentBadge = (o.payment_status === 'PAID' || o.payment_status === 'COMPLETED')
-          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">✅ Pagado</span>'
-          : isCancelled
-            ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-500 text-[10px] font-bold">— Cancelado</span>'
-            : '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 text-[10px] font-bold">💶 Cobro pendiente (COD)</span>';
+        const paymentBadge = (isCardOrder && (o.payment_status === 'PAID' || o.payment_status === 'COMPLETED'))
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-extrabold">💳 Tarjeta · Pagado</span>'
+          : (o.payment_status === 'PAID' || o.payment_status === 'COMPLETED')
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">✅ COD Cobrado</span>'
+            : isCancelled
+              ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-500 text-[10px] font-bold">— Cancelado</span>'
+              : isCardOrder
+                ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 text-[10px] font-bold">💳 Tarjeta · En Stripe</span>'
+                : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold">💶 COD · Al recibir</span>';
 
-        const status = STATUS_MAP[o.shipping_status] || { label: o.shipping_status || 'Desconocido', cls: 'bg-stone-100 text-stone-600' };
+        const status = (isCardOrder && o.shipping_status === 'CONFIRMED')
+          ? { label: '✅ Confirmado (Automático)', cls: 'bg-emerald-100 text-emerald-900 border border-emerald-300' }
+          : (STATUS_MAP[o.shipping_status] || { label: o.shipping_status || 'Desconocido', cls: 'bg-stone-100 text-stone-600' });
         const safeOrderAttr = escHtml(String(o.order_number || '').replace(/['"\\<>]/g, ''));
         const waUrl = buildOrderWhatsAppUrl(o);
         const trackUrl = o.tracking_url || (o.tracking_code ? `https://www.gls-spain.es/es/seguimiento/?match=${encodeURIComponent(o.tracking_code)}` : '');
+        const rowHighlight = o.shipping_status === 'WALLET_INSUFFICIENT'
+          ? 'bg-red-50/70'
+          : (isStaleCod ? 'bg-rose-50/45' : '');
 
         return `
-          <tr class="hover:bg-[#FAF7F2] transition ${isCancelled ? 'opacity-60' : ''}">
+          <tr class="hover:bg-[#FAF7F2] transition ${rowHighlight} ${isCancelled ? 'opacity-60' : ''}">
             <td class="p-4 font-mono font-bold text-[#181514]">
               ${escHtml(o.order_number)}
               ${o.dropea_order_id ? `<div class="text-[10px] text-stone-400 font-normal">Dropea #${escHtml(o.dropea_order_id)}</div>` : ''}
@@ -2095,16 +2196,23 @@
               <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold inline-block ${status.cls}">
                 ${escHtml(status.label)}
               </span>
+              ${isStaleCod ? `
+                <div class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold inline-block">
+                  ⏰ +${Math.floor(ageHours)}h sin confirmar (GLS 24h)
+                </div>
+              ` : ''}
               ${!isDelivered && !isCancelled ? `
-                <a href="${escHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="block text-[10px] font-bold text-emerald-700 hover:underline">
-                  💬 WhatsApp 1-clic
-                </a>
+                ${!isCardOrder ? `
+                  <a href="${escHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="block text-[10px] font-bold text-emerald-700 hover:underline">
+                    💬 WhatsApp 1-clic
+                  </a>
+                ` : ''}
                 ${o.dropea_order_id ? `
                   <button onclick="refreshOrderReliability('${safeOrderAttr}')" class="block text-[10px] font-bold text-sky-700 hover:underline">
                     🛡️ Fiabilidad Dropea
                   </button>
                 ` : ''}
-                ${o.dropea_order_id && o.shipping_status === 'PENDING_CONFIRMATION' ? `
+                ${o.dropea_order_id && (o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'WALLET_INSUFFICIENT') ? `
                   <button onclick="confirmOrderInDropea('${safeOrderAttr}')" class="block text-[10px] font-bold text-indigo-700 hover:underline">
                     ✅ Confirmar en Dropea
                   </button>
@@ -2123,6 +2231,17 @@
           </tr>
         `;
       }).join('');
+
+      const staleBanner = document.getElementById('staleCodAlertBanner');
+      const staleText = document.getElementById('staleCodAlertText');
+      if (staleBanner && staleText) {
+        if (staleCodOrders.length > 0) {
+          staleText.textContent = ` ${staleCodOrders.length} pedido(s) COD llevan más de 2 horas pendientes de confirmar por WhatsApp (${staleCodOrders.map(s => `${s.order_number} · +${s.hours}h`).join(', ')}).`;
+          staleBanner.classList.remove('hidden');
+        } else {
+          staleBanner.classList.add('hidden');
+        }
+      }
 
       document.getElementById('statTotalRevenue').innerText = collectedRev.toFixed(2).replace('.', ',') + ' €';
       document.getElementById('statTotalOrdersCount').innerText = `${allOrders.length} pedidos · ${pendingCodRev.toFixed(2).replace('.', ',')} € pend. COD`;
