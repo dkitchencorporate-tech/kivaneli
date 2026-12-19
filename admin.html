@@ -275,8 +275,47 @@
           <span id="walletPausedAlertText"></span>
         </div>
         <button onclick="toggleCardLandingsStatus(true)" class="bg-red-700 hover:bg-red-800 text-white font-bold px-3.5 py-2 rounded-xl text-[11px] transition shrink-0">
-          Ya recargué Dropea · Reactivar tarjeta
+          Reactivar tarjeta
         </button>
+      </div>
+
+      <!-- 💰 PANEL DE SALDO Y TESORERÍA DROPEA (solo visualización y avisos, ninguna retirada automática) -->
+      <div class="glass-card rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">💰 Panel de Saldo y Tesorería Dropea</h3>
+            <p class="text-[11px] text-stone-500">Solo visualización y avisos de umbrales (ninguna retirada automática). COD confirma con 0 €; Tarjeta descuenta al confirmar.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="promptWalletUpdate('add_topup')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">➕ Registrar recarga</button>
+            <button onclick="promptWalletUpdate('record_withdrawal')" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-[11px] font-bold transition">🏦 Registrar retirada</button>
+            <button onclick="promptWalletUpdate('set_balance')" class="px-3 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 text-[11px] font-bold transition">✏️ Ajustar saldo real</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-2xl bg-white border border-stone-200 p-4">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Saldo actual estimado (Dropea)</div>
+            <div id="walletEstBalance" class="text-2xl font-extrabold text-[#181514] mt-1">0,00 €</div>
+            <div id="walletEstMeta" class="text-[10px] text-stone-500 mt-1">Sin recargas anotadas aún</div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-stone-200 p-4">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Coste pedidos en espera de saldo</div>
+            <div id="walletPendingCost" class="text-2xl font-extrabold text-rose-600 mt-1">0,00 €</div>
+            <div id="walletPendingMeta" class="text-[10px] text-stone-500 mt-1">0 pedidos pendientes de saldo</div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-stone-200 p-4">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Acumulado cobrado retenido (Dropea)</div>
+            <div id="walletRetainedTotal" class="text-2xl font-extrabold text-emerald-700 mt-1">0,00 €</div>
+            <div id="walletRetainedMeta" class="text-[10px] text-stone-500 mt-1">Umbrales: no retirar &lt; 300–500 € · en 1.500 € retirar 1.000 €</div>
+          </div>
+        </div>
+
+        <div id="walletThresholdBanner" class="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-[11px] text-sky-900 font-semibold">
+          🔵 Aún por debajo de 300 € acumulados en Dropea: no retirar todavía (objetivo mínimo de colchón: 300–500 €).
+        </div>
       </div>
 
       <div class="glass-card rounded-3xl overflow-hidden shadow-xl border border-stone-200">
@@ -1952,6 +1991,106 @@
     }
 
     let cardLandingsConfig = { enabled: true, wallet_paused_reason: null, wallet_last_shortfall: null };
+    let walletTracker = { estimated_balance: 0, total_withdrawn: 0, last_topup_eur: 0, source: 'manual', updated_at: null };
+
+    function estimateOrderDropeaCost(o) {
+      if (o && o.dropea_cost_required != null && !Number.isNaN(Number(o.dropea_cost_required))) {
+        return Number(o.dropea_cost_required);
+      }
+      if (o && o.payment_method === 'COD') return 0;
+      const qty = Math.max(1, parseInt(o && o.items_count, 10) || 1);
+      const pack = String((o && o.pack_selected) || '').toLowerCase();
+      if (pack.includes('cepillo')) return parseFloat((2.36 * qty + 5.97).toFixed(2));
+      if (pack.includes('percha')) return parseFloat((5.99 * qty + 5.97).toFixed(2));
+      if (pack.includes('bolsa')) return parseFloat((5.26 * qty + 5.97).toFixed(2));
+      return parseFloat(((parseFloat(o && o.total_amount) || 0) * 0.40).toFixed(2));
+    }
+
+    function renderWalletPanel() {
+      const fmt = (n) => Number(n || 0).toFixed(2).replace('.', ',') + ' €';
+      const estBal = Number((walletTracker && walletTracker.estimated_balance) || 0);
+      const withdrawn = Number((walletTracker && walletTracker.total_withdrawn) || 0);
+
+      const pendingSaldoOrders = (allOrders || []).filter(o => o.shipping_status === 'WALLET_INSUFFICIENT');
+      const pendingCost = pendingSaldoOrders.reduce((s, o) => s + estimateOrderDropeaCost(o), 0);
+      const topupNeeded = Math.max(0, parseFloat((pendingCost - estBal).toFixed(2)));
+
+      // Acumulado cobrado retenido en Dropea: beneficio neto de pedidos COD entregados + saldo actual estimado - retiradas registradas
+      const deliveredCodNet = (allOrders || [])
+        .filter(o => o.shipping_status === 'DELIVERED' && o.payment_method === 'COD')
+        .reduce((s, o) => {
+          if (o.estimated_profit != null && !Number.isNaN(Number(o.estimated_profit))) return s + Number(o.estimated_profit);
+          return s + Math.max(0, (parseFloat(o.total_amount) || 0) - 10);
+        }, 0);
+      const retainedDropea = Math.max(estBal, parseFloat((deliveredCodNet + estBal - withdrawn).toFixed(2)));
+
+      const elBal = document.getElementById('walletEstBalance');
+      const elBalMeta = document.getElementById('walletEstMeta');
+      const elPend = document.getElementById('walletPendingCost');
+      const elPendMeta = document.getElementById('walletPendingMeta');
+      const elRet = document.getElementById('walletRetainedTotal');
+      const elRetMeta = document.getElementById('walletRetainedMeta');
+      const elBanner = document.getElementById('walletThresholdBanner');
+
+      if (elBal) elBal.textContent = fmt(estBal);
+      if (elBalMeta) {
+        const srcTxt = walletTracker && walletTracker.source === 'dropea_api_reported' ? 'último dato reportado por Dropea' : 'registro manual';
+        const dtTxt = walletTracker && walletTracker.updated_at ? new Date(walletTracker.updated_at).toLocaleString('es-ES') : 'sin actualizar';
+        elBalMeta.textContent = `${srcTxt} · ${dtTxt}`;
+      }
+
+      if (elPend) elPend.textContent = fmt(pendingCost);
+      if (elPendMeta) {
+        elPendMeta.textContent = pendingSaldoOrders.length > 0
+          ? `${pendingSaldoOrders.length} pedido(s) en espera · Recargar ahora: ${fmt(topupNeeded)}`
+          : '0 pedidos en espera de saldo · Tarjeta 1 ud.: 8,33–11,96 € · COD: 0 €';
+      }
+
+      if (elRet) elRet.textContent = fmt(retainedDropea);
+      if (elRetMeta) {
+        elRetMeta.textContent = `COD entregados neto est.: ${fmt(deliveredCodNet)} · Retiradas anotadas: ${fmt(withdrawn)}`;
+      }
+
+      if (elBanner) {
+        if (retainedDropea >= 1500) {
+          elBanner.className = 'rounded-2xl border border-amber-400 bg-amber-50 px-4 py-2.5 text-[11px] text-amber-950 font-bold';
+          elBanner.textContent = `🔔 Umbral de ~1.500 € alcanzado (${fmt(retainedDropea)} acumulados): recomendación de Alex — retirar manualmente 1.000 € desde el panel de Dropea y dejar ~500 € de fondo operativo.`;
+        } else if (retainedDropea >= 300) {
+          elBanner.className = 'rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-[11px] text-emerald-900 font-semibold';
+          elBanner.textContent = `🟢 Colchón operativo sano (${fmt(retainedDropea)} acumulados, supera los 300–500 € mínimos). Mantener sin retirar hasta llegar a ~1.500 € (para retirar 1.000 € y dejar 500 €).`;
+        } else {
+          elBanner.className = 'rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-[11px] text-sky-900 font-semibold';
+          elBanner.textContent = `🔵 Acumulado actual (${fmt(retainedDropea)}) por debajo de 300 €: no retirar todavía (objetivo inicial 300–500 €; retirada al llegar a ~1.500 € dejando 500 €).`;
+        }
+      }
+    }
+
+    async function promptWalletUpdate(mode) {
+      const titles = {
+        add_topup: 'Importe que acabas de RECARGAR en tu monedero Dropea (en €, ej. 25):',
+        record_withdrawal: 'Importe que has RETIRADO manualmente de Dropea a tu banco (en €, ej. 1000):',
+        set_balance: 'Saldo real actual que ves en tu monedero Dropea (en €, ej. 42.50):'
+      };
+      const raw = prompt(titles[mode] || 'Importe en €:');
+      if (raw == null || !raw.trim()) return;
+      const amount = parseFloat(raw.replace(',', '.').trim());
+      if (!Number.isFinite(amount) || amount < 0) {
+        alert('Introduce un importe numérico válido (>= 0).');
+        return;
+      }
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'update_wallet_tracker', mode, amount })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Error al actualizar saldo');
+        walletTracker = data.walletTracker || walletTracker;
+        renderWalletPanel();
+      } catch (err) {
+        alert('Error al actualizar el panel de saldo: ' + err.message);
+      }
+    }
 
     function renderCardLandingsBanner() {
       const btn = document.getElementById('btnToggleCardLandings');
@@ -2019,10 +2158,12 @@
         if (!data.success) throw new Error(data.error || 'No se pudieron cargar los datos');
 
         cardLandingsConfig = data.cardLandingsConfig || { enabled: true };
+        walletTracker = data.walletTracker || { estimated_balance: 0, total_withdrawn: 0 };
         renderCardLandingsBanner();
 
         allOrders = data.orders || [];
         renderOrders();
+        renderWalletPanel();
 
         allTemplates = data.templates || [];
         renderTemplates();
@@ -2127,7 +2268,7 @@
         DELIVERED: { label: 'Entregado', cls: 'bg-emerald-100 text-emerald-800' },
         IN_TRANSIT: { label: 'En tránsito', cls: 'bg-indigo-100 text-indigo-800' },
         INCIDENT: { label: 'Incidencia', cls: 'bg-rose-100 text-rose-700' },
-        WALLET_INSUFFICIENT: { label: '🚨 Saldo Dropea insuficiente', cls: 'bg-red-600 text-white' },
+        WALLET_INSUFFICIENT: { label: '⏳ Pendiente de saldo', cls: 'bg-red-600 text-white' },
         PENDING_CONFIRMATION: { label: '⏳ Pendiente confirmar (COD)', cls: 'bg-amber-100 text-amber-900 border border-amber-300' },
         CONFIRMED: { label: 'Confirmado', cls: 'bg-emerald-100 text-emerald-800' },
         IN_PREPARATION: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
@@ -2205,6 +2346,11 @@
               <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold inline-block ${status.cls}">
                 ${escHtml(status.label)}
               </span>
+              ${o.shipping_status === 'WALLET_INSUFFICIENT' ? `
+                <div class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-extrabold inline-block">
+                  Recargar ${estimateOrderDropeaCost(o).toFixed(2).replace('.', ',')} € en Dropea
+                </div>
+              ` : ''}
               ${isStaleCod ? `
                 <div class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold inline-block">
                   ⏰ +${Math.floor(ageHours)}h sin confirmar (GLS 24h)
@@ -2221,9 +2367,9 @@
                     🛡️ Fiabilidad Dropea
                   </button>
                 ` : ''}
-                ${o.dropea_order_id && (o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'WALLET_INSUFFICIENT') ? `
-                  <button onclick="confirmOrderInDropea('${safeOrderAttr}')" class="block text-[10px] font-bold text-indigo-700 hover:underline">
-                    ✅ Confirmar en Dropea
+                ${(o.shipping_status === 'WALLET_INSUFFICIENT' || o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'PROCESSING' || o.shipping_status === 'SYNC_PENDING') ? `
+                  <button onclick="processOrderNow('${safeOrderAttr}')" class="block text-[10px] font-extrabold text-indigo-700 hover:underline">
+                    🚀 Procesar ahora
                   </button>
                 ` : ''}
                 <button onclick="confirmDropeaDeliveryManually('${safeOrderAttr}')" class="block text-[10px] font-bold text-emerald-700 hover:underline">
@@ -2256,7 +2402,7 @@
       const walletOrdersText = document.getElementById('walletOrdersAlertText');
       if (walletOrdersBanner && walletOrdersText) {
         if (walletPendingOrders.length > 0) {
-          walletOrdersText.textContent = ` ${walletPendingOrders.length} pedido(s) ya cobrados en Stripe (${walletPendingOrders.join(', ')}). Recarga tu monedero Dropea y pulsa «✅ Confirmar en Dropea» en cada fila.`;
+          walletOrdersText.textContent = ` ${walletPendingOrders.length} pedido(s) en espera de saldo (${walletPendingOrders.join(', ')}). Recarga tu monedero Dropea y pulsa «🚀 Procesar ahora» en cada fila.`;
           walletOrdersBanner.classList.remove('hidden');
         } else {
           walletOrdersBanner.classList.add('hidden');
@@ -2580,20 +2726,29 @@
       }
     }
 
-    async function confirmOrderInDropea(orderNumber) {
-      if (!confirm(`¿Confirmar el pedido ${orderNumber} en Dropea para iniciar su preparación y envío?`)) return;
+    async function processOrderNow(orderNumber) {
+      if (!confirm(`¿Procesar ahora el pedido ${orderNumber} en Dropea (crea si falta y confirma el envío sin reintroducir datos)?`)) return;
       try {
         const res = await adminFetch('/api/admin-actions', {
           method: 'POST',
-          body: JSON.stringify({ action: 'confirm_order', order_number: orderNumber })
+          body: JSON.stringify({ action: 'process_order_now', order_number: orderNumber })
         });
         const data = await res.json();
-        if (!data.success) throw new Error(data.error || 'Dropea no pudo confirmar el pedido');
-        alert(`✅ Pedido ${orderNumber} confirmado en Dropea (estado CONFIRMED).`);
+        if (res.status === 409 && data && data.code === 'INSUFFICIENT_BALANCE') {
+          alert(`⏳ ${data.error}\n\nRecarga el monedero en Dropea y vuelve a pulsar «🚀 Procesar ahora».`);
+          loadAdminData();
+          return;
+        }
+        if (!data.success) throw new Error(data.error || 'Dropea no pudo procesar el pedido');
+        alert(`✅ Pedido ${orderNumber} procesado y CONFIRMADO en Dropea (#${data.dropea_order_id || '—'}).`);
         loadAdminData();
       } catch (err) {
-        alert('Error al confirmar en Dropea: ' + err.message);
+        alert('Error al procesar en Dropea: ' + err.message);
       }
+    }
+
+    async function confirmOrderInDropea(orderNumber) {
+      return processOrderNow(orderNumber);
     }
 
     async function refreshOrderReliability(orderNumber) {
