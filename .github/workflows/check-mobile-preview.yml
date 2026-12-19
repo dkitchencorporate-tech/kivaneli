@@ -1,0 +1,165 @@
+name: Check Mobile Playwright Preview
+
+on:
+  push:
+    branches:
+      - 'feat/cod-landings-3-products'
+    paths:
+      - '.github/workflows/check-mobile-preview.yml'
+
+jobs:
+  mobile-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright Chromium
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw
+          npm init -y >/dev/null 2>&1
+          npm install --no-save playwright >/dev/null 2>&1
+          npx playwright install chromium >/dev/null 2>&1
+
+      - name: Run mobile responsiveness & UX audit on /bolsas, /cepillo, /perchas
+        run: |
+          mkdir -p /tmp/mobile-out
+          cat << 'EOF' > /tmp/pw/audit.mjs
+          import { chromium } from 'playwright';
+          import fs from 'fs';
+
+          const BASE = 'https://kivaneli-iexfb4k1k-architect-project.vercel.app';
+          const PAGES = [
+            { path: '/bolsas', t1: '29,99 €', t2: '44,99 €', t3: '54,99 €' },
+            { path: '/cepillo', t1: '24,99 €', t2: '37,49 €', t3: '44,99 €' },
+            { path: '/perchas', t1: '29,99 €', t2: '44,99 €', t3: '54,99 €' }
+          ];
+
+          const browser = await chromium.launch();
+          const report = [];
+
+          for (const view of [
+            { name: 'iphone390', width: 390, height: 844 },
+            { name: 'android360', width: 360, height: 800 }
+          ]) {
+            const context = await browser.newContext({
+              viewport: { width: view.width, height: view.height },
+              deviceScaleFactor: 2,
+              isMobile: true,
+              hasTouch: true
+            });
+
+            for (const pg of PAGES) {
+              const page = await context.newPage();
+              const consoleErrors = [];
+              const pageErrors = [];
+              page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
+              page.on('pageerror', err => pageErrors.push(err.message));
+
+              const res = await page.goto(BASE + pg.path + '?utm_source=tiktok&utm_campaign=mobile_audit', { waitUntil: 'networkidle', timeout: 30000 });
+              await page.waitForTimeout(1200);
+
+              const metrics = await page.evaluate(() => {
+                const docW = document.documentElement.scrollWidth;
+                const winW = window.innerWidth;
+                const imgs = Array.from(document.querySelectorAll('img')).map(i => ({
+                  src: i.getAttribute('src'),
+                  complete: i.complete,
+                  natW: i.naturalWidth
+                }));
+                const vid = document.getElementById('heroProductVideo');
+                const sticky = document.getElementById('stickyMobileBar');
+                const stickyRect = sticky ? sticky.getBoundingClientRect() : null;
+                return {
+                  scrollWidth: docW,
+                  innerWidth: winW,
+                  overflowPx: Math.max(0, docW - winW),
+                  totalImages: imgs.length,
+                  brokenImages: imgs.filter(i => i.complete && i.natW === 0).map(i => i.src),
+                  heroVideo: vid ? {
+                    readyState: vid.readyState,
+                    videoWidth: vid.videoWidth,
+                    videoHeight: vid.videoHeight,
+                    rectW: Math.round(vid.getBoundingClientRect().width),
+                    rectH: Math.round(vid.getBoundingClientRect().height)
+                  } : null,
+                  stickyVisibleAtTop: stickyRect ? (stickyRect.top < window.innerHeight && stickyRect.height > 0) : false
+                };
+              });
+
+              if (view.name === 'iphone390') {
+                const slug = pg.path.slice(1);
+                await page.screenshot({ path: `/tmp/mobile-out/${slug}-hero.png` });
+              }
+
+              // Scroll to form and test upsell tiers + CP validation
+              await page.locator('#pedido-cod').scrollIntoViewIfNeeded();
+              await page.waitForTimeout(400);
+
+              await page.locator('[data-tier-qty="2"]').click();
+              const total2 = (await page.locator('#codSummaryTotal').textContent()).trim();
+              await page.locator('[data-tier-qty="3"]').click();
+              const total3 = (await page.locator('#codSummaryTotal').textContent()).trim();
+              await page.locator('[data-tier-qty="1"]').click();
+              const total1 = (await page.locator('#codSummaryTotal').textContent()).trim();
+
+              await page.fill('#codZip', '07001');
+              await page.waitForTimeout(200);
+              const provBal = await page.locator('#codProvince').inputValue();
+              const noticeBal = (await page.locator('#codZipNotice').textContent()).trim();
+
+              await page.fill('#codZip', '35001');
+              await page.waitForTimeout(200);
+              const noticeCan = (await page.locator('#codZipNotice').textContent()).trim();
+
+              if (view.name === 'iphone390') {
+                const slug = pg.path.slice(1);
+                await page.fill('#codZip', '28013');
+                await page.waitForTimeout(200);
+                await page.screenshot({ path: `/tmp/mobile-out/${slug}-form.png` });
+              }
+
+              report.push({
+                viewport: view.name,
+                path: pg.path,
+                httpStatus: res?.status(),
+                overflowPx: metrics.overflowPx,
+                scrollWidth: metrics.scrollWidth,
+                innerWidth: metrics.innerWidth,
+                brokenImages: metrics.brokenImages,
+                heroVideo: metrics.heroVideo,
+                stickyVisibleAtTop: metrics.stickyVisibleAtTop,
+                tiersOk: total1 === pg.t1 && total2 === pg.t2 && total3 === pg.t3,
+                tiers: { total1, total2, total3 },
+                balearesProv: provBal,
+                balearesNoticeOk: noticeBal.includes('Baleares'),
+                canariasBlockedOk: noticeCan.includes('Canarias'),
+                consoleErrors,
+                pageErrors
+              });
+
+              await page.close();
+            }
+            await context.close();
+          }
+
+          await browser.close();
+          fs.writeFileSync('/tmp/mobile-out/report.json', JSON.stringify(report, null, 2));
+          console.log(JSON.stringify(report, null, 2));
+          const bad = report.filter(r => r.overflowPx > 0 || r.brokenImages.length > 0 || !r.tiersOk || !r.balearesNoticeOk || !r.canariasBlockedOk || r.pageErrors.length > 0);
+          if (bad.length > 0) {
+            console.error('MOBILE_AUDIT_ISSUES_FOUND:', bad.length);
+            process.exit(1);
+          }
+          EOF
+          NODE_PATH=/tmp/pw/node_modules node /tmp/pw/audit.mjs
+
+      - name: Upload mobile screenshots & report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-check-results
+          path: /tmp/mobile-out/
+          retention-days: 1
