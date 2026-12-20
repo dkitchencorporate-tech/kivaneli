@@ -107,6 +107,8 @@
           <p class="font-extrabold">Pago con tarjeta verificado (-2,00 € de ahorro aplicado)</p>
           <p>Tu pedido ya ha quedado registrado y confirmado automáticamente. Recibirás los avisos en tu correo electrónico y podrás seguir el envío GLS directamente desde el panel inferior.</p>
         </div>
+
+        <div id="thanksCrossSellSlot" class="hidden"></div>
       </section>
 
       <!-- CABECERA ESTÁNDAR (oculta si ya mostramos el banner de confirmación) -->
@@ -368,6 +370,7 @@
             document.getElementById('thanksAddressVal').textContent = stored.addressText;
             document.getElementById('thanksAddressRow').classList.remove('hidden');
           }
+          renderThanksCrossSellOrRaffle(null, stored);
           if (stored.phoneText) {
             document.getElementById('thanksPhoneVal').textContent = stored.phoneText;
             document.getElementById('thanksPhoneRow').classList.remove('hidden');
@@ -386,6 +389,89 @@
         if (Number(data.total_amount) > 0 && totalRow && totalRow.classList.contains('hidden')) {
           document.getElementById('thanksTotalVal').textContent = formatEur(data.total_amount);
           totalRow.classList.remove('hidden');
+        }
+      }
+
+      var THANKS_PAIRS = {
+        'bolsas-vacio-pack-2': { cat: 'Hogar y Cocina', comp: { slug: 'perchas-ventosa-pack-2', route: '/perchas', name: 'Perchas Ventosa (Pack 2)', price: '29,99 €', img: '/assets/images/perchas_01_hero.webp' } },
+        'perchas-ventosa-pack-2': { cat: 'Hogar y Cocina', comp: { slug: 'bolsas-vacio-pack-2', route: '/bolsas', name: 'Bolsas al Vacío (Pack 2)', price: '29,99 €', img: '/assets/images/bolsas_01_hero.webp' } },
+        'cepillo-vapor-mascotas': { cat: 'Mascotas', comp: { slug: 'bolsas-vacio-pack-2', route: '/bolsas', name: 'Bolsas al Vacío (Pack 2)', price: '29,99 €', img: '/assets/images/bolsas_01_hero.webp' } },
+        'espejo-led-recargable': { cat: 'Belleza', comp: { slug: 'organizador-maquillaje-2-cajones', route: '/organizador', name: 'Organizador Maquillaje 2 Cajones', price: '34,99 €', img: '/assets/images/organizador_01_hero.webp' } },
+        'organizador-maquillaje-2-cajones': { cat: 'Belleza', comp: { slug: 'espejo-led-recargable', route: '/espejo', name: 'Espejo LED Recargable', price: '29,99 €', img: '/assets/images/espejo_01_hero.webp' } },
+        'limpiador-facial-poros-recargable': { cat: 'Belleza', comp: { slug: 'organizador-maquillaje-2-cajones', route: '/organizador', name: 'Organizador Maquillaje 2 Cajones', price: '34,99 €', img: '/assets/images/organizador_01_hero.webp' } }
+      };
+
+      function inferSlugFromOrder(apiData, stored) {
+        if (apiData && apiData.main_slug && THANKS_PAIRS[apiData.main_slug]) return apiData.main_slug;
+        var label = String((apiData && apiData.pack_selected) || (stored && stored.packLabel) || '').toLowerCase();
+        if (label.includes('bolsa')) return 'bolsas-vacio-pack-2';
+        if (label.includes('percha')) return 'perchas-ventosa-pack-2';
+        if (label.includes('cepillo')) return 'cepillo-vapor-mascotas';
+        if (label.includes('espejo')) return 'espejo-led-recargable';
+        if (label.includes('organizador')) return 'organizador-maquillaje-2-cajones';
+        if (label.includes('limpiador')) return 'limpiador-facial-poros-recargable';
+        return 'bolsas-vacio-pack-2';
+      }
+
+      function renderThanksCrossSellOrRaffle(apiData, stored) {
+        var slot = document.getElementById('thanksCrossSellSlot');
+        if (!slot) return;
+        var cs = apiData && apiData.cross_sell_data;
+        var packTxt = String((apiData && apiData.pack_selected) || (stored && stored.packLabel) || '');
+        var hasBump = !!(cs && cs.hasBump) || packTxt.includes('(-20%)');
+        var mainSlug = inferSlugFromOrder(apiData, stored);
+        var pairInfo = THANKS_PAIRS[mainSlug] || THANKS_PAIRS['bolsas-vacio-pack-2'];
+        slot.classList.remove('hidden');
+
+        if (hasBump) {
+          slot.innerHTML =
+            '<div class="rounded-2xl bg-[#FAF7F2] border border-[#D48B80]/40 p-4 space-y-3">' +
+              '<div class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Club de Sorteos · ' + escHtml(pairInfo.cat) + '</div>' +
+              '<p class="text-xs text-slate-600 leading-relaxed">Al haber completado tu pedido con el complemento, puedes registrarte ahora en la bolsa de sorteos mensual de <strong>' + escHtml(pairInfo.cat) + '</strong>.</p>' +
+              '<form id="thanksRaffleForm" class="flex flex-col sm:flex-row gap-2">' +
+                '<input type="text" id="thanksRaffleName" required placeholder="Tu nombre" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">' +
+                '<input type="email" id="thanksRaffleEmail" required placeholder="Tu correo electrónico" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">' +
+                '<button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-[#B86B60] transition shrink-0">Participar</button>' +
+              '</form>' +
+              '<p id="thanksRaffleMsg" class="hidden text-xs font-semibold text-emerald-700"></p>' +
+            '</div>';
+          var rf = document.getElementById('thanksRaffleForm');
+          if (rf) {
+            rf.addEventListener('submit', async function (e) {
+              e.preventDefault();
+              var msgEl = document.getElementById('thanksRaffleMsg');
+              try {
+                var r = await fetch('/api/customer-actions', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    action: 'join_raffle',
+                    category: pairInfo.cat,
+                    name: document.getElementById('thanksRaffleName').value.trim(),
+                    email: document.getElementById('thanksRaffleEmail').value.trim(),
+                    source_path: '/seguimiento'
+                  })
+                });
+                var jd = await r.json();
+                if (msgEl) {
+                  msgEl.textContent = jd.message || 'Participación registrada.';
+                  msgEl.classList.remove('hidden');
+                }
+              } catch (_) {}
+            });
+          }
+        } else {
+          var comp = pairInfo.comp;
+          var href = comp.route + '?utm_source=cross_sell&utm_medium=gracias&utm_campaign=club10&cross_sell_origen=' + encodeURIComponent(mainSlug);
+          slot.innerHTML =
+            '<div class="rounded-2xl bg-[#FAF7F2] border border-[#D48B80]/40 p-4 flex flex-col sm:flex-row items-center gap-4">' +
+              '<img src="' + comp.img + '" alt="' + escHtml(comp.name) + '" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0">' +
+              '<div class="flex-1 min-w-0 text-xs space-y-1">' +
+                '<div class="font-extrabold text-slate-900">Completa tu pedido con ' + escHtml(comp.name) + '</div>' +
+                '<p class="text-slate-600">Solo para tu <strong>segunda compra</strong>: usa el código <span class="font-mono font-extrabold bg-white px-2 py-0.5 rounded border border-slate-300 text-slate-900">CLUB10</span> (10 % dto. · caduca en 7 días).</p>' +
+              '</div>' +
+              '<a href="' + href + '" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-[#B86B60] transition shrink-0">Ver oferta</a>' +
+            '</div>';
         }
       }
 
@@ -509,6 +595,7 @@
             return;
           }
           hydrateThanksFromApi(data);
+          renderThanksCrossSellOrRaffle(data, null);
           renderTrackingResult(data);
         } catch (_) {
           if (!silentNotFound && errorBox) {

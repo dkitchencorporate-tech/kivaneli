@@ -348,6 +348,54 @@
               </table>
             </div>
           </div>
+
+          <!-- Cross-Sell / Bump Analytics Panel -->
+          <div class="panel-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-gray-900">Métricas de Venta Cruzada (Bump)</h3>
+                <p class="text-xs text-gray-500">Attach rate por landing y pareja, ticket medio, margen y rendimiento COD con/sin bump.</p>
+              </div>
+              <span id="csGlobalAttachBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-gray-100 text-gray-800">Attach: 0%</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 border-b border-gray-100 bg-gray-50/50 text-xs">
+              <div class="rounded-xl bg-white border border-gray-200 p-3.5">
+                <div class="text-[10px] font-bold uppercase text-gray-500">Ticket Medio (Con / Sin Bump)</div>
+                <div id="csTicketCompare" class="text-base font-extrabold text-gray-900 mt-1">0,00 € / 0,00 €</div>
+                <div id="csLiftBadge" class="text-[11px] font-semibold text-emerald-700 mt-0.5">Lift: +0,00 €</div>
+              </div>
+              <div class="rounded-xl bg-white border border-gray-200 p-3.5">
+                <div class="text-[10px] font-bold uppercase text-gray-500">Margen Medio (Con / Sin Bump)</div>
+                <div id="csMarginCompare" class="text-base font-extrabold text-gray-900 mt-1">0,00 € / 0,00 €</div>
+                <div class="text-[11px] text-gray-500 mt-0.5">Según liquidación Dropea</div>
+              </div>
+              <div class="rounded-xl bg-white border border-gray-200 p-3.5">
+                <div class="text-[10px] font-bold uppercase text-gray-500">COD con Bump</div>
+                <div id="csCodWithBump" class="text-base font-extrabold text-gray-900 mt-1">0 conf · 0 ent · 0 rech</div>
+                <div class="text-[11px] text-gray-500 mt-0.5">Confirmados / Entregados / Rechazados</div>
+              </div>
+              <div class="rounded-xl bg-white border border-gray-200 p-3.5">
+                <div class="text-[10px] font-bold uppercase text-gray-500">COD sin Bump</div>
+                <div id="csCodNoBump" class="text-base font-extrabold text-gray-900 mt-1">0 conf · 0 ent · 0 rech</div>
+                <div class="text-[11px] text-gray-500 mt-0.5">Confirmados / Entregados / Rechazados</div>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider border-b border-gray-200">
+                  <tr>
+                    <th class="py-2.5 px-4">Landing / Pareja Bump</th>
+                    <th class="py-2.5 px-4 text-right">Pedidos</th>
+                    <th class="py-2.5 px-4 text-right">Con Bump</th>
+                    <th class="py-2.5 px-4 text-right">Attach Rate</th>
+                    <th class="py-2.5 px-4 text-right">Ticket Con / Sin</th>
+                    <th class="py-2.5 px-4 text-right">Lift</th>
+                  </tr>
+                </thead>
+                <tbody id="csPairsBreakdownBody" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <!-- VIEW 2: PEDIDOS & LOGÍSTICA DROPEA -->
@@ -1343,7 +1391,7 @@
       // Landings Breakdown
       const map = new Map();
       ACTIVE_LANDINGS.forEach(ch => map.set(ch.route, { ...ch, total: 0, cod: 0, card: 0, active: 0, delivered: 0, revenue: 0 }));
-      allOrders.forEach(o => {
+        allOrders.forEach(o => {
         const ch = classifyOrderChannel(o);
         if (!map.has(ch.route)) map.set(ch.route, { ...ch, total: 0, cod: 0, card: 0, active: 0, delivered: 0, revenue: 0 });
         const r = map.get(ch.route);
@@ -1353,6 +1401,7 @@
         if (o.shipping_status === 'DELIVERED') r.delivered++;
         if (o.shipping_status !== 'CANCELLED') r.revenue += (parseFloat(o.total_amount) || 0);
       });
+      renderCrossSellMetrics(allOrders);
       document.getElementById('landingsBreakdownBody').innerHTML = Array.from(map.values()).map(r => `
         <tr onclick="filterByLandingChannel('${escHtml(r.route)}')" class="hover:bg-gray-50 cursor-pointer transition">
           <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-gray-100 text-gray-700">${escHtml(r.category)}</span></td>
@@ -1367,6 +1416,64 @@
           </td>
         </tr>
       `).join('');
+    }
+
+    function renderCrossSellMetrics(orders) {
+      const valid = orders.filter(o => o.shipping_status !== 'CANCELLED');
+      const hasBumpFn = (o) => !!(o.cross_sell_data && o.cross_sell_data.hasBump) || String(o.pack_selected || '').includes('(-20%)');
+      const withBump = valid.filter(hasBumpFn);
+      const noBump = valid.filter(o => !hasBumpFn(o));
+      const attachPct = valid.length ? ((withBump.length / valid.length) * 100).toFixed(1) : '0.0';
+
+      const avg = (arr, fn) => arr.length ? arr.reduce((s, x) => s + fn(x), 0) / arr.length : 0;
+      const tWith = avg(withBump, o => parseFloat(o.total_amount) || 0);
+      const tNo = avg(noBump, o => parseFloat(o.total_amount) || 0);
+      const lift = tWith - tNo;
+      const mWith = avg(withBump.filter(o => o.estimated_profit != null), o => Number(o.estimated_profit));
+      const mNo = avg(noBump.filter(o => o.estimated_profit != null), o => Number(o.estimated_profit));
+
+      const codStats = (arr) => {
+        const cod = arr.filter(o => o.payment_method === 'COD');
+        const conf = cod.filter(o => ['CONFIRMED', 'IN_PREPARATION', 'PROCESSING', 'IN_TRANSIT', 'DELIVERED'].includes(o.shipping_status)).length;
+        const deliv = cod.filter(o => o.shipping_status === 'DELIVERED').length;
+        const rej = cod.filter(o => ['CANCELLED', 'INCIDENT'].includes(o.shipping_status)).length;
+        return `${conf} conf · ${deliv} ent · ${rej} rech`;
+      };
+
+      document.getElementById('csGlobalAttachBadge').textContent = `Attach: ${attachPct}% (${withBump.length}/${valid.length})`;
+      document.getElementById('csTicketCompare').textContent = `${fmtEur(tWith)} / ${fmtEur(tNo)}`;
+      document.getElementById('csLiftBadge').textContent = `Lift: ${lift >= 0 ? '+' : ''}${fmtEur(lift)}`;
+      document.getElementById('csMarginCompare').textContent = `${fmtEur(mWith)} / ${fmtEur(mNo)}`;
+      document.getElementById('csCodWithBump').textContent = codStats(orders.filter(hasBumpFn));
+      document.getElementById('csCodNoBump').textContent = codStats(orders.filter(o => !hasBumpFn(o)));
+
+      const pairMap = new Map();
+      ACTIVE_LANDINGS.filter(l => l.dropeaId !== '-').forEach(l => {
+        pairMap.set(l.route, { route: l.route, name: l.name, withArr: [], noArr: [] });
+      });
+      valid.forEach(o => {
+        const ch = classifyOrderChannel(o);
+        if (!pairMap.has(ch.route)) pairMap.set(ch.route, { route: ch.route, name: ch.name, withArr: [], noArr: [] });
+        if (hasBumpFn(o)) pairMap.get(ch.route).withArr.push(o);
+        else pairMap.get(ch.route).noArr.push(o);
+      });
+      document.getElementById('csPairsBreakdownBody').innerHTML = Array.from(pairMap.values()).map(p => {
+        const tot = p.withArr.length + p.noArr.length;
+        const rate = tot ? ((p.withArr.length / tot) * 100).toFixed(1) : '0.0';
+        const tw = avg(p.withArr, o => parseFloat(o.total_amount) || 0);
+        const tn = avg(p.noArr, o => parseFloat(o.total_amount) || 0);
+        const lf = (p.withArr.length && p.noArr.length) ? (tw - tn) : 0;
+        return `
+          <tr class="hover:bg-gray-50">
+            <td class="py-2.5 px-4 font-semibold text-gray-900">${escHtml(p.route)} <span class="text-gray-400 font-normal">· ${escHtml(p.name)}</span></td>
+            <td class="py-2.5 px-4 text-right">${tot}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-gray-900">${p.withArr.length}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-[#B86B60]">${rate}%</td>
+            <td class="py-2.5 px-4 text-right text-gray-700">${fmtEur(tw)} / ${fmtEur(tn)}</td>
+            <td class="py-2.5 px-4 text-right font-semibold ${lf > 0 ? 'text-emerald-700' : 'text-gray-400'}">${lf > 0 ? '+' + fmtEur(lf) : '—'}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function filterByLandingChannel(channel, status) {

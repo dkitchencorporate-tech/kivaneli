@@ -22,6 +22,70 @@
   const UTM_STORAGE_KEY = 'kivaneli_cod_utm_v1';
   const WHATSAPP_NUMBER = '34623550119';
   const CARD_DISCOUNT_EUR = 2.00;
+  const BUMP_DISCOUNT_RATE = 0.20;
+
+  const CROSS_SELL_CATALOG = {
+    'bolsas-vacio-pack-2': {
+      slug: 'bolsas-vacio-pack-2',
+      route: '/bolsas',
+      name: 'Bolsas al Vacío (Pack 2)',
+      benefit6: 'Ahorra espacio en armarios sin bomba',
+      codPrice: 29.99,
+      sameSupplier36: true,
+      img: '/assets/images/bolsas_01_hero.webp',
+      pairs: ['perchas-ventosa-pack-2', 'cepillo-vapor-mascotas']
+    },
+    'perchas-ventosa-pack-2': {
+      slug: 'perchas-ventosa-pack-2',
+      route: '/perchas',
+      name: 'Perchas Ventosa (Pack 2)',
+      benefit6: 'Soporta 5 kg sin hacer taladros',
+      codPrice: 29.99,
+      sameSupplier36: true,
+      img: '/assets/images/perchas_01_hero.webp',
+      pairs: ['bolsas-vacio-pack-2', 'cepillo-vapor-mascotas']
+    },
+    'cepillo-vapor-mascotas': {
+      slug: 'cepillo-vapor-mascotas',
+      route: '/cepillo',
+      name: 'Cepillo Vapor Mascotas',
+      benefit6: 'Retira pelo suelto con vapor suave',
+      codPrice: 24.99,
+      sameSupplier36: true,
+      img: '/assets/images/cepillo_01_hero.webp',
+      pairs: ['bolsas-vacio-pack-2', 'perchas-ventosa-pack-2']
+    },
+    'espejo-led-recargable': {
+      slug: 'espejo-led-recargable',
+      route: '/espejo',
+      name: 'Espejo LED Recargable',
+      benefit6: 'Luz natural regulable en tres tonos',
+      codPrice: 29.99,
+      sameSupplier36: false,
+      img: '/assets/images/espejo_01_hero.webp',
+      pairs: ['organizador-maquillaje-2-cajones', 'limpiador-facial-poros-recargable']
+    },
+    'organizador-maquillaje-2-cajones': {
+      slug: 'organizador-maquillaje-2-cajones',
+      route: '/organizador',
+      name: 'Organizador 2 Cajones',
+      benefit6: 'Ordena tu tocador en un instante',
+      codPrice: 34.99,
+      sameSupplier36: false,
+      img: '/assets/images/organizador_01_hero.webp',
+      pairs: ['espejo-led-recargable', 'limpiador-facial-poros-recargable']
+    },
+    'limpiador-facial-poros-recargable': {
+      slug: 'limpiador-facial-poros-recargable',
+      route: '/limpiador',
+      name: 'Limpiador Facial USB',
+      benefit6: 'Rutina facial cómoda y suave diaria',
+      codPrice: 29.99,
+      sameSupplier36: false,
+      img: '/assets/images/limpiador_01_hero.webp',
+      pairs: ['organizador-maquillaje-2-cajones', 'espejo-led-recargable']
+    }
+  };
 
   function formatEur(val) {
     return Number(val || 0).toFixed(2).replace('.', ',') + ' €';
@@ -98,10 +162,85 @@
   window.initCodLanding = function initCodLanding(config) {
     const utm = captureAndGetUtm();
     const DRAFT_KEY = 'kivaneli_landing_draft_' + config.slug;
+    const crossSellOrigin = new URLSearchParams(window.location.search).get('cross_sell_origen') || null;
+    const currentCatalogEntry = CROSS_SELL_CATALOG[config.slug] || null;
+    const pairSlugs = currentCatalogEntry ? currentCatalogEntry.pairs : [];
+    const primaryBumpItem = pairSlugs.length ? CROSS_SELL_CATALOG[pairSlugs[0]] : null;
+    const bumpUnitPrice = primaryBumpItem ? parseFloat((primaryBumpItem.codPrice * (1 - BUMP_DISCOUNT_RATE)).toFixed(2)) : 0;
+
     let selectedQty = config.defaultQty || 1;
     let selectedPayment = 'COD'; // Primary & preselected by default
+    let selectedBump = false; // ALWAYS unchecked by default, never preselected
     let cardCheckoutEnabled = true;
     let isSubmitting = false;
+
+    // 1. Mount "Completa tu pedido" cross-sell block below quantity selector (2 fixed pairs)
+    (function mountCrossSellBlock() {
+      const lastTier = document.querySelector('[data-tier-qty="3"]');
+      const tierContainer = lastTier ? lastTier.parentElement : null;
+      if (!tierContainer || !pairSlugs.length || document.getElementById('kivCrossSellBlock')) return;
+      const cardsHtml = pairSlugs.map((slug, idx) => {
+        const p = CROSS_SELL_CATALOG[slug];
+        if (!p) return '';
+        const cardP = Math.max(0.50, parseFloat((p.codPrice - CARD_DISCOUNT_EUR).toFixed(2)));
+        const tag = idx === 0 ? 'Misma categoría' : 'Complementario';
+        const href = `${p.route}?utm_source=cross_sell&utm_medium=landing&utm_campaign=cross_sell_origen&cross_sell_origen=${encodeURIComponent(config.slug)}`;
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-white p-3 flex items-center gap-3 shadow-sm">
+            <img src="${p.img}" alt="${p.name}" loading="lazy" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-100">
+            <div class="min-w-0 flex-1">
+              <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">${tag}</span>
+              <div class="text-xs font-extrabold text-slate-900 truncate">${p.name}</div>
+              <div class="text-[11px] text-slate-500 leading-snug">${p.benefit6}</div>
+              <div class="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
+                <div class="text-[11px] font-bold text-slate-900">${formatEur(p.codPrice)} COD <span class="text-emerald-700 font-semibold">· ${formatEur(cardP)} tarj.</span></div>
+                <a href="${href}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-[#B86B60] transition shrink-0">Ver oferta</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      const block = document.createElement('div');
+      block.id = 'kivCrossSellBlock';
+      block.className = 'mt-5 space-y-2.5';
+      block.innerHTML = `
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Completa tu pedido</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cardsHtml}</div>
+      `;
+      tierContainer.insertAdjacentElement('afterend', block);
+    })();
+
+    // 2. Mount unchecked Bump Checkbox inside checkout form before total bar
+    (function mountBumpCheckbox() {
+      const totalTitle = document.getElementById('codTotalBarTitle');
+      const totalBar = totalTitle ? totalTitle.parentElement : null;
+      if (!totalBar || !primaryBumpItem || document.getElementById('codBumpCheckbox')) return;
+      const sameShip = !!(currentCatalogEntry && currentCatalogEntry.sameSupplier36 && primaryBumpItem.sameSupplier36);
+      const shipNote = sameShip
+        ? 'mismo envío con 20 % dto.'
+        : '20 % dto. (envío separado sin coste extra)';
+      const box = document.createElement('label');
+      box.setAttribute('for', 'codBumpCheckbox');
+      box.className = 'block rounded-2xl border-2 border-dashed border-[#D48B80]/70 bg-[#FAF7F2] p-3.5 cursor-pointer hover:border-[#B86B60] transition select-none mb-3';
+      box.innerHTML = `
+        <div class="flex items-start gap-3">
+          <input type="checkbox" id="codBumpCheckbox" class="mt-1 w-4 h-4 accent-[#111827] rounded shrink-0 cursor-pointer">
+          <div class="min-w-0 flex-1 text-xs">
+            <div class="font-extrabold text-slate-900">Añade ${primaryBumpItem.name} por ${formatEur(bumpUnitPrice)} más</div>
+            <div class="text-[11px] text-slate-600 mt-0.5">${shipNote} (antes ${formatEur(primaryBumpItem.codPrice)} COD).</div>
+          </div>
+        </div>
+      `;
+      totalBar.insertAdjacentElement('beforebegin', box);
+      const cb = document.getElementById('codBumpCheckbox');
+      if (cb) {
+        cb.checked = false;
+        cb.addEventListener('change', () => {
+          selectedBump = !!cb.checked;
+          renderSelection();
+        });
+      }
+    })();
 
     const provinceSelect = document.getElementById('codProvince');
     if (provinceSelect) {
@@ -119,8 +258,8 @@
     }
 
     function getEffectiveTotal(tier, method) {
-      const base = Number(tier.price || 0);
-      return method === 'CARD' ? Math.max(0.50, parseFloat((base - CARD_DISCOUNT_EUR).toFixed(2))) : base;
+      const base = Number(tier.price || 0) + (selectedBump ? bumpUnitPrice : 0);
+      return method === 'CARD' ? Math.max(0.50, parseFloat((base - CARD_DISCOUNT_EUR).toFixed(2))) : parseFloat(base.toFixed(2));
     }
 
     function applyCardAvailabilityUI(enabled, noteText) {
@@ -182,9 +321,10 @@
           : 'Total exacto a pagar al repartidor';
       }
       if (summaryLabel) {
+        const bumpLabel = (selectedBump && primaryBumpItem) ? ` + ${primaryBumpItem.name} (20 % dto.)` : '';
         summaryLabel.textContent = selectedPayment === 'CARD'
-          ? `${tier.summaryLabel} · Descuento tarjeta aplicado`
-          : tier.summaryLabel;
+          ? `${tier.summaryLabel}${bumpLabel} · Descuento tarjeta aplicado`
+          : `${tier.summaryLabel}${bumpLabel}`;
       }
       if (summaryTotal) summaryTotal.textContent = formatEur(activeTotal);
       if (submitBtnLabel && !isSubmitting) {
@@ -505,6 +645,13 @@
             packLabel: tier.orderLabel
           });
 
+          const orderItemsPayload = [{ id: config.slug, quantity: tier.qty, isImpulse: false, dropeaVariantId: config.dropeaVariantId }];
+          let finalPackLabel = tier.orderLabel;
+          if (selectedBump && primaryBumpItem) {
+            orderItemsPayload.push({ id: primaryBumpItem.slug, quantity: 1, isBump: true });
+            finalPackLabel = `${tier.orderLabel} + 1x ${primaryBumpItem.name} (-20%)`;
+          }
+
           const cardPayload = {
             website,
             customer_name: name,
@@ -514,10 +661,11 @@
             customer_zip: zip,
             customer_city: city,
             customer_province: province,
-            pack_selected: tier.orderLabel,
+            pack_selected: finalPackLabel,
             return_path: window.location.pathname,
+            bump_origin: crossSellOrigin,
             utm,
-            items: [{ id: config.slug, quantity: tier.qty, isImpulse: false, dropeaVariantId: config.dropeaVariantId }]
+            items: orderItemsPayload
           };
 
           try {
@@ -549,6 +697,13 @@
         }
 
         // Branch B: Primary COD payment via Dropea (fires Lead / PedidoCOD — NEVER Purchase!)
+        const codItemsPayload = [{ id: config.slug, quantity: tier.qty, isImpulse: false, dropeaVariantId: config.dropeaVariantId }];
+        let codPackLabel = tier.orderLabel;
+        if (selectedBump && primaryBumpItem) {
+          codItemsPayload.push({ id: primaryBumpItem.slug, quantity: 1, isBump: true });
+          codPackLabel = `${tier.orderLabel} + 1x ${primaryBumpItem.name} (-20%)`;
+        }
+
         const codPayload = {
           website,
           customer_name: name,
@@ -558,10 +713,11 @@
           customer_zip: zip,
           customer_city: city,
           customer_province: province,
-          pack_selected: tier.orderLabel,
+          pack_selected: codPackLabel,
           payment_method: 'COD',
+          bump_origin: crossSellOrigin,
           utm,
-          items: [{ id: config.slug, quantity: tier.qty, isImpulse: false, dropeaVariantId: config.dropeaVariantId }]
+          items: codItemsPayload
         };
 
         try {
@@ -582,15 +738,15 @@
             window.kivaneliTrack.leadCod({
               orderNumber: confirmedOrderNum,
               total: confirmedTotal,
-              itemIds: [config.slug],
-              contentName: config.shortName
+              itemIds: codItemsPayload.map(i => i.id),
+              contentName: codPackLabel
             });
           }
 
           const trackUrlAfterCod = showThanksView({
             mode: 'COD',
             orderNumber: confirmedOrderNum,
-            packLabel: tier.orderLabel,
+            packLabel: codPackLabel,
             total: confirmedTotal,
             addressText: `${address}, ${zip} ${city} (${province})`,
             phoneText: normalizedPhone,
