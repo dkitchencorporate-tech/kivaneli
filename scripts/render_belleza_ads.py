@@ -472,9 +472,9 @@ def render_slide_clip(img_path: Path, motion: str, dur: float, out_mp4: Path):
 
     subprocess.run([
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-        "-loop", "1", "-i", str(img_path),
+        "-i", str(img_path),
         "-vf", vf,
-        "-t", f"{dur:.3f}",
+        "-frames:v", str(frames),
         "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
         str(out_mp4)
     ], check=True)
