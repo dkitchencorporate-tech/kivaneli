@@ -18,6 +18,11 @@
 </head>
 <body class="pb-24 md:pb-0 antialiased">
 
+  <!-- Ethical Announcement Strip -->
+  <div class="bg-[#111827] text-slate-200 text-[11px] font-semibold text-center px-3 py-2">
+    🚚 Envío 24h Península incluido · 💶 0 € hoy contra reembolso o <span class="text-emerald-400 font-bold">-2 € con tarjeta</span> · 🇪🇸 Stock en España
+  </div>
+
   <!-- Unified Brand Header (no collapsible menus) -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
@@ -137,7 +142,7 @@
       </div>
     </section>
 
-    <!-- FIRST SCROLL: BEFORE / AFTER VISUAL COMPARISON -->
+    <!-- FIRST SCROLL: BEFORE / AFTER VISUAL COMPARISON (1:1 uncropped) -->
     <section class="max-w-5xl mx-auto px-4 py-6">
       <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
         <div class="text-center max-w-2xl mx-auto space-y-1">
@@ -145,61 +150,71 @@
           <h2 class="text-xl sm:text-2xl font-extrabold text-[#111827]">Cepillado cómodo para tu mascota y hogar más limpio</h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-[#F8F7F4]">
-            <div class="relative aspect-[4/3]">
-              <img src="/assets/images/cod/cepillo/imagen-2-sofa.webp" alt="Pelos sueltos de mascota acumulados en casa" loading="lazy" class="w-full h-full object-cover">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-[#F8F7F4] flex flex-col">
+            <div class="relative aspect-square bg-white border-b border-slate-100">
+              <img src="/assets/images/cod/cepillo/imagen-2-sofa.webp" alt="Pelos sueltos de mascota acumulados en casa" loading="lazy" class="w-full h-full object-contain">
               <span class="absolute top-3 left-3 bg-[#111827]/90 text-white text-[11px] font-extrabold uppercase px-3 py-1 rounded-full">Antes</span>
             </div>
-            <div class="p-4">
+            <div class="p-4 flex-1">
               <h3 class="font-extrabold text-sm text-slate-900">Pelos volando al cepillar y tirones incómodos</h3>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">Los cepillos metálicos en seco generan electricidad estática, esparcen pelo por sofás y ropa y suelen incomodar a perros y gatos sensibles.</p>
             </div>
           </div>
 
-          <div class="rounded-2xl overflow-hidden border border-emerald-200 bg-emerald-50/40">
-            <div class="relative aspect-[4/3]">
-              <img src="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp" alt="Cepillo de vapor retirando pelo suelto de forma compacta" loading="lazy" class="w-full h-full object-cover">
+          <div class="rounded-2xl overflow-hidden border border-emerald-200 bg-emerald-50/40 flex flex-col">
+            <div class="relative aspect-square bg-white border-b border-emerald-100">
+              <img src="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp" alt="Cepillo de vapor retirando pelo suelto de forma compacta" loading="lazy" class="w-full h-full object-contain">
               <span class="absolute top-3 left-3 bg-emerald-700 text-white text-[11px] font-extrabold uppercase px-3 py-1 rounded-full">Después</span>
             </div>
-            <div class="p-4">
+            <div class="p-4 flex-1">
               <h3 class="font-extrabold text-sm text-slate-900">Pelo recogido en una sola capa y pelaje más suelto</h3>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">La micro-bruma fija el pelo muerto en las púas blandas de silicona para retirarlo de una pasada mientras tu mascota disfruta el masaje.</p>
             </div>
           </div>
         </div>
+
+        <div class="text-center pt-1">
+          <a href="#pedido-cod" class="inline-flex items-center justify-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs sm:text-sm px-7 py-3.5 rounded-xl shadow-sm transition">
+            QUIERO PROBARLO CON MI MASCOTA →
+          </a>
+        </div>
       </div>
     </section>
 
-    <!-- BENEFIT-FIRST GALLERY + DETAILS -->
+    <!-- BALANCED GALLERY + BENEFITS + OBJECTIVE COMPARISON TABLE (Zero empty whitespace) -->
     <section class="max-w-5xl mx-auto px-4 py-6">
-      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
         <div class="md:col-span-6 space-y-3">
-          <div class="aspect-square rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
-            <img id="galleryMainImg" src="/assets/images/cod/cepillo/imagen-3-primer-plano.webp" alt="Primer plano del cepillo de vapor con púas de silicona" class="w-full h-full object-cover">
+          <div class="aspect-square rounded-2xl overflow-hidden bg-white border border-slate-200">
+            <img id="galleryMainImg" src="/assets/images/cod/cepillo/imagen-3-primer-plano.webp" alt="Primer plano del cepillo de vapor con púas de silicona" class="w-full h-full object-contain">
           </div>
           <div class="grid grid-cols-5 gap-2">
-            <button type="button" data-gallery-src="/assets/images/cod/cepillo/imagen-3-primer-plano.webp" data-gallery-alt="Púas de silicona y micro-bruma" class="aspect-square rounded-xl overflow-hidden border border-slate-200 ring-2 ring-offset-1 ring-slate-900">
-              <img src="/assets/images/cod/cepillo/imagen-3-primer-plano.webp" alt="Primer plano" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/cepillo/imagen-3-primer-plano.webp" data-gallery-alt="Púas de silicona y micro-bruma" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200 ring-2 ring-offset-1 ring-slate-900">
+              <img src="/assets/images/cod/cepillo/imagen-3-primer-plano.webp" alt="Primer plano" loading="lazy" class="w-full h-full object-contain">
             </button>
-            <button type="button" data-gallery-src="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp" data-gallery-alt="Retirada limpia del pelo" class="aspect-square rounded-xl overflow-hidden border border-slate-200">
-              <img src="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp" alt="Sin pelos" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp" data-gallery-alt="Retirada limpia del pelo" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200">
+              <img src="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp" alt="Sin pelos" loading="lazy" class="w-full h-full object-contain">
             </button>
-            <button type="button" data-gallery-src="/assets/images/cod/cepillo/original-proveedor-0.jpg" data-gallery-alt="Cepillo de vapor color blanco" class="aspect-square rounded-xl overflow-hidden border border-slate-200">
-              <img src="/assets/images/cod/cepillo/original-proveedor-0.jpg" alt="Detalle 1" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/cepillo/original-proveedor-0.jpg" data-gallery-alt="Cepillo de vapor color blanco" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200">
+              <img src="/assets/images/cod/cepillo/original-proveedor-0.jpg" alt="Detalle 1" loading="lazy" class="w-full h-full object-contain">
             </button>
-            <button type="button" data-gallery-src="/assets/images/cod/cepillo/original-proveedor-1.jpg" data-gallery-alt="Depósito de agua y botón" class="aspect-square rounded-xl overflow-hidden border border-slate-200">
-              <img src="/assets/images/cod/cepillo/original-proveedor-1.jpg" alt="Detalle 2" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/cepillo/original-proveedor-1.jpg" data-gallery-alt="Depósito de agua y botón" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200">
+              <img src="/assets/images/cod/cepillo/original-proveedor-1.jpg" alt="Detalle 2" loading="lazy" class="w-full h-full object-contain">
             </button>
-            <button type="button" data-gallery-src="/assets/images/cod/cepillo/original-proveedor-2.jpg" data-gallery-alt="Carga USB y cabezal extraíble" class="aspect-square rounded-xl overflow-hidden border border-slate-200">
-              <img src="/assets/images/cod/cepillo/original-proveedor-2.jpg" alt="Detalle 3" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/cepillo/original-proveedor-2.jpg" data-gallery-alt="Carga USB y cabezal extraíble" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200">
+              <img src="/assets/images/cod/cepillo/original-proveedor-2.jpg" alt="Detalle 3" loading="lazy" class="w-full h-full object-contain">
             </button>
           </div>
           <p class="text-[11px] text-slate-400">Galería del producto · Envío en color Blanco · Toca cualquier miniatura</p>
         </div>
 
-        <div class="md:col-span-6 space-y-4">
-          <h2 class="text-xl sm:text-2xl font-extrabold text-[#111827]">Suave con su piel, práctico para tu casa</h2>
+        <div class="md:col-span-6 space-y-5">
+          <div class="space-y-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Cuidado sin tirones</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#111827]">Suave con su piel, práctico para tu casa</h2>
+          </div>
+
           <ul class="space-y-3 text-sm text-slate-700">
             <li class="flex gap-3">
               <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
@@ -215,12 +230,71 @@
             </li>
           </ul>
 
-          <div class="pt-2">
-            <video class="w-full max-w-[240px] mx-auto md:mx-0 aspect-[9/16] rounded-2xl object-cover bg-[#111827] border border-slate-200" controls playsinline preload="metadata" poster="/assets/images/cod/cepillo/imagen-2-sofa.webp">
+          <!-- Clean Objective Comparison Table -->
+          <div class="rounded-2xl border border-slate-200 overflow-hidden text-xs">
+            <div class="grid grid-cols-12 bg-[#111827] text-white font-bold px-3.5 py-2.5">
+              <div class="col-span-6">Ventaja práctica</div>
+              <div class="col-span-3 text-center text-emerald-400">KIVANELI</div>
+              <div class="col-span-3 text-center text-slate-400">Cepillo metálico</div>
+            </div>
+            <div class="divide-y divide-slate-200 bg-[#F8F7F4]">
+              <div class="grid grid-cols-12 px-3.5 py-2.5 items-center"><div class="col-span-6 font-semibold text-slate-800">Reduce pelo volando al aire</div><div class="col-span-3 text-center font-black text-emerald-700">✓</div><div class="col-span-3 text-center text-slate-400">✕</div></div>
+              <div class="grid grid-cols-12 px-3.5 py-2.5 items-center bg-white"><div class="col-span-6 font-semibold text-slate-800">Púas blandas sin arañar</div><div class="col-span-3 text-center font-black text-emerald-700">✓</div><div class="col-span-3 text-center text-slate-400">✕</div></div>
+              <div class="grid grid-cols-12 px-3.5 py-2.5 items-center"><div class="col-span-6 font-semibold text-slate-800">Recargable USB (sin pilas)</div><div class="col-span-3 text-center font-black text-emerald-700">✓</div><div class="col-span-3 text-center text-slate-400">—</div></div>
+              <div class="grid grid-cols-12 px-3.5 py-2.5 items-center bg-white"><div class="col-span-6 font-semibold text-slate-800">Envío 24h y pago al recibir</div><div class="col-span-3 text-center font-black text-emerald-700">✓</div><div class="col-span-3 text-center text-slate-400">✕</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEDICATED BALANCED 3-STEP DEMO SECTION (Hosts 2nd video cleanly with zero gap) -->
+    <section class="max-w-5xl mx-auto px-4 py-6">
+      <div class="bg-[#111827] text-white rounded-3xl p-6 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+        <div class="md:col-span-7 space-y-5">
+          <div class="space-y-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">Así de sencillo</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Cómo se usa en 3 pasos</h2>
+          </div>
+
+          <div class="space-y-3.5 text-sm">
+            <div class="flex items-start gap-3.5 bg-white/5 border border-white/10 rounded-2xl p-3.5">
+              <span class="w-7 h-7 rounded-xl bg-[#C2410C] text-white font-black text-xs flex items-center justify-center shrink-0">01</span>
+              <div>
+                <div class="font-bold text-white">Llena el pequeño depósito con agua</div>
+                <p class="text-xs text-slate-300 mt-0.5">Solo necesitas unas gotas de agua limpia en el depósito trasero.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5 bg-white/5 border border-white/10 rounded-2xl p-3.5">
+              <span class="w-7 h-7 rounded-xl bg-[#C2410C] text-white font-black text-xs flex items-center justify-center shrink-0">02</span>
+              <div>
+                <div class="font-bold text-white">Pulsa el botón y cepilla suavemente</div>
+                <p class="text-xs text-slate-300 mt-0.5">La micro-bruma fría atrapa el pelo muerto mientras masajea la piel.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5 bg-white/5 border border-white/10 rounded-2xl p-3.5">
+              <span class="w-7 h-7 rounded-xl bg-[#C2410C] text-white font-black text-xs flex items-center justify-center shrink-0">03</span>
+              <div>
+                <div class="font-bold text-white">Retira el pelo de una sola pieza</div>
+                <p class="text-xs text-slate-300 mt-0.5">El pelo sale compactado sin ensuciar y el cabezal se enjuaga en segundos.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <a href="#pedido-cod" class="inline-flex items-center justify-center w-full sm:w-auto bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs sm:text-sm px-6 py-3.5 rounded-xl shadow-md transition">
+              VER PACKS Y AHORRO →
+            </a>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 flex flex-col items-center">
+          <div class="w-full max-w-[260px] aspect-[9/16] rounded-2xl overflow-hidden bg-black border-2 border-white/15 shadow-2xl">
+            <video class="w-full h-full object-cover" controls playsinline preload="metadata" poster="/assets/images/cod/cepillo/imagen-2-sofa.webp">
               <source src="/assets/videos/cod/cepillo-demo.mp4" type="video/mp4">
             </video>
-            <p class="text-[11px] text-slate-500 mt-1.5">Demostración de cepillado paso a paso</p>
           </div>
+          <p class="text-[11px] text-slate-400 mt-2 text-center">Demostración de cepillado paso a paso</p>
         </div>
       </div>
     </section>
@@ -460,15 +534,18 @@
     </div>
   </footer>
 
-  <!-- Sticky Mobile Bottom CTA Bar -->
-  <div id="stickyMobileBar" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 z-40 transition-transform duration-200 shadow-[0_-8px_24px_rgba(17,24,39,0.1)]">
-    <div class="flex items-center justify-between gap-3">
-      <div>
-        <div class="text-[10px] font-bold uppercase text-slate-500">0 € hoy · al recibir</div>
-        <div id="stickyBarTotal" class="text-lg font-black text-[#111827] leading-none">24,99 €</div>
+  <!-- Sticky Mobile Bottom CTA Bar (with 1:1 mini product thumbnail) -->
+  <div id="stickyMobileBar" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3.5 py-2.5 z-40 transition-transform duration-200 shadow-[0_-8px_24px_rgba(17,24,39,0.1)]">
+    <div class="flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <img src="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp" alt="Cepillo de vapor" class="w-10 h-10 rounded-lg object-contain bg-white border border-slate-200 shrink-0">
+        <div>
+          <div class="text-[10px] font-bold uppercase text-slate-500">0 € hoy · al recibir</div>
+          <div id="stickyBarTotal" class="text-base font-black text-[#111827] leading-none">24,99 €</div>
+        </div>
       </div>
-      <a href="#pedido-cod" class="flex-1 text-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs py-3.5 px-4 rounded-xl shadow-md">
-        PEDIR AHORA · ENVÍO 24H
+      <a href="#pedido-cod" class="flex-1 text-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs py-3 px-3.5 rounded-xl shadow-md">
+        PEDIR AHORA · 24H
       </a>
     </div>
   </div>

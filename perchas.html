@@ -18,6 +18,11 @@
 </head>
 <body class="pb-24 md:pb-0 antialiased">
 
+  <!-- Ethical Announcement Strip -->
+  <div class="bg-[#111827] text-slate-200 text-[11px] font-semibold text-center px-3 py-2">
+    🚚 Envío 24h Península incluido · 💶 0 € hoy contra reembolso o <span class="text-emerald-400 font-bold">-2 € con tarjeta</span> · 🇪🇸 Stock en España
+  </div>
+
   <!-- Unified Brand Header (no collapsible menus) -->
   <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
@@ -137,7 +142,7 @@
       </div>
     </section>
 
-    <!-- FIRST SCROLL: BEFORE / AFTER VISUAL COMPARISON -->
+    <!-- FIRST SCROLL: BEFORE / AFTER VISUAL COMPARISON (1:1 uncropped) -->
     <section class="max-w-5xl mx-auto px-4 py-6">
       <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
         <div class="text-center max-w-2xl mx-auto space-y-1">
@@ -145,65 +150,75 @@
           <h2 class="text-xl sm:text-2xl font-extrabold text-[#111827]">Sujeción firme para baño y cocina sin agujerear</h2>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-[#F8F7F4]">
-            <div class="relative aspect-[4/3]">
-              <img src="/assets/images/cod/perchas/imagen-1-sin-taladro.webp" alt="Alternativa sin taladro ni adhesivos que dejan residuo" loading="lazy" class="w-full h-full object-cover">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-[#F8F7F4] flex flex-col">
+            <div class="relative aspect-square bg-white border-b border-slate-100">
+              <img src="/assets/images/cod/perchas/imagen-1-sin-taladro.webp" alt="Alternativa sin taladro ni adhesivos que dejan residuo" loading="lazy" class="w-full h-full object-contain">
               <span class="absolute top-3 left-3 bg-[#111827]/90 text-white text-[11px] font-extrabold uppercase px-3 py-1 rounded-full">Sin taladro</span>
             </div>
-            <div class="p-4">
+            <div class="p-4 flex-1">
               <h3 class="font-extrabold text-sm text-slate-900">Evita taladros, tacos y adhesivos que despegan</h3>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">Ideal para pisos de alquiler o baños recién alicatados donde no quieres romper azulejos ni dejar restos de pegamento.</p>
             </div>
           </div>
 
-          <div class="rounded-2xl overflow-hidden border border-emerald-200 bg-emerald-50/40">
-            <div class="relative aspect-[4/3]">
-              <img src="/assets/images/cod/perchas/imagen-3-bano.webp" alt="Toallas y accesorios organizados con perchas de ventosa en el baño" loading="lazy" class="w-full h-full object-cover">
+          <div class="rounded-2xl overflow-hidden border border-emerald-200 bg-emerald-50/40 flex flex-col">
+            <div class="relative aspect-square bg-white border-b border-emerald-100">
+              <img src="/assets/images/cod/perchas/imagen-3-bano.webp" alt="Toallas y accesorios organizados con perchas de ventosa en el baño" loading="lazy" class="w-full h-full object-contain">
               <span class="absolute top-3 left-3 bg-emerald-700 text-white text-[11px] font-extrabold uppercase px-3 py-1 rounded-full">Resultado</span>
             </div>
-            <div class="p-4">
+            <div class="p-4 flex-1">
               <h3 class="font-extrabold text-sm text-slate-900">Todo a mano, estable y recolocable en segundos</h3>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">Su gancho doble de acero inoxidable cromado te permite colgar albornoces, toallas o utensilios de cocina con firmeza incluso en zonas húmedas.</p>
             </div>
           </div>
         </div>
+
+        <div class="text-center pt-1">
+          <a href="#pedido-cod" class="inline-flex items-center justify-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs sm:text-sm px-7 py-3.5 rounded-xl shadow-sm transition">
+            QUIERO COLGAR SIN TALADRAR →
+          </a>
+        </div>
       </div>
     </section>
 
-    <!-- BENEFIT-FIRST GALLERY + DETAILS -->
+    <!-- BALANCED GALLERY + BENEFITS + OBJECTIVE COMPARISON TABLE (Zero empty whitespace) -->
     <section class="max-w-5xl mx-auto px-4 py-6">
-      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
         <div class="md:col-span-6 space-y-3">
-          <div class="aspect-square rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
-            <img id="galleryMainImg" src="/assets/images/cod/perchas/imagen-2-cocina.webp" alt="Perchas dobles de ventosa organizando utensilios de cocina" class="w-full h-full object-cover">
+          <div class="aspect-square rounded-2xl overflow-hidden bg-white border border-slate-200">
+            <img id="galleryMainImg" src="/assets/images/cod/perchas/imagen-2-cocina.webp" alt="Perchas dobles de ventosa organizando utensilios de cocina" class="w-full h-full object-contain">
           </div>
           <div class="grid grid-cols-5 gap-2">
-            <button type="button" data-gallery-src="/assets/images/cod/perchas/imagen-2-cocina.webp" data-gallery-alt="Uso en cocina" class="aspect-square rounded-xl overflow-hidden border border-slate-200 ring-2 ring-offset-1 ring-slate-900">
-              <img src="/assets/images/cod/perchas/imagen-2-cocina.webp" alt="Cocina" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/imagen-2-cocina.webp" data-gallery-alt="Uso en cocina" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200 ring-2 ring-offset-1 ring-slate-900">
+              <img src="/assets/images/cod/perchas/imagen-2-cocina.webp" alt="Cocina" loading="lazy" class="w-full h-full object-contain">
             </button>
-            <button type="button" data-gallery-src="/assets/images/cod/perchas/imagen-3-bano.webp" data-gallery-alt="Uso en baño y ducha" class="aspect-square rounded-xl overflow-hidden border border-slate-200">
-              <img src="/assets/images/cod/perchas/imagen-3-bano.webp" alt="Baño" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/imagen-3-bano.webp" data-gallery-alt="Uso en baño y ducha" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200">
+              <img src="/assets/images/cod/perchas/imagen-3-bano.webp" alt="Baño" loading="lazy" class="w-full h-full object-contain">
             </button>
-            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-0.jpg" data-gallery-alt="Acabado acero inoxidable cromado" class="aspect-square rounded-xl overflow-hidden border border-slate-200">
-              <img src="/assets/images/cod/perchas/original-proveedor-0.jpg" alt="Detalle 1" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-0.jpg" data-gallery-alt="Acabado acero inoxidable cromado" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200">
+              <img src="/assets/images/cod/perchas/original-proveedor-0.jpg" alt="Detalle 1" loading="lazy" class="w-full h-full object-contain">
             </button>
-            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-1.jpg" data-gallery-alt="Sistema de rosca de vacío" class="aspect-square rounded-xl overflow-hidden border border-slate-200">
-              <img src="/assets/images/cod/perchas/original-proveedor-1.jpg" alt="Detalle 2" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-1.jpg" data-gallery-alt="Sistema de rosca de vacío" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200">
+              <img src="/assets/images/cod/perchas/original-proveedor-1.jpg" alt="Detalle 2" loading="lazy" class="w-full h-full object-contain">
             </button>
-            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-2.jpg" data-gallery-alt="Pack de 2 perchas dobles" class="aspect-square rounded-xl overflow-hidden border border-slate-200">
-              <img src="/assets/images/cod/perchas/original-proveedor-2.jpg" alt="Detalle 3" loading="lazy" class="w-full h-full object-cover">
+            <button type="button" data-gallery-src="/assets/images/cod/perchas/original-proveedor-2.jpg" data-gallery-alt="Pack de 2 perchas dobles" class="aspect-square rounded-xl overflow-hidden bg-white border border-slate-200">
+              <img src="/assets/images/cod/perchas/original-proveedor-2.jpg" alt="Detalle 3" loading="lazy" class="w-full h-full object-contain">
             </button>
           </div>
           <p class="text-[11px] text-slate-400">Galería del producto · Toca cualquier miniatura para ampliar</p>
         </div>
 
-        <div class="md:col-span-6 space-y-4">
-          <h2 class="text-xl sm:text-2xl font-extrabold text-[#111827]">Fijación por vacío diseñada para el uso diario</h2>
+        <div class="md:col-span-6 space-y-5">
+          <div class="space-y-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Sin obras ni residuos</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#111827]">Fijación por vacío diseñada para el uso diario</h2>
+          </div>
+
           <ul class="space-y-3 text-sm text-slate-700">
             <li class="flex gap-3">
               <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-              <span><strong>Instalación sin herramientas:</strong> limpia y seca la superficie lisa, presiona la ventosa y gira la rosca hasta fijar.</span>
+              <span><strong>Instalación en 3 segundos:</strong> limpia y seca la superficie lisa, presiona la ventosa y gira la rosca hasta fijar.</span>
             </li>
             <li class="flex gap-3">
               <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
@@ -211,9 +226,57 @@
             </li>
             <li class="flex gap-3">
               <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
-              <span><strong>Superficies recomendadas:</strong> azulejo liso, cristal, espejo, mampara, acero o mármol pulido (no recomendada para gotelé ni paredes porosas).</span>
+              <span><strong>Recolocable y sin marcas:</strong> desenrosca, enjuaga la ventosa y vuelve a colocarla donde necesites.</span>
             </li>
           </ul>
+
+          <!-- Clean Objective Comparison Table -->
+          <div class="rounded-2xl border border-slate-200 overflow-hidden text-xs">
+            <div class="grid grid-cols-12 bg-[#111827] text-white font-bold px-3.5 py-2.5">
+              <div class="col-span-6">Ventaja práctica</div>
+              <div class="col-span-3 text-center text-emerald-400">KIVANELI</div>
+              <div class="col-span-3 text-center text-slate-400">Adhesivo / Taladro</div>
+            </div>
+            <div class="divide-y divide-slate-200 bg-[#F8F7F4]">
+              <div class="grid grid-cols-12 px-3.5 py-2.5 items-center"><div class="col-span-6 font-semibold text-slate-800">Sin agujeros ni pegamento</div><div class="col-span-3 text-center font-black text-emerald-700">✓</div><div class="col-span-3 text-center text-slate-400">✕</div></div>
+              <div class="grid grid-cols-12 px-3.5 py-2.5 items-center bg-white"><div class="col-span-6 font-semibold text-slate-800">Recolocable en segundos</div><div class="col-span-3 text-center font-black text-emerald-700">✓</div><div class="col-span-3 text-center text-slate-400">✕</div></div>
+              <div class="grid grid-cols-12 px-3.5 py-2.5 items-center"><div class="col-span-6 font-semibold text-slate-800">Resiste humedad de ducha</div><div class="col-span-3 text-center font-black text-emerald-700">✓</div><div class="col-span-3 text-center text-slate-400">Se despega</div></div>
+              <div class="grid grid-cols-12 px-3.5 py-2.5 items-center bg-white"><div class="col-span-6 font-semibold text-slate-800">Envío 24h y pago al recibir</div><div class="col-span-3 text-center font-black text-emerald-700">✓</div><div class="col-span-3 text-center text-slate-400">✕</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEDICATED 3-STEP INSTALLATION & SURFACE GUIDE -->
+    <section class="max-w-5xl mx-auto px-4 py-6">
+      <div class="bg-[#111827] text-white rounded-3xl p-6 sm:p-8 shadow-lg space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">Instalación sin herramientas</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Fijación firme en 3 pasos</h2>
+          </div>
+          <a href="#pedido-cod" class="inline-flex items-center justify-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs px-5 py-3 rounded-xl shadow-md transition">
+            VER PACKS Y AHORRO →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+            <span class="inline-flex w-7 h-7 rounded-xl bg-[#C2410C] text-white font-black text-xs items-center justify-center">01</span>
+            <div class="font-bold text-white">Limpia y seca la superficie</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Asegúrate de que el azulejo liso, cristal o mampara esté libre de polvo o grasa.</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+            <span class="inline-flex w-7 h-7 rounded-xl bg-[#C2410C] text-white font-black text-xs items-center justify-center">02</span>
+            <div class="font-bold text-white">Presiona y gira la rosca</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Apoya la ventosa contra la pared y gira la rosca para crear el sellado al vacío.</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-2">
+            <span class="inline-flex w-7 h-7 rounded-xl bg-[#C2410C] text-white font-black text-xs items-center justify-center">03</span>
+            <div class="font-bold text-white">Cuelga al instante</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Soporta hasta 5 kg por percha. <strong>No recomendada</strong> para gotelé ni paredes porosas.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -453,15 +516,18 @@
     </div>
   </footer>
 
-  <!-- Sticky Mobile Bottom CTA Bar -->
-  <div id="stickyMobileBar" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3 z-40 transition-transform duration-200 shadow-[0_-8px_24px_rgba(17,24,39,0.1)]">
-    <div class="flex items-center justify-between gap-3">
-      <div>
-        <div class="text-[10px] font-bold uppercase text-slate-500">0 € hoy · al recibir</div>
-        <div id="stickyBarTotal" class="text-lg font-black text-[#111827] leading-none">29,99 €</div>
+  <!-- Sticky Mobile Bottom CTA Bar (with 1:1 mini product thumbnail) -->
+  <div id="stickyMobileBar" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3.5 py-2.5 z-40 transition-transform duration-200 shadow-[0_-8px_24px_rgba(17,24,39,0.1)]">
+    <div class="flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <img src="/assets/images/cod/perchas/imagen-1-sin-taladro.webp" alt="Perchas de ventosa" class="w-10 h-10 rounded-lg object-contain bg-white border border-slate-200 shrink-0">
+        <div>
+          <div class="text-[10px] font-bold uppercase text-slate-500">0 € hoy · al recibir</div>
+          <div id="stickyBarTotal" class="text-base font-black text-[#111827] leading-none">29,99 €</div>
+        </div>
       </div>
-      <a href="#pedido-cod" class="flex-1 text-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs py-3.5 px-4 rounded-xl shadow-md">
-        PEDIR AHORA · ENVÍO 24H
+      <a href="#pedido-cod" class="flex-1 text-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs py-3 px-3.5 rounded-xl shadow-md">
+        PEDIR AHORA · 24H
       </a>
     </div>
   </div>
