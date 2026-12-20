@@ -87,17 +87,15 @@
 </head>
 <body class="p-4 md:p-8">
 
-  <!-- 🔒 1. PROTECTED AUTHENTICATION SCREEN -->
+  <!--  1. PROTECTED AUTHENTICATION SCREEN -->
   <div id="authScreen" class="min-h-[85vh] flex items-center justify-center">
     <div class="glass-card rounded-[2.5rem] p-8 md:p-12 max-w-md w-full text-center space-y-6 shadow-2xl border-2 border-[#D48B80]/30">
       
-      <div class="w-16 h-16 rounded-full bg-rose-gradient text-white font-serif-luxury font-bold text-2xl flex items-center justify-center mx-auto shadow-lg">
-        K
+      <div class="w-16 h-16 rounded-full bg-rose-gradient text-white font-serif-luxury font-bold text-2xl flex items-center justify-center mx-auto shadow-lg" K
       </div>
 
       <div class="space-y-1.5">
-        <h1 class="font-serif-luxury font-black text-2xl text-[#181514] tracking-wider">
-          KIVANELI<span class="text-[#D48B80]">.</span>
+        <h1 class="font-serif-luxury font-black text-2xl text-[#181514] tracking-wider" KIVANELI<span class="text-[#D48B80]">.</span>
         </h1>
         <p class="text-xs text-stone-500 font-medium">Panel Administrativo de Alta Seguridad</p>
       </div>
@@ -204,13 +202,12 @@
         </button>
       </div>
 
-      <div class="text-[10px] text-stone-400 border-t border-stone-100 pt-3">
-        Acceso protegido y encriptado
+      <div class="text-[10px] text-stone-400 border-t border-stone-100 pt-3" Acceso protegido y encriptado
       </div>
     </div>
   </div>
 
-  <!-- 🌟 2. MAIN ADMIN DASHBOARD (VISIBLE ONLY UPON AUTH) -->
+  <!--  2. MAIN ADMIN DASHBOARD (VISIBLE ONLY UPON AUTH) -->
   <div id="mainDashboard" class="hidden max-w-7xl mx-auto flex items-start gap-5">
 
     <!-- Left Sidebar Navigation (collapsible) -->
@@ -263,49 +260,92 @@
     <div class="flex-1 min-w-0 space-y-6">
 
     <!-- Global KPI Statistics Row -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
-      <div class="glass-card p-6 rounded-3xl space-y-2 border border-[#D48B80]/20">
-        <div class="flex items-center justify-between text-xs font-bold text-stone-500 uppercase tracking-wider">
+      <div class="glass-card p-5 rounded-3xl space-y-1.5 border border-[#D48B80]/20">
+        <div class="flex items-center justify-between text-[11px] font-bold text-stone-500 uppercase tracking-wider">
           <span>Ventas Cobradas / Entregadas</span>
           <i data-lucide="euro" class="w-4 h-4 text-emerald-600"></i>
         </div>
-        <div id="statTotalRevenue" class="font-serif-luxury text-3xl font-black text-[#181514]">0,00 €</div>
+        <div id="statTotalRevenue" class="font-serif-luxury text-2xl font-black text-[#181514]">0,00 €</div>
         <div class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
           <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
           <span id="statTotalOrdersCount">0 pedidos · 0,00 € pend. COD</span>
         </div>
       </div>
 
-      <div class="glass-card p-6 rounded-3xl space-y-2 border border-[#D48B80]/20">
-        <div class="flex items-center justify-between text-xs font-bold text-stone-500 uppercase tracking-wider">
-          <span>Pedidos a Preparar Dropea</span>
+      <div class="glass-card p-5 rounded-3xl space-y-1.5 border border-[#D48B80]/20">
+        <div class="flex items-center justify-between text-[11px] font-bold text-stone-500 uppercase tracking-wider">
+          <span>Pedidos Activos Dropea</span>
           <i data-lucide="truck" class="w-4 h-4 text-amber-600"></i>
         </div>
-        <div id="statPendingOrders" class="font-serif-luxury text-3xl font-black text-amber-600">0</div>
-        <div class="text-[11px] text-stone-500">Listos para exportación CSV / Webhook</div>
+        <div id="statPendingOrders" class="font-serif-luxury text-2xl font-black text-amber-600">0</div>
+        <div id="statPendingBreakdown" class="text-[11px] text-stone-500">Pend. confirmar / preparación / tránsito</div>
       </div>
 
-      <div class="glass-card p-6 rounded-3xl space-y-2 border border-[#D48B80]/20">
-        <div class="flex items-center justify-between text-xs font-bold text-stone-500 uppercase tracking-wider">
-          <span>Club Amigas & Embajadoras</span>
-          <i data-lucide="gift" class="w-4 h-4 text-purple-600"></i>
+      <div class="glass-card p-5 rounded-3xl space-y-1.5 border border-[#D48B80]/20">
+        <div class="flex items-center justify-between text-[11px] font-bold text-stone-500 uppercase tracking-wider">
+          <span>Mix COD / Tarjeta</span>
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#B86B60]"></i>
         </div>
-        <div id="statReferralsCount" class="font-serif-luxury text-3xl font-black text-purple-700">0</div>
-        <div class="text-[11px] text-purple-600 font-semibold">Enlaces únicos activos</div>
+        <div id="statPaymentMix" class="font-serif-luxury text-2xl font-black text-[#181514]">0% / 0%</div>
+        <div id="statDeliveryRate" class="text-[11px] text-stone-500">0 entregados · 0 cancelados</div>
+      </div>
+
+      <div class="glass-card p-5 rounded-3xl space-y-1.5 border border-[#D48B80]/20">
+        <div class="flex items-center justify-between text-[11px] font-bold text-stone-500 uppercase tracking-wider">
+          <span>Canales Multicategoría</span>
+          <i data-lucide="layers" class="w-4 h-4 text-stone-700"></i>
+        </div>
+        <div class="font-serif-luxury text-2xl font-black text-[#181514]">6 Landings</div>
+        <div id="statActiveLandingsMeta" class="text-[11px] text-stone-500">Hogar · Mascotas · Belleza + /tienda</div>
       </div>
 
     </div>
 
-    <!-- 📦 TAB 1: ORDERS & DROPEA LOGISTICS -->
+    <!-- TAB 1: ORDERS, MULTICATEGORY LANDINGS & DROPEA LOGISTICS -->
     <div id="tabOrders" class="space-y-6">
+
+      <!-- Multicategory & 6-Landing Performance Matrix -->
+      <div class="glass-card rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-luxury font-bold text-base text-[#181514]">Rendimiento por Landing y Categoría</h2>
+            <p class="text-[11px] text-stone-500">Control centralizado de las 6 landings de producto, /belleza y /tienda. Haz clic en una fila para filtrar sus pedidos.</p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px]">
+            <a href="/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:bg-stone-50 font-semibold text-stone-700 transition inline-flex items-center gap-1.5">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>Escaparate /tienda</span>
+            </a>
+            <a href="/belleza" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-white border border-stone-200 hover:bg-stone-50 font-semibold text-stone-700 transition inline-flex items-center gap-1.5">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>Web /belleza</span>
+            </a>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-stone-200 text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                <th class="py-2.5 px-3">Categoría</th>
+                <th class="py-2.5 px-3">Landing / Canal</th>
+                <th class="py-2.5 px-3 text-right">Pedidos</th>
+                <th class="py-2.5 px-3 text-right">COD / Tarjeta</th>
+                <th class="py-2.5 px-3 text-right">Pendientes</th>
+                <th class="py-2.5 px-3 text-right">Entregados</th>
+                <th class="py-2.5 px-3 text-right">Facturación</th>
+                <th class="py-2.5 px-3 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="landingsBreakdownBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
 
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3 flex-wrap">
           <h2 class="font-serif-luxury font-bold text-xl text-[#181514]">Registro de Pedidos</h2>
           <span id="ordersTableCount" class="text-xs bg-stone-200 px-2.5 py-1 rounded-full font-bold">0</span>
-          <button id="btnToggleCardLandings" onclick="handleToggleCardLandings()" class="text-[11px] font-bold px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 hover:opacity-85 transition">
-            💳 Tarjeta landings: Activa
+          <button id="btnToggleCardLandings" onclick="handleToggleCardLandings()" class="text-[11px] font-bold px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 hover:opacity-85 transition" Tarjeta landings: Activa
           </button>
         </div>
         
@@ -323,50 +363,48 @@
 
       <!-- Alert Banners: Stale COD >2h, Open Support Inquiries & Dropea Wallet -->
       <div id="supportOpenAlertBanner" class="hidden rounded-2xl border border-sky-300 bg-sky-50 px-5 py-3.5 text-xs text-sky-950 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-        <div>
-          <strong class="font-extrabold">💬 Consultas de clientes sin responder:</strong>
-          <span id="supportOpenAlertText"></span>
+        <div class="flex items-center gap-2">
+          <i data-lucide="message-square" class="w-4 h-4 text-sky-700 shrink-0"></i>
+          <div><strong class="font-extrabold">Consultas de clientes sin responder:</strong> <span id="supportOpenAlertText"></span></div>
         </div>
-        <button onclick="switchTab('tabSupport')" class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-3.5 py-2 rounded-xl text-[11px] transition shrink-0">
-          Ver consultas
+        <button onclick="switchTab('tabSupport')" class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-3.5 py-2 rounded-xl text-[11px] transition shrink-0" Ver consultas
         </button>
       </div>
 
       <div id="staleCodAlertBanner" class="hidden rounded-2xl border border-rose-300 bg-rose-50 px-5 py-3.5 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-        <div>
-          <strong class="font-extrabold">⏰ Atención ventana GLS 24h:</strong>
-          <span id="staleCodAlertText"></span>
+        <div class="flex items-center gap-2">
+          <i data-lucide="clock" class="w-4 h-4 text-rose-700 shrink-0"></i>
+          <div><strong class="font-extrabold">Atención ventana GLS 24h:</strong> <span id="staleCodAlertText"></span></div>
         </div>
       </div>
 
       <div id="walletOrdersAlertBanner" class="hidden rounded-2xl border border-amber-400 bg-amber-50 px-5 py-3.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-        <div>
-          <strong class="font-extrabold">💳 Pedidos pagados con tarjeta esperando recarga en Dropea:</strong>
-          <span id="walletOrdersAlertText"></span>
+        <div class="flex items-center gap-2">
+          <i data-lucide="credit-card" class="w-4 h-4 text-amber-800 shrink-0"></i>
+          <div><strong class="font-extrabold">Pedidos pagados con tarjeta esperando recarga en Dropea:</strong> <span id="walletOrdersAlertText"></span></div>
         </div>
       </div>
 
       <div id="walletPausedAlertBanner" class="hidden rounded-2xl border border-red-400 bg-red-50 px-5 py-3.5 text-xs text-red-900 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-        <div>
-          <strong class="font-extrabold">🚨 Pago con tarjeta pausado en landings COD:</strong>
-          <span id="walletPausedAlertText"></span>
+        <div class="flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-red-700 shrink-0"></i>
+          <div><strong class="font-extrabold">Pago con tarjeta pausado en landings COD:</strong> <span id="walletPausedAlertText"></span></div>
         </div>
-        <button onclick="toggleCardLandingsStatus(true)" class="bg-red-700 hover:bg-red-800 text-white font-bold px-3.5 py-2 rounded-xl text-[11px] transition shrink-0">
-          Reactivar tarjeta
+        <button onclick="toggleCardLandingsStatus(true)" class="bg-red-700 hover:bg-red-800 text-white font-bold px-3.5 py-2 rounded-xl text-[11px] transition shrink-0" Reactivar tarjeta
         </button>
       </div>
 
-      <!-- 💰 PANEL DE SALDO Y TESORERÍA DROPEA (solo visualización y avisos, ninguna retirada automática) -->
+      <!-- PANEL DE SALDO Y TESORERÍA DROPEA (solo visualización y avisos, ninguna retirada automática) -->
       <div class="glass-card rounded-3xl p-5 border border-stone-200 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">💰 Panel de Saldo y Tesorería Dropea</h3>
+            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Panel de Saldo y Tesorería Dropea</h3>
             <p class="text-[11px] text-stone-500">Solo visualización y avisos de umbrales (ninguna retirada automática). COD confirma con 0 €; Tarjeta descuenta al confirmar.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="promptWalletUpdate('add_topup')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">➕ Registrar recarga</button>
-            <button onclick="promptWalletUpdate('record_withdrawal')" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-[11px] font-bold transition">🏦 Registrar retirada</button>
-            <button onclick="promptWalletUpdate('set_balance')" class="px-3 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 text-[11px] font-bold transition">✏️ Ajustar saldo real</button>
+            <button onclick="promptWalletUpdate('add_topup')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition inline-flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Registrar recarga</span></button>
+            <button onclick="promptWalletUpdate('record_withdrawal')" class="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-[11px] font-bold transition inline-flex items-center gap-1.5"><i data-lucide="landmark" class="w-3.5 h-3.5"></i><span>Registrar retirada</span></button>
+            <button onclick="promptWalletUpdate('set_balance')" class="px-3 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-stone-700 text-[11px] font-bold transition inline-flex items-center gap-1.5"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span>Ajustar saldo real</span></button>
           </div>
         </div>
 
@@ -390,9 +428,46 @@
           </div>
         </div>
 
-        <div id="walletThresholdBanner" class="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-[11px] text-sky-900 font-semibold">
-          🔵 Aún por debajo de 300 € acumulados en Dropea: no retirar todavía (objetivo mínimo de colchón: 300–500 €).
+        <div id="walletThresholdBanner" class="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-[11px] text-sky-900 font-semibold" Aún por debajo de 300 € acumulados en Dropea: no retirar todavía (objetivo mínimo de colchón: 300–500 €).
         </div>
+      </div>
+
+      <!-- Filter Bar for Multi-Landing Orders -->
+      <div class="glass-card rounded-2xl p-3.5 border border-stone-200 flex flex-wrap items-center gap-2.5 text-xs">
+        <div class="relative flex-1 min-w-[200px]">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="filterOrderSearch" oninput="renderOrders()" placeholder="Buscar pedido, clienta, teléfono o email..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-stone-200 bg-white text-xs outline-none focus:border-[#D48B80]">
+        </div>
+        <select id="filterOrderChannel" onchange="renderOrders()" class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700 outline-none focus:border-[#D48B80]">
+          <option value="ALL">Todas las landings y categorías</option>
+          <option value="CAT:Hogar y Cocina">Categoría: Hogar y Cocina</option>
+          <option value="CAT:Mascotas">Categoría: Mascotas</option>
+          <option value="CAT:Belleza">Categoría: Belleza</option>
+          <option value="/bolsas">/bolsas — Bolsas Silicona</option>
+          <option value="/cepillo">/cepillo — Cepillo Mascotas</option>
+          <option value="/perchas">/perchas — Perchas Ahorro</option>
+          <option value="/espejo">/espejo — Espejo LED</option>
+          <option value="/organizador">/organizador — Organizador</option>
+          <option value="/limpiador">/limpiador — Limpiador Facial</option>
+          <option value="/belleza">/belleza — Web Belleza</option>
+        </select>
+        <select id="filterOrderMethod" onchange="renderOrders()" class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700 outline-none focus:border-[#D48B80]">
+          <option value="ALL">Todos los pagos</option>
+          <option value="COD">Contra reembolso (COD)</option>
+          <option value="CARD">Tarjeta (Stripe)</option>
+        </select>
+        <select id="filterOrderStatus" onchange="renderOrders()" class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700 outline-none focus:border-[#D48B80]">
+          <option value="ALL">Todos los estados</option>
+          <option value="PENDING_CONFIRMATION">Pendiente confirmar (COD)</option>
+          <option value="WALLET_INSUFFICIENT">Pendiente de saldo</option>
+          <option value="CONFIRMED">Confirmado</option>
+          <option value="IN_PREPARATION">En preparación</option>
+          <option value="IN_TRANSIT">En tránsito</option>
+          <option value="DELIVERED">Entregado</option>
+          <option value="CANCELLED">Cancelado</option>
+        </select>
+        <button type="button" onclick="resetOrderFilters()" class="px-3 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-600 transition" Limpiar
+        </button>
       </div>
 
       <div class="glass-card rounded-3xl overflow-hidden shadow-xl border border-stone-200">
@@ -421,7 +496,7 @@
 
     </div>
 
-    <!-- 💬 TAB 1B: SUPPORT INQUIRIES (CHAT & FORMULARIO SIN WHATSAPP) -->
+    <!--  TAB 1B: SUPPORT INQUIRIES (CHAT & FORMULARIO SIN WHATSAPP) -->
     <div id="tabSupport" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -457,7 +532,7 @@
       </div>
     </div>
 
-    <!-- ✉️ TAB 2: EMAIL RETARGETING & CAMPAIGNS CENTER -->
+    <!--  TAB 2: EMAIL RETARGETING & CAMPAIGNS CENTER -->
     <div id="tabEmails" class="hidden space-y-8">
       
       <div class="flex flex-wrap items-center justify-between gap-4">
@@ -501,7 +576,7 @@
 
     </div>
 
-    <!-- 🏷️ TAB 3: DISCOUNT ENGINE & COUPONS -->
+    <!--  TAB 3: DISCOUNT ENGINE & COUPONS -->
     <div id="tabCoupons" class="hidden space-y-6">
       
       <div class="flex flex-wrap items-center justify-between gap-4">
@@ -538,7 +613,7 @@
 
     </div>
 
-    <!-- 👥 TAB 4: CUSTOMERS & AMBASSADORS -->
+    <!--  TAB 4: CUSTOMERS & AMBASSADORS -->
     <div id="tabCustomers" class="hidden space-y-6">
       
       <div class="flex flex-wrap items-center justify-between gap-4">
@@ -618,7 +693,7 @@
 
     </div>
 
-    <!-- ⚙️ TAB TÉCNICO — Fuera del menú principal a propósito. Solo accesible desde el
+    <!--  TAB TÉCNICO — Fuera del menú principal a propósito. Solo accesible desde el
          engranaje del pie del menú lateral. Aquí vive todo lo que no debe estorbar el uso
          diario del panel: servidores, integraciones, claves y configuración de píxeles. -->
     <div id="tabTechnical" class="hidden space-y-8">
@@ -732,7 +807,7 @@
 
     </div>
 
-    <!-- 🏪 TAB 6: CATALOG & DROPEA PRODUCTS MANAGER -->
+    <!--  TAB 6: CATALOG & DROPEA PRODUCTS MANAGER -->
     <div id="tabCatalog" class="space-y-6 hidden">
 
       <!-- Alerta puntual, solo aquí — productos importados de Dropea que siguen sin
@@ -751,8 +826,7 @@
             <div>
               <div class="flex items-center gap-2">
                 <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Gestión de Catálogo & Puente Dropea</h3>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full border border-purple-300">
-                  TIENDA MULTIPRODUCTO
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full border border-purple-300" TIENDA MULTIPRODUCTO
                 </span>
               </div>
               <p class="text-xs text-stone-500">Conecta productos desde Dropea, personaliza su categoría, precios, fotos, packs y publica en la tienda con 1 clic.</p>
@@ -839,7 +913,7 @@
     </div>
   </div>
 
-  <!-- 🌟 MODAL: CONECTAR / EDITAR PRODUCTO DROPEA -->
+  <!--  MODAL: CONECTAR / EDITAR PRODUCTO DROPEA -->
   <div id="modalEditProduct" class="fixed inset-0 bg-stone-900/70 backdrop-blur-md hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl p-6 md:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl border border-stone-200">
       <div class="flex items-center justify-between pb-3 border-b border-stone-100">
@@ -847,7 +921,7 @@
           <h3 id="modalEditProductTitle" class="font-serif-luxury font-bold text-lg text-[#181514]">Configurar & Publicar Producto de Dropea</h3>
           <p class="text-xs text-stone-500">Pasa la verificación editorial para publicar en la tienda o micro-landing</p>
         </div>
-        <button onclick="closeEditProductModal()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">✕</button>
+        <button onclick="closeEditProductModal()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">&times;</button>
       </div>
 
       <form onsubmit="handleSaveProduct(event)" class="space-y-4 text-xs">
@@ -1029,9 +1103,9 @@
         <div>
           <label class="font-bold text-stone-700">Estado del Producto *</label>
           <select id="prodAvailability" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-bold">
-            <option value="AVAILABLE">🟢 Disponible — visible y comprable</option>
-            <option value="OUT_OF_STOCK">🟡 Agotado — visible en la tienda, no se puede comprar</option>
-            <option value="HIDDEN">⚪ Oculto — no aparece en ningún sitio</option>
+            <option value="AVAILABLE"> Disponible — visible y comprable</option>
+            <option value="OUT_OF_STOCK"> Agotado — visible en la tienda, no se puede comprar</option>
+            <option value="HIDDEN"> Oculto — no aparece en ningún sitio</option>
           </select>
         </div>
 
@@ -1048,12 +1122,12 @@
     </div>
   </div>
 
-  <!-- 🌟 MODAL: CREAR CUPÓN DE DESCUENTO -->
+  <!--  MODAL: CREAR CUPÓN DE DESCUENTO -->
   <div id="modalCreateCoupon" class="fixed inset-0 bg-stone-900/70 backdrop-blur-md hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full space-y-4 shadow-2xl border border-stone-200">
       <div class="flex items-center justify-between pb-2 border-b border-stone-100">
         <h3 class="font-serif-luxury font-bold text-lg text-[#181514]">Crear Código de Descuento</h3>
-        <button onclick="closeCreateCouponModal()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">✕</button>
+        <button onclick="closeCreateCouponModal()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">&times;</button>
       </div>
 
       <form onsubmit="handleCreateCouponSubmit(event)" class="space-y-3.5 text-xs">
@@ -1084,25 +1158,24 @@
           <p class="text-[10.5px] text-stone-400 mt-1">Obligatorio — así siempre sabrás para qué se creó cada cupón al verlo en la tabla.</p>
         </div>
 
-        <button type="submit" class="w-full bg-[#181514] text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-[#D48B80] transition shadow-md">
-          Guardar Cupón
+        <button type="submit" class="w-full bg-[#181514] text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-[#D48B80] transition shadow-md" Guardar Cupón
         </button>
       </form>
     </div>
   </div>
 
-  <!-- 🌟 MODAL: VISTA PREVIA DE PLANTILLA DE EMAIL -->
+  <!--  MODAL: VISTA PREVIA DE PLANTILLA DE EMAIL -->
   <div id="modalTemplatePreview" class="fixed inset-0 bg-stone-900/70 backdrop-blur-md hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl p-4 md:p-6 max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-stone-200">
       <div class="flex items-center justify-between pb-3 border-b border-stone-100 shrink-0">
         <h3 id="templatePreviewTitle" class="font-serif-luxury font-bold text-base text-[#181514]">Vista Previa</h3>
-        <button onclick="closeTemplatePreview()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">✕</button>
+        <button onclick="closeTemplatePreview()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">&times;</button>
       </div>
       <iframe id="templatePreviewFrame" class="w-full flex-1 border-0 rounded-2xl mt-3" style="min-height:60vh;" sandbox=""></iframe>
     </div>
   </div>
 
-  <!-- 🌟 MODAL: LANZAR RETARGETING MASIVO -->
+  <!--  MODAL: LANZAR RETARGETING MASIVO -->
   <div id="modalSyncResult" class="fixed inset-0 bg-stone-900/70 backdrop-blur-md hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full space-y-4 shadow-2xl border border-stone-200">
       <div class="flex items-center justify-between pb-2 border-b border-stone-100">
@@ -1110,7 +1183,7 @@
           <i data-lucide="refresh-cw" class="w-5 h-5 text-[#B86B60]"></i>
           <span>Sincronización con Dropea</span>
         </h3>
-        <button onclick="closeSyncResultModal()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">✕</button>
+        <button onclick="closeSyncResultModal()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">&times;</button>
       </div>
       <div id="syncResultBody" class="text-xs text-stone-700 space-y-2 leading-relaxed"></div>
       <p id="syncResultTimestamp" class="text-[10px] text-stone-400 pt-2 border-t border-stone-100"></p>
@@ -1122,7 +1195,7 @@
     <div class="bg-white rounded-3xl p-6 md:p-8 max-w-lg w-full space-y-4 shadow-2xl border border-stone-200">
       <div class="flex items-center justify-between pb-2 border-b border-stone-100">
         <h3 class="font-serif-luxury font-bold text-lg text-[#181514]">Lanzar Campaña de Retargeting</h3>
-        <button onclick="closeBroadcastModal()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">✕</button>
+        <button onclick="closeBroadcastModal()" class="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center text-stone-500 hover:bg-stone-200">&times;</button>
       </div>
 
       <form onsubmit="handleBroadcastSubmit(event)" class="space-y-4 text-xs">
@@ -1141,9 +1214,9 @@
         <div>
           <label class="font-bold text-stone-700">Seleccionar Plantilla</label>
           <select id="broadcastTemplate" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-medium">
-            <option value="abandoned_checkout_recovery">🌸 Recuperación de Carrito</option>
-            <option value="post_purchase_checkin_day7">🌿 Seguimiento Día 7: Consejos y Diario</option>
-            <option value="winback_promo_30days">✨ Oferta de Reposición</option>
+            <option value="abandoned_checkout_recovery"> Recuperación de Carrito</option>
+            <option value="post_purchase_checkin_day7"> Seguimiento Día 7: Consejos y Diario</option>
+            <option value="winback_promo_30days"> Oferta de Reposición</option>
           </select>
           <p class="text-[10.5px] text-stone-400 mt-1">Puedes ver el diseño exacto de cada una con "Vista Previa" en la pestaña de Emails antes de enviar.</p>
         </div>
@@ -1154,8 +1227,7 @@
           <p class="text-[10.5px] text-stone-400 mt-1">Debe ser un cupón que ya exista y esté activo en la pestaña Cupones — este campo no crea uno nuevo, solo indica cuál mencionar en el email.</p>
         </div>
 
-        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
-          ⚡ Esto envía un email real, ahora mismo, a cada destinataria de la audiencia elegida.
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-[11px] leading-relaxed" Esto envía un email real, ahora mismo, a cada destinataria de la audiencia elegida.
         </div>
 
         <button type="submit" class="w-full bg-rose-gradient text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:opacity-90 transition shadow-md flex items-center justify-center gap-2">
@@ -1232,12 +1304,29 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function setAuthButtonLoading(btn, isLoading, loadingText) {
+      if (!btn) return;
+      if (isLoading) {
+        if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.classList.add('opacity-80', 'cursor-wait');
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>${loadingText || 'PROCESANDO...'}</span>`;
+        if (window.lucide) lucide.createIcons();
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('opacity-80', 'cursor-wait');
+        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
     async function handleForgotPasswordRequest(e) {
       e.preventDefault();
       const email = (document.getElementById('forgotEmail')?.value || '').trim().toLowerCase();
       const err = document.getElementById('forgotError');
       const btn = e.target.querySelector('button[type="submit"]');
-      if (btn) btn.disabled = true;
+      if (btn && btn.disabled) return;
+      setAuthButtonLoading(btn, true, 'ENVIANDO CÓDIGO DE RECUPERACIÓN...');
       try {
         const res = await fetch('/api/admin-login', {
           method: 'POST',
@@ -1264,7 +1353,7 @@
           err.classList.remove('hidden');
         }
       } finally {
-        if (btn) btn.disabled = false;
+        setAuthButtonLoading(btn, false);
       }
     }
 
@@ -1288,7 +1377,8 @@
       }
 
       const btn = e.target.querySelector('button[type="submit"]');
-      if (btn) btn.disabled = true;
+      if (btn && btn.disabled) return;
+      setAuthButtonLoading(btn, true, 'GUARDANDO NUEVA CONTRASEÑA...');
       try {
         const res = await fetch('/api/admin-login', {
           method: 'POST',
@@ -1323,7 +1413,7 @@
           err.classList.remove('hidden');
         }
       } finally {
-        if (btn) btn.disabled = false;
+        setAuthButtonLoading(btn, false);
       }
     }
 
@@ -1357,7 +1447,9 @@
       const passInput = document.getElementById('adminPass').value;
       const err = document.getElementById('authError');
       const btn = e.target.querySelector('button[type="submit"]');
-      if (btn) btn.disabled = true;
+      if (btn && btn.disabled) return;
+      if (err) err.classList.add('hidden');
+      setAuthButtonLoading(btn, true, 'VERIFICANDO Y ENVIANDO CÓDIGO...');
 
       try {
         const res = await fetch('/api/admin-login', {
@@ -1396,7 +1488,7 @@
         document.getElementById('adminPass').value = '';
         document.getElementById('adminPass').focus();
       } finally {
-        if (btn) btn.disabled = false;
+        setAuthButtonLoading(btn, false);
       }
     }
 
@@ -1406,7 +1498,9 @@
       const code = otpInput ? otpInput.value.trim() : '';
       const otpErr = document.getElementById('otpError');
       const btn = e.target.querySelector('button[type="submit"]');
-      if (btn) btn.disabled = true;
+      if (btn && btn.disabled) return;
+      if (otpErr) otpErr.classList.add('hidden');
+      setAuthButtonLoading(btn, true, 'VERIFICANDO CÓDIGO...');
 
       try {
         const res = await fetch('/api/admin-login', {
@@ -1433,7 +1527,7 @@
         }
         if (otpInput) { otpInput.value = ''; otpInput.focus(); }
       } finally {
-        if (btn) btn.disabled = false;
+        setAuthButtonLoading(btn, false);
       }
     }
 
@@ -1500,7 +1594,7 @@
         document.getElementById('pixelMetaId').value = cfg.META_PIXEL_ID || '1420543999945424';
         const capiBadge = document.getElementById('pixelCapiBadge');
         if (capiBadge) {
-          capiBadge.textContent = cfg.META_CAPI_CONFIGURED ? '· ✅ Token activo en servidor' : '· (Opcional: añade token para CAPI)';
+          capiBadge.textContent = cfg.META_CAPI_CONFIGURED ? '· Token activo en servidor' : '· (Opcional: añade token para CAPI)';
           capiBadge.className = cfg.META_CAPI_CONFIGURED ? 'text-[10px] font-bold text-emerald-700' : 'text-[10px] font-bold text-amber-700';
         }
         document.getElementById('pixelTiktokId').value = cfg.TIKTOK_PIXEL_ID || '';
@@ -1530,7 +1624,7 @@
         if (!data.success) throw new Error(data.error || 'Error al guardar');
         document.getElementById('pixelMetaCapiToken').value = '';
         await loadPixelConfig();
-        statusEl.textContent = '✅ Guardado — Pixel y CAPI activos.';
+        statusEl.textContent = ' Guardado — Pixel y CAPI activos.';
         if (window.confetti) confetti({ particleCount: 40 });
       } catch (e) {
         statusEl.textContent = '';
@@ -1606,11 +1700,11 @@
         const prev = prevSnapshot[p.slug];
         if (!prev || stock === null || prev.stock === stock) return;
         if (stock === 0 && prev.stock !== 0) {
-          changes.push(`⚠️ <strong>${p.name}</strong> se quedó SIN STOCK`);
+          changes.push(` <strong>${p.name}</strong> se quedó SIN STOCK`);
         } else if (prev.stock === 0 && stock > 0) {
-          changes.push(`✅ <strong>${p.name}</strong> volvió a tener stock (${stock} uds.)`);
+          changes.push(` <strong>${p.name}</strong> volvió a tener stock (${stock} uds.)`);
         } else {
-          changes.push(`📦 <strong>${p.name}</strong>: stock actualizado de ${prev.stock} a ${stock} uds.`);
+          changes.push(` <strong>${p.name}</strong>: stock actualizado de ${prev.stock} a ${stock} uds.`);
         }
       });
 
@@ -1630,13 +1724,13 @@
 
       const body = document.getElementById('syncResultBody');
       if (syncError) {
-        body.innerHTML = `<p class="text-rose-600">❌ La sincronización falló: ${syncError}. Vuelve a intentarlo en unos segundos.</p>`;
+        body.innerHTML = `<p class="text-rose-600"> La sincronización falló: ${syncError}. Vuelve a intentarlo en unos segundos.</p>`;
       } else if (isFirstSync) {
-        body.innerHTML = `<p>📋 Primera sincronización registrada en este navegador — ${storeProducts.length} productos cargados con su stock actual de Dropea.</p>`;
+        body.innerHTML = `<p> Primera sincronización registrada en este navegador — ${storeProducts.length} productos cargados con su stock actual de Dropea.</p>`;
       } else if (changes.length) {
         body.innerHTML = '<ul class="space-y-1.5 list-none pl-0">' + changes.map(c => `<li>${c}</li>`).join('') + '</ul>';
       } else {
-        body.innerHTML = `<p>✅ Todo al día — ${storeProducts.length} productos revisados, sin cambios de stock desde la última sincronización.</p>`;
+        body.innerHTML = `<p> Todo al día — ${storeProducts.length} productos revisados, sin cambios de stock desde la última sincronización.</p>`;
       }
       document.getElementById('syncResultTimestamp').textContent = 'Sincronizado ahora · ' + now.toLocaleString('es-ES');
 
@@ -1711,10 +1805,10 @@
             ${p.needs_review
               ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 animate-pulse">⏳ Pendiente de revisión</span>'
               : (p.is_active === false
-                ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-stone-200 text-stone-600">⚪ Oculto</span>'
+                ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-stone-200 text-stone-600"> Oculto</span>'
                 : (p.in_stock === false
-                  ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">🟡 Agotado</span>'
-                  : '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">🟢 Disponible</span>'))}
+                  ? '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800"> Agotado</span>'
+                  : '<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800"> Disponible</span>'))}
           </td>
           <td class="p-4 text-right space-x-2 whitespace-nowrap">
             <button onclick="editProduct('${p.id}')" class="text-xs bg-white text-stone-700 border border-stone-200 px-2.5 py-1.5 rounded-lg hover:border-[#D48B80] font-bold transition">Editar</button>
@@ -1944,7 +2038,7 @@
       box.innerHTML = currentExtraImages.map((url, i) => `
         <div class="relative w-16 h-16 shrink-0">
           <img src="${url}" class="w-16 h-16 object-cover rounded-lg border border-stone-200 bg-white" onerror="this.src='${KIVANELI_LOGO_PLACEHOLDER}'">
-          <button type="button" onclick="removeExtraImage(${i})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow hover:bg-rose-600">✕</button>
+          <button type="button" onclick="removeExtraImage(${i})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow hover:bg-rose-600">&times;</button>
         </div>
       `).join('');
     }
@@ -2245,7 +2339,7 @@
         await loadDropeaProductsLive();
         alert(payload.needs_review
           ? `⏳ "${payload.name}" guardado como PENDIENTE — no se ve en la web todavía. Revísalo y pulsa "Revisar y Publicar" en la tabla cuando esté listo.`
-          : `✅ Producto "${payload.name}" guardado y publicado en la tienda.`);
+          : ` Producto "${payload.name}" guardado y publicado en la tienda.`);
         if (window.confetti) confetti({ particleCount: 60 });
       } catch (err) {
         alert('Error al guardar el producto: ' + err.message);
@@ -2301,16 +2395,15 @@
             <td class="p-4 max-w-sm text-stone-800 leading-relaxed whitespace-pre-wrap">${escHtml(q.message)}</td>
             <td class="p-4">
               ${isOpen
-                ? '<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 font-extrabold text-[10px]">💬 Abierta</span>'
-                : '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ Resuelta</span>'}
+                ? '<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 font-extrabold text-[10px]"> Abierta</span>'
+                : '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]"> Resuelta</span>'}
             </td>
             <td class="p-4 space-y-1.5 whitespace-nowrap">
-              <a href="${mailtoHref}" class="block text-[10px] font-bold text-indigo-700 hover:underline">✉️ Responder email</a>
+              <a href="${mailtoHref}" class="block text-[10px] font-bold text-indigo-700 hover:underline"> Responder email</a>
               <button onclick="toggleSupportInquiryStatus(${Number(q.id)}, '${isOpen ? 'RESOLVED' : 'OPEN'}')" class="block text-[10px] font-bold text-emerald-700 hover:underline">
-                ${isOpen ? '✅ Marcar resuelta' : '↩️ Reabrir'}
+                ${isOpen ? ' Marcar resuelta' : '↩ Reabrir'}
               </button>
-              <button onclick="deleteSupportInquiry(${Number(q.id)})" class="block text-[10px] font-bold text-stone-400 hover:text-rose-600 hover:underline">
-                🗑️ Eliminar
+              <button onclick="deleteSupportInquiry(${Number(q.id)})" class="block text-[10px] font-bold text-stone-400 hover:text-rose-600 hover:underline" Eliminar
               </button>
             </td>
           </tr>
@@ -2408,13 +2501,13 @@
       if (elBanner) {
         if (retainedDropea >= 1500) {
           elBanner.className = 'rounded-2xl border border-amber-400 bg-amber-50 px-4 py-2.5 text-[11px] text-amber-950 font-bold';
-          elBanner.textContent = `🔔 Umbral de ~1.500 € alcanzado (${fmt(retainedDropea)} acumulados): recomendación de Alex — retirar manualmente 1.000 € desde el panel de Dropea y dejar ~500 € de fondo operativo.`;
+          elBanner.textContent = ` Umbral de ~1.500 € alcanzado (${fmt(retainedDropea)} acumulados): recomendación de Alex — retirar manualmente 1.000 € desde el panel de Dropea y dejar ~500 € de fondo operativo.`;
         } else if (retainedDropea >= 300) {
           elBanner.className = 'rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-[11px] text-emerald-900 font-semibold';
-          elBanner.textContent = `🟢 Colchón operativo sano (${fmt(retainedDropea)} acumulados, supera los 300–500 € mínimos). Mantener sin retirar hasta llegar a ~1.500 € (para retirar 1.000 € y dejar 500 €).`;
+          elBanner.textContent = ` Colchón operativo sano (${fmt(retainedDropea)} acumulados, supera los 300–500 € mínimos). Mantener sin retirar hasta llegar a ~1.500 € (para retirar 1.000 € y dejar 500 €).`;
         } else {
           elBanner.className = 'rounded-2xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-[11px] text-sky-900 font-semibold';
-          elBanner.textContent = `🔵 Acumulado actual (${fmt(retainedDropea)}) por debajo de 300 €: no retirar todavía (objetivo inicial 300–500 €; retirada al llegar a ~1.500 € dejando 500 €).`;
+          elBanner.textContent = ` Acumulado actual (${fmt(retainedDropea)}) por debajo de 300 €: no retirar todavía (objetivo inicial 300–500 €; retirada al llegar a ~1.500 € dejando 500 €).`;
         }
       }
     }
@@ -2453,7 +2546,7 @@
       const enabled = cardLandingsConfig && cardLandingsConfig.enabled !== false;
 
       if (btn) {
-        btn.textContent = enabled ? '💳 Tarjeta landings: Activa' : '⏸️ Tarjeta landings: Pausada';
+        btn.textContent = enabled ? ' Tarjeta landings: Activa' : '⏸ Tarjeta landings: Pausada';
         btn.className = enabled
           ? 'text-[11px] font-bold px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 hover:opacity-85 transition'
           : 'text-[11px] font-bold px-3 py-1 rounded-full border border-rose-300 bg-rose-100 text-rose-800 hover:opacity-85 transition';
@@ -2497,8 +2590,8 @@
         };
         renderCardLandingsBanner();
         alert(enabled
-          ? '✅ Pago con tarjeta REACTIVADO en /bolsas, /cepillo y /perchas.'
-          : '⏸️ Pago con tarjeta PAUSADO en las 3 landings COD.');
+          ? ' Pago con tarjeta REACTIVADO en /bolsas, /cepillo y /perchas.'
+          : '⏸ Pago con tarjeta PAUSADO en las 3 landings COD.');
       } catch (err) {
         alert('Error al cambiar estado de tarjeta: ' + err.message);
       }
@@ -2532,7 +2625,8 @@
         renderCustomers();
 
         allReferrals = data.referrals || [];
-        document.getElementById('statReferralsCount').innerText = allReferrals.length;
+        const refStatEl = document.getElementById('statReferralsCount');
+        if (refStatEl) refStatEl.innerText = allReferrals.length;
         renderReferrals();
 
         allReferralOptins = data.referralOptins || [];
@@ -2557,15 +2651,116 @@
     function classifySpanishZip(zip) {
       const clean = String(zip || '').replace(/\s+/g, '').trim();
       if (!/^(?:0[1-9]|[1-4]\d|5[0-2])\d{3}$/.test(clean)) {
-        return { zone: 'INVALID', label: '🟡 Revisar CP', cls: 'bg-amber-100 text-amber-800' };
+        return { zone: 'INVALID', label: 'Revisar CP', cls: 'bg-amber-100 text-amber-800' };
       }
       if (/^(?:35|38|51|52)/.test(clean)) {
-        return { zone: 'ISLANDS_EXTRA', label: '🔴 Canarias/Ceuta/Melilla', cls: 'bg-rose-100 text-rose-700' };
+        return { zone: 'ISLANDS_EXTRA', label: 'Canarias/Ceuta/Melilla', cls: 'bg-rose-100 text-rose-700' };
       }
       if (clean.startsWith('07')) {
-        return { zone: 'BALEARES', label: '🔵 Baleares (GLS 96|1)', cls: 'bg-sky-100 text-sky-800' };
+        return { zone: 'BALEARES', label: 'Baleares (GLS 96|1)', cls: 'bg-sky-100 text-sky-800' };
       }
-      return { zone: 'PENINSULA', label: '🟢 Península ES', cls: 'bg-emerald-100 text-emerald-800' };
+      return { zone: 'PENINSULA', label: 'Península ES', cls: 'bg-emerald-100 text-emerald-800' };
+    }
+
+    const LANDING_CHANNELS = [
+      { route: '/bolsas', name: 'Bolsas Silicona Reutilizables', category: 'Hogar y Cocina', dropeaId: '45016', match: /bolsa|silicona|45016/i },
+      { route: '/perchas', name: 'Perchas Ahorra Espacio', category: 'Hogar y Cocina', dropeaId: '43731', match: /percha|43731/i },
+      { route: '/cepillo', name: 'Cepillo Mascotas 3 en 1', category: 'Mascotas', dropeaId: '13922', match: /cepillo|mascota|vapor|13922|14440/i },
+      { route: '/espejo', name: 'Espejo LED Recargable', category: 'Belleza', dropeaId: '32057', match: /espejo|led|32057/i },
+      { route: '/organizador', name: 'Organizador Maquillaje', category: 'Belleza', dropeaId: '8865', match: /organizador|cajon|maquillaje|8865/i },
+      { route: '/limpiador', name: 'Limpiador Facial Recargable', category: 'Belleza', dropeaId: '31508', match: /limpiador|facial|31508/i },
+      { route: '/belleza', name: 'Web Completa Belleza', category: 'Belleza', dropeaId: '-', match: /belleza|piel|club/i }
+    ];
+
+    function classifyOrderChannel(o) {
+      const hay = [
+        o.landing_slug,
+        o.source_landing,
+        o.landing_id,
+        o.pack_selected,
+        typeof o.items_json === 'string' ? o.items_json : JSON.stringify(o.items_json || '')
+      ].filter(Boolean).join(' ');
+
+      for (const ch of LANDING_CHANNELS) {
+        if (hay.toLowerCase().includes(ch.route) || ch.match.test(hay)) {
+          return ch;
+        }
+      }
+      return { route: '/tienda', name: 'Escaparate / Otros', category: 'General', dropeaId: '-' };
+    }
+
+    function filterByLandingChannel(channelValue) {
+      const sel = document.getElementById('filterOrderChannel');
+      if (sel) {
+        sel.value = channelValue;
+        renderOrders();
+      }
+      const tbl = document.getElementById('ordersTableBody');
+      if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetOrderFilters() {
+      const s = document.getElementById('filterOrderSearch');
+      const c = document.getElementById('filterOrderChannel');
+      const m = document.getElementById('filterOrderMethod');
+      const st = document.getElementById('filterOrderStatus');
+      if (s) s.value = '';
+      if (c) c.value = 'ALL';
+      if (m) m.value = 'ALL';
+      if (st) st.value = 'ALL';
+      renderOrders();
+    }
+
+    function renderLandingsBreakdown(orders) {
+      const tbody = document.getElementById('landingsBreakdownBody');
+      if (!tbody) return;
+      const stats = new Map();
+      LANDING_CHANNELS.forEach(ch => {
+        stats.set(ch.route, { ...ch, total: 0, cod: 0, card: 0, pending: 0, delivered: 0, revenue: 0 });
+      });
+
+      orders.forEach(o => {
+        const ch = classifyOrderChannel(o);
+        if (!stats.has(ch.route)) {
+          stats.set(ch.route, { ...ch, total: 0, cod: 0, card: 0, pending: 0, delivered: 0, revenue: 0 });
+        }
+        const row = stats.get(ch.route);
+        const amt = parseFloat(o.total_amount) || 0;
+        const isCancelled = o.shipping_status === 'CANCELLED';
+        const isDelivered = o.shipping_status === 'DELIVERED';
+        row.total += 1;
+        if (o.payment_method === 'COD') row.cod += 1;
+        else row.card += 1;
+        if (['PENDING_CONFIRMATION', 'WALLET_INSUFFICIENT', 'CONFIRMED', 'IN_PREPARATION', 'PROCESSING', 'IN_TRANSIT'].includes(o.shipping_status)) {
+          row.pending += 1;
+        }
+        if (isDelivered) row.delivered += 1;
+        if (!isCancelled) row.revenue += amt;
+      });
+
+      const fmtEur = (n) => n.toFixed(2).replace('.', ',') + ' €';
+      tbody.innerHTML = Array.from(stats.values()).map(r => `
+        <tr onclick="filterByLandingChannel('${escHtml(r.route)}')" class="hover:bg-[#FAF7F2] cursor-pointer transition">
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-stone-100 text-stone-700">${escHtml(r.category)}</span>
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-[#181514]">${escHtml(r.name)}</div>
+            <div class="text-[10px] text-stone-400 font-mono">${escHtml(r.route)}${r.dropeaId !== '-' ? ' · Dropea #' + escHtml(r.dropeaId) : ''}</div>
+          </td>
+          <td class="py-2.5 px-3 text-right font-bold text-[#181514]">${r.total}</td>
+          <td class="py-2.5 px-3 text-right text-stone-600">${r.cod} / ${r.card}</td>
+          <td class="py-2.5 px-3 text-right font-semibold ${r.pending > 0 ? 'text-amber-700' : 'text-stone-400'}">${r.pending}</td>
+          <td class="py-2.5 px-3 text-right font-semibold ${r.delivered > 0 ? 'text-emerald-700' : 'text-stone-400'}">${r.delivered}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-[#181514]">${fmtEur(r.revenue)}</td>
+          <td class="py-2.5 px-3 text-right" onclick="event.stopPropagation()">
+            <a href="${escHtml(r.route)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-bold text-[#B86B60] hover:underline">
+              <span>Abrir</span><i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </td>
+        </tr>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function buildOrderWhatsAppUrl(o) {
@@ -2606,17 +2801,74 @@
     // Render Orders
     function renderOrders() {
       const tbody = document.getElementById('ordersTableBody');
-      document.getElementById('ordersTableCount').innerText = allOrders.length;
+      renderLandingsBreakdown(allOrders);
 
       let collectedRev = 0;
       let pendingCodRev = 0;
       let pendingCount = 0;
+      let codCount = 0;
+      let cardCount = 0;
+      let deliveredCount = 0;
+      let cancelledCount = 0;
 
-      if (!allOrders.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-stone-400">No hay pedidos registrados en este momento.</td></tr>';
-        document.getElementById('statTotalRevenue').innerText = '0,00 €';
-        document.getElementById('statTotalOrdersCount').innerText = '0 pedidos · 0,00 € pend. COD';
-        document.getElementById('statPendingOrders').innerText = '0';
+      allOrders.forEach(o => {
+        const amt = parseFloat(o.total_amount) || 0;
+        const isCancelled = o.shipping_status === 'CANCELLED';
+        const isDelivered = o.shipping_status === 'DELIVERED';
+        const isCardOrder = o.payment_method !== 'COD';
+        const isPaid = o.payment_status === 'PAID' || o.payment_status === 'COMPLETED' || isDelivered;
+        if (isCardOrder) cardCount++;
+        else codCount++;
+        if (isDelivered) deliveredCount++;
+        if (isCancelled) cancelledCount++;
+        if (!isCancelled && isPaid) collectedRev += amt;
+        else if (!isCancelled && !isPaid && !isCardOrder) pendingCodRev += amt;
+        if (['PENDING_CONFIRMATION', 'WALLET_INSUFFICIENT', 'IN_PREPARATION', 'CONFIRMED', 'PROCESSING', 'IN_TRANSIT'].includes(o.shipping_status)) pendingCount++;
+      });
+
+      const totalCount = allOrders.length;
+      const codPct = totalCount ? Math.round((codCount / totalCount) * 100) : 0;
+      const cardPct = totalCount ? (100 - codPct) : 0;
+      const fmtRev = (n) => n.toFixed(2).replace('.', ',') + ' €';
+
+      const mixEl = document.getElementById('statPaymentMix');
+      const delivEl = document.getElementById('statDeliveryRate');
+      if (mixEl) mixEl.innerText = `${codPct}% / ${cardPct}%`;
+      if (delivEl) delivEl.innerText = `${deliveredCount} entregados · ${cancelledCount} cancelados`;
+
+      const searchQ = (document.getElementById('filterOrderSearch')?.value || '').trim().toLowerCase();
+      const channelFilter = document.getElementById('filterOrderChannel')?.value || 'ALL';
+      const methodFilter = document.getElementById('filterOrderMethod')?.value || 'ALL';
+      const statusFilter = document.getElementById('filterOrderStatus')?.value || 'ALL';
+
+      const filteredOrders = allOrders.filter(o => {
+        if (searchQ) {
+          const hay = [o.order_number, o.customer_name, o.customer_phone, o.customer_email, o.pack_selected].filter(Boolean).join(' ').toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        if (channelFilter !== 'ALL') {
+          const ch = classifyOrderChannel(o);
+          if (channelFilter.startsWith('CAT:')) {
+            if (ch.category !== channelFilter.slice(4)) return false;
+          } else if (ch.route !== channelFilter) {
+            return false;
+          }
+        }
+        if (methodFilter === 'COD' && o.payment_method !== 'COD') return false;
+        if (methodFilter === 'CARD' && o.payment_method === 'COD') return false;
+        if (statusFilter !== 'ALL' && o.shipping_status !== statusFilter) return false;
+        return true;
+      });
+
+      document.getElementById('ordersTableCount').innerText = filteredOrders.length === allOrders.length
+        ? String(allOrders.length)
+        : `${filteredOrders.length} / ${allOrders.length}`;
+
+      if (!filteredOrders.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-stone-400">No hay pedidos que coincidan con el filtro actual.</td></tr>';
+        document.getElementById('statTotalRevenue').innerText = fmtRev(collectedRev);
+        document.getElementById('statTotalOrdersCount').innerText = `${totalCount} pedidos · ${fmtRev(pendingCodRev)} pend. COD`;
+        document.getElementById('statPendingOrders').innerText = String(pendingCount);
         return;
       }
 
@@ -2625,8 +2877,8 @@
         DELIVERED: { label: 'Entregado', cls: 'bg-emerald-100 text-emerald-800' },
         IN_TRANSIT: { label: 'En tránsito', cls: 'bg-indigo-100 text-indigo-800' },
         INCIDENT: { label: 'Incidencia', cls: 'bg-rose-100 text-rose-700' },
-        WALLET_INSUFFICIENT: { label: '⏳ Pendiente de saldo', cls: 'bg-red-600 text-white' },
-        PENDING_CONFIRMATION: { label: '⏳ Pendiente confirmar (COD)', cls: 'bg-amber-100 text-amber-900 border border-amber-300' },
+        WALLET_INSUFFICIENT: { label: 'Pendiente de saldo', cls: 'bg-red-600 text-white' },
+        PENDING_CONFIRMATION: { label: 'Pendiente confirmar (COD)', cls: 'bg-amber-100 text-amber-900 border border-amber-300' },
         CONFIRMED: { label: 'Confirmado', cls: 'bg-emerald-100 text-emerald-800' },
         IN_PREPARATION: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
         PROCESSING: { label: 'En Preparación', cls: 'bg-amber-100 text-amber-800' },
@@ -2637,40 +2889,39 @@
       const walletPendingOrders = [];
       const nowMs = Date.now();
 
-      tbody.innerHTML = allOrders.map(o => {
+      allOrders.forEach(o => {
+        const isCardOrder = o.payment_method !== 'COD';
+        const ageHours = o.created_at ? (nowMs - new Date(o.created_at).getTime()) / 3600000 : 0;
+        if (!isCardOrder && o.shipping_status === 'PENDING_CONFIRMATION' && ageHours >= 2) {
+          staleCodOrders.push({ order_number: o.order_number, hours: Math.floor(ageHours) });
+        }
+        if (o.shipping_status === 'WALLET_INSUFFICIENT') walletPendingOrders.push(o.order_number);
+      });
+
+      tbody.innerHTML = filteredOrders.map(o => {
         const amt = parseFloat(o.total_amount) || 0;
         const isCancelled = o.shipping_status === 'CANCELLED';
         const isDelivered = o.shipping_status === 'DELIVERED';
         const isCardOrder = o.payment_method !== 'COD';
-        const isPaid = o.payment_status === 'PAID' || o.payment_status === 'COMPLETED' || isDelivered;
         const ageHours = o.created_at ? (nowMs - new Date(o.created_at).getTime()) / 3600000 : 0;
         const isStaleCod = !isCardOrder && o.shipping_status === 'PENDING_CONFIRMATION' && ageHours >= 2;
-        if (isStaleCod) staleCodOrders.push({ order_number: o.order_number, hours: Math.floor(ageHours) });
-        if (o.shipping_status === 'WALLET_INSUFFICIENT') walletPendingOrders.push(o.order_number);
-
-        if (!isCancelled && isPaid) {
-          collectedRev += amt;
-        } else if (!isCancelled && !isPaid && o.payment_method === 'COD') {
-          pendingCodRev += amt;
-        }
-
-        if (o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'WALLET_INSUFFICIENT' || o.shipping_status === 'IN_PREPARATION' || o.shipping_status === 'CONFIRMED' || o.shipping_status === 'PROCESSING' || o.shipping_status === 'IN_TRANSIT') pendingCount++;
+        const ch = classifyOrderChannel(o);
 
         const zipRisk = classifySpanishZip(o.customer_zip);
         const riskBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold inline-block ${zipRisk.cls}">${zipRisk.label}</span>${renderReliabilityBadge(o.dropea_reliability, o.estimated_profit)}`;
 
         const paymentBadge = (isCardOrder && (o.payment_status === 'PAID' || o.payment_status === 'COMPLETED'))
-          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-extrabold">💳 Tarjeta · Pagado</span>'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-extrabold">Tarjeta · Pagado</span>'
           : (o.payment_status === 'PAID' || o.payment_status === 'COMPLETED')
-            ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">✅ COD Cobrado</span>'
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">COD Cobrado</span>'
             : isCancelled
-              ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-500 text-[10px] font-bold">— Cancelado</span>'
+              ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-500 text-[10px] font-bold">Cancelado</span>'
               : isCardOrder
-                ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 text-[10px] font-bold">💳 Tarjeta · En Stripe</span>'
-                : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold">💶 COD · Al recibir</span>';
+                ? '<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 text-[10px] font-bold">Tarjeta · En Stripe</span>'
+                : '<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold">COD · Al recibir</span>';
 
         const status = (isCardOrder && o.shipping_status === 'CONFIRMED')
-          ? { label: '✅ Confirmado (Automático)', cls: 'bg-emerald-100 text-emerald-900 border border-emerald-300' }
+          ? { label: 'Confirmado (Automático)', cls: 'bg-emerald-100 text-emerald-900 border border-emerald-300' }
           : (STATUS_MAP[o.shipping_status] || { label: o.shipping_status || 'Desconocido', cls: 'bg-stone-100 text-stone-600' });
         const safeOrderAttr = escHtml(String(o.order_number || '').replace(/['"\\<>]/g, ''));
         const waUrl = buildOrderWhatsAppUrl(o);
@@ -2683,6 +2934,7 @@
           <tr class="hover:bg-[#FAF7F2] transition ${rowHighlight} ${isCancelled ? 'opacity-60' : ''}">
             <td class="p-4 font-mono font-bold text-[#181514]">
               ${escHtml(o.order_number)}
+              <div class="text-[10px] font-sans font-semibold text-[#B86B60] mt-0.5">${escHtml(ch.category)} · ${escHtml(ch.route)}</div>
               ${o.dropea_order_id ? `<div class="text-[10px] text-stone-400 font-normal">Dropea #${escHtml(o.dropea_order_id)}</div>` : ''}
               <div class="mt-1">${paymentBadge}</div>
             </td>
@@ -2694,7 +2946,7 @@
             <td class="p-4 text-stone-600">
               <div>${escHtml(o.customer_address)}</div>
               <div class="text-[10px] text-stone-400 font-mono">${escHtml(o.customer_zip)} ${escHtml(o.customer_city)}</div>
-              ${trackUrl ? `<a href="${escHtml(trackUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-indigo-700 font-bold hover:underline">📦 Seguir envío</a>` : ''}
+              ${trackUrl ? `<a href="${escHtml(trackUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-indigo-700 font-bold hover:underline"> Seguir envío</a>` : ''}
             </td>
             <td class="p-4 text-stone-800 font-medium">${escHtml(o.pack_selected)}</td>
             <td class="p-4 font-bold text-[#D48B80]">${amt.toFixed(2)} €</td>
@@ -2704,8 +2956,7 @@
                 ${escHtml(status.label)}
               </span>
               ${o.shipping_status === 'WALLET_INSUFFICIENT' ? `
-                <div class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-extrabold inline-block">
-                  Recargar ${estimateOrderDropeaCost(o).toFixed(2).replace('.', ',')} € en Dropea
+                <div class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-950 border border-amber-300 text-[10px] font-extrabold inline-block" Recargar ${estimateOrderDropeaCost(o).toFixed(2).replace('.', ',')} € en Dropea
                 </div>
               ` : ''}
               ${isStaleCod ? `
@@ -2715,29 +2966,23 @@
               ` : ''}
               ${!isDelivered && !isCancelled ? `
                 ${!isCardOrder ? `
-                  <a href="${escHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="block text-[10px] font-bold text-emerald-700 hover:underline">
-                    💬 WhatsApp 1-clic
+                  <a href="${escHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="block text-[10px] font-bold text-emerald-700 hover:underline" WhatsApp 1-clic
                   </a>
                 ` : ''}
                 ${o.dropea_order_id ? `
-                  <button onclick="refreshOrderReliability('${safeOrderAttr}')" class="block text-[10px] font-bold text-sky-700 hover:underline">
-                    🛡️ Fiabilidad Dropea
+                  <button onclick="refreshOrderReliability('${safeOrderAttr}')" class="block text-[10px] font-bold text-sky-700 hover:underline" Fiabilidad Dropea
                   </button>
                 ` : ''}
                 ${(o.shipping_status === 'WALLET_INSUFFICIENT' || o.shipping_status === 'PENDING_CONFIRMATION' || o.shipping_status === 'PROCESSING' || o.shipping_status === 'SYNC_PENDING') ? `
-                  <button onclick="processOrderNow('${safeOrderAttr}')" class="block text-[10px] font-extrabold text-indigo-700 hover:underline">
-                    🚀 Procesar ahora
+                  <button onclick="processOrderNow('${safeOrderAttr}')" class="block text-[10px] font-extrabold text-indigo-700 hover:underline" Procesar ahora
                   </button>
                 ` : ''}
-                <button onclick="confirmDropeaDeliveryManually('${safeOrderAttr}')" class="block text-[10px] font-bold text-emerald-700 hover:underline">
-                  ⚡ Marcar Entregado
+                <button onclick="confirmDropeaDeliveryManually('${safeOrderAttr}')" class="block text-[10px] font-bold text-emerald-700 hover:underline" Marcar Entregado
                 </button>
-                <button onclick="handleCancelOrder('${safeOrderAttr}')" class="block text-[10px] font-bold text-rose-600 hover:underline">
-                  🚫 Cancelar (Dropea + BD)
+                <button onclick="handleCancelOrder('${safeOrderAttr}')" class="block text-[10px] font-bold text-rose-600 hover:underline" Cancelar (Dropea + BD)
                 </button>
               ` : ''}
-              <button onclick="handleDeleteOrder('${safeOrderAttr}')" class="block text-[10px] font-bold text-stone-400 hover:text-rose-600 hover:underline">
-                🗑️ Eliminar (prueba/error)
+              <button onclick="handleDeleteOrder('${safeOrderAttr}')" class="block text-[10px] font-bold text-stone-400 hover:text-rose-600 hover:underline" Eliminar (prueba/error)
               </button>
             </td>
           </tr>
@@ -2759,7 +3004,7 @@
       const walletOrdersText = document.getElementById('walletOrdersAlertText');
       if (walletOrdersBanner && walletOrdersText) {
         if (walletPendingOrders.length > 0) {
-          walletOrdersText.textContent = ` ${walletPendingOrders.length} pedido(s) en espera de saldo (${walletPendingOrders.join(', ')}). Recarga tu monedero Dropea y pulsa «🚀 Procesar ahora» en cada fila.`;
+          walletOrdersText.textContent = ` ${walletPendingOrders.length} pedido(s) en espera de saldo (${walletPendingOrders.join(', ')}). Recarga tu monedero Dropea y pulsa « Procesar ahora» en cada fila.`;
           walletOrdersBanner.classList.remove('hidden');
         } else {
           walletOrdersBanner.classList.add('hidden');
@@ -2784,7 +3029,7 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-100 text-purple-800">${t.category}</span>
-              <span class="text-[10px] text-emerald-700 font-bold">🟢 Activa</span>
+              <span class="text-[10px] text-emerald-700 font-bold"> Activa</span>
             </div>
             <h4 class="font-serif-luxury font-bold text-sm text-[#181514]">${t.name}</h4>
             <p class="text-[11px] text-stone-500 font-medium line-clamp-2">Asunto: ${t.subject}</p>
@@ -2862,7 +3107,7 @@
           <td class="p-4 font-mono font-bold text-emerald-700">${r.reward_coupon_code || '-'}</td>
           <td class="p-4">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.reward_status === 'REWARDED' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-              ${r.reward_status === 'REWARDED' ? '✅ Recompensado' : '⏳ Pendiente'}
+              ${r.reward_status === 'REWARDED' ? ' Recompensado' : '⏳ Pendiente'}
             </span>
           </td>
         </tr>
@@ -2999,7 +3244,7 @@
         if (!data.success) throw new Error(data.error || 'Error al enviar la campaña');
 
         closeBroadcastModal();
-        alert(`✅ Campaña enviada: ${data.sent} correo(s) entregados${data.failed ? `, ${data.failed} con error` : ''}.`);
+        alert(` Campaña enviada: ${data.sent} correo(s) entregados${data.failed ? `, ${data.failed} con error` : ''}.`);
         loadAdminData();
         if (window.confetti) confetti({ particleCount: 70 });
       } catch (err) {
@@ -3075,7 +3320,7 @@
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'Error al actualizar pedido');
 
-        alert(`✅ Pedido ${orderNumber} marcado como ENTREGADO.`);
+        alert(` Pedido ${orderNumber} marcado como ENTREGADO.`);
         loadAdminData();
         if (window.confetti) confetti({ particleCount: 70 });
       } catch (err) {
@@ -3092,12 +3337,12 @@
         });
         const data = await res.json();
         if (res.status === 409 && data && data.code === 'INSUFFICIENT_BALANCE') {
-          alert(`⏳ ${data.error}\n\nRecarga el monedero en Dropea y vuelve a pulsar «🚀 Procesar ahora».`);
+          alert(`⏳ ${data.error}\n\nRecarga el monedero en Dropea y vuelve a pulsar « Procesar ahora».`);
           loadAdminData();
           return;
         }
         if (!data.success) throw new Error(data.error || 'Dropea no pudo procesar el pedido');
-        alert(`✅ Pedido ${orderNumber} procesado y CONFIRMADO en Dropea (#${data.dropea_order_id || '—'}).`);
+        alert(` Pedido ${orderNumber} procesado y CONFIRMADO en Dropea (#${data.dropea_order_id || '—'}).`);
         loadAdminData();
       } catch (err) {
         alert('Error al procesar en Dropea: ' + err.message);
@@ -3121,7 +3366,7 @@
         const relLine = rel
           ? `Nivel Dropea: ${rel.level || 'N/D'}\nEntregados: ${rel.delivered_count || 0}/${rel.total_computable || 0}`
           : 'Dropea aún no tiene historial suficiente para esta clienta.';
-        alert(`🛡️ Fiabilidad Dropea (${orderNumber})\n${relLine}${profitLine}`);
+        alert(` Fiabilidad Dropea (${orderNumber})\n${relLine}${profitLine}`);
         loadAdminData();
       } catch (err) {
         alert('Error al consultar fiabilidad Dropea: ' + err.message);
@@ -3137,7 +3382,7 @@
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'Error al cancelar el pedido');
-        alert(`🚫 Pedido ${orderNumber} cancelado en Dropea y marcado como CANCELLED.`);
+        alert(` Pedido ${orderNumber} cancelado en Dropea y marcado como CANCELLED.`);
         loadAdminData();
       } catch (err) {
         alert('Error al cancelar el pedido: ' + err.message);
@@ -3153,9 +3398,9 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.status === 401) {
-          alert('🛡️ HMAC Webhook Dropea ACTIVO y protegido:\nEl endpoint rechazó correctamente una petición sin firma (HTTP 401).');
+          alert(' HMAC Webhook Dropea ACTIVO y protegido:\nEl endpoint rechazó correctamente una petición sin firma (HTTP 401).');
         } else {
-          alert(`⚠️ Respuesta inesperada HTTP ${res.status} del webhook:\n` + JSON.stringify(data, null, 2));
+          alert(` Respuesta inesperada HTTP ${res.status} del webhook:\n` + JSON.stringify(data, null, 2));
         }
       } catch (err) {
         alert('Error al comprobar el webhook: ' + err.message);
