@@ -636,7 +636,11 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div class="space-y-1">
               <label class="font-bold text-stone-700">Meta Pixel ID (Facebook/Instagram)</label>
-              <input type="text" id="pixelMetaId" placeholder="Ej. 1234567890123456" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono">
+              <input type="text" id="pixelMetaId" placeholder="Ej. 1420543999945424" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono">
+            </div>
+            <div class="space-y-1">
+              <label class="font-bold text-stone-700">Meta Conversions API Token (Servidor) <span id="pixelCapiBadge" class="text-[10px] font-bold text-stone-400"></span></label>
+              <input type="password" id="pixelMetaCapiToken" placeholder="Pega token CAPI (se guarda cifrado en servidor)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 font-mono">
             </div>
             <div class="space-y-1">
               <label class="font-bold text-stone-700">TikTok Pixel ID</label>
@@ -1294,7 +1298,12 @@
         const res = await fetch('/api/customer-actions?action=get_pixel_config');
         const data = await res.json();
         const cfg = (data.success && data.config) || {};
-        document.getElementById('pixelMetaId').value = cfg.META_PIXEL_ID || '';
+        document.getElementById('pixelMetaId').value = cfg.META_PIXEL_ID || '1420543999945424';
+        const capiBadge = document.getElementById('pixelCapiBadge');
+        if (capiBadge) {
+          capiBadge.textContent = cfg.META_CAPI_CONFIGURED ? '· ✅ Token activo en servidor' : '· (Opcional: añade token para CAPI)';
+          capiBadge.className = cfg.META_CAPI_CONFIGURED ? 'text-[10px] font-bold text-emerald-700' : 'text-[10px] font-bold text-amber-700';
+        }
         document.getElementById('pixelTiktokId').value = cfg.TIKTOK_PIXEL_ID || '';
         document.getElementById('pixelGoogleAdsId').value = cfg.GOOGLE_ADS_ID || '';
         document.getElementById('pixelGa4Id').value = cfg.GA4_MEASUREMENT_ID || '';
@@ -1312,6 +1321,7 @@
           body: JSON.stringify({
             action: 'save_pixel_config',
             meta_pixel_id: document.getElementById('pixelMetaId').value,
+            meta_capi_token: document.getElementById('pixelMetaCapiToken').value,
             tiktok_pixel_id: document.getElementById('pixelTiktokId').value,
             google_ads_id: document.getElementById('pixelGoogleAdsId').value,
             ga4_measurement_id: document.getElementById('pixelGa4Id').value
@@ -1319,7 +1329,9 @@
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'Error al guardar');
-        statusEl.textContent = '✅ Guardado — activo desde la próxima visita a la web.';
+        document.getElementById('pixelMetaCapiToken').value = '';
+        await loadPixelConfig();
+        statusEl.textContent = '✅ Guardado — Pixel y CAPI activos.';
         if (window.confetti) confetti({ particleCount: 40 });
       } catch (e) {
         statusEl.textContent = '';

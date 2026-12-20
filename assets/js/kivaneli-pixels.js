@@ -70,8 +70,15 @@
   function dispatchNow(eventName, params) {
     try {
       if (window.fbq && isConfigured(cfg.META_PIXEL_ID)) {
-        if (eventName.meta) window.fbq('track', eventName.meta, params.meta || {});
-        if (eventName.metaCustom) window.fbq('trackCustom', eventName.metaCustom, params.meta || {});
+        const metaOpts = params.metaEventId ? { eventID: params.metaEventId } : undefined;
+        if (eventName.meta) {
+          if (metaOpts) window.fbq('track', eventName.meta, params.meta || {}, metaOpts);
+          else window.fbq('track', eventName.meta, params.meta || {});
+        }
+        if (eventName.metaCustom) {
+          if (metaOpts) window.fbq('trackCustom', eventName.metaCustom, params.meta || {}, metaOpts);
+          else window.fbq('trackCustom', eventName.metaCustom, params.meta || {});
+        }
       }
       if (window.ttq && isConfigured(cfg.TIKTOK_PIXEL_ID)) {
         if (eventName.tiktok) window.ttq.track(eventName.tiktok, params.tiktok || {});
@@ -145,6 +152,7 @@
     leadCod: (order) => fire(
       { meta: 'Lead', metaCustom: 'PedidoCOD', tiktok: 'SubmitForm', tiktokCustom: 'PedidoCOD', ga4: 'generate_lead', ga4Custom: 'pedido_cod' },
       {
+        metaEventId: order.orderNumber ? 'lead_' + order.orderNumber : undefined,
         meta: { value: order.total, currency: 'EUR', content_ids: order.itemIds || [], content_name: order.contentName || '', order_id: order.orderNumber },
         tiktok: { value: order.total, currency: 'EUR', content_id: (order.itemIds && order.itemIds[0]) || '' },
         ga4: { value: order.total, currency: 'EUR', transaction_id: order.orderNumber, payment_method: 'COD' }
@@ -154,6 +162,7 @@
     purchase: (order) => fire(
       { meta: 'Purchase', tiktok: 'CompletePayment', ga4: 'purchase' },
       {
+        metaEventId: order.orderNumber ? 'purchase_' + order.orderNumber : undefined,
         meta: { value: order.total, currency: 'EUR', content_ids: order.itemIds || [], order_id: order.orderNumber },
         tiktok: { value: order.total, currency: 'EUR', content_id: (order.itemIds && order.itemIds[0]) || '' },
         ga4: { value: order.total, currency: 'EUR', transaction_id: order.orderNumber }

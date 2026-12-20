@@ -2,18 +2,20 @@
 <html lang="es" class="scroll-smooth">
 <head>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" href="/favicon.svg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KIVANELI Belleza — Luz, Orden y Rutina Diaria | Envío 24h España</title>
-  <meta name="description" content="Selección KIVANELI Belleza: espejo LED recargable USB-C, organizador de maquillaje acrílico de 2 cajones y limpiador facial recargable. Envío 24h Península, pago contra reembolso o -2 € con tarjeta.">
+  <title>KIVANELI Belleza — Colección de Tocador, Luz &amp; Rutina Diaria</title>
+  <meta name="description" content="Colección KIVANELI Belleza: Espejo LED recargable USB-C, Organizador de maquillaje 2 cajones y Limpiador facial recargable. Envío 24h GLS, pago contra reembolso o -2 € con tarjeta, Club Amigas y Bolsa de Sorteos.">
 
   <link rel="canonical" href="https://kivaneli.es/belleza">
   <meta property="og:site_name" content="KIVANELI Belleza">
   <meta property="og:title" content="KIVANELI Belleza — Luz, Orden y Rutina Diaria">
-  <meta property="og:description" content="Accesorios seleccionados para tu tocador y rutina diaria con envío 24h desde España, pago al recibir o -2 € con tarjeta.">
+  <meta property="og:description" content="Accesorios seleccionados para tu tocador y rutina diaria en casa. Envío 24h en Península, pago al recibir o -2 € con tarjeta.">
+  <meta property="og:image" content="https://kivaneli.es/assets/images/cod/espejo/imagen-1-hero.jpg">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kivaneli.es/belleza">
-  <meta property="og:image" content="https://kivaneli.es/assets/images/cod/organizador/imagen-1-hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +23,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
   <style>
     :root {
@@ -43,20 +46,20 @@
     .font-serif-editorial { font-family: 'Playfair Display', Georgia, serif; }
 
     .text-rose-gradient {
-      background: linear-gradient(135deg, #a8584c 0%, #d48b80 55%, #b86b60 100%);
+      background: linear-gradient(135deg, #a8584c 0%, #d48b80 45%, #e8a598 80%, #f6eae7 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
     .bg-rose-gradient { background: linear-gradient(135deg, #d48b80 0%, #b86b60 100%); }
 
     .glass-panel {
-      background: rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(212, 139, 128, 0.22);
+      border: 1px solid rgba(212, 139, 128, 0.2);
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(212, 139, 128, 0.22);
@@ -105,7 +108,7 @@
       display: flex;
       flex-shrink: 0;
       min-width: 100%;
-      animation: marquee-scroll 34s linear infinite;
+      animation: marquee-scroll 35s linear infinite;
     }
     .marquee-wrapper:hover .marquee-content {
       animation-play-state: paused;
@@ -114,15 +117,28 @@
       from { transform: translateX(0%); }
       to { transform: translateX(-50%); }
     }
+
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body class="selection:bg-[#D48B80] selection:text-white">
 
-  <!-- FLOATING ISLAND HEADER & SUBTLE MARQUEE (Diseño original KIVANELI conservado) -->
-  <div class="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
+  <!-- FLOATING ISLAND HEADER & SUBTLE MARQUEE (Diseño original conservado) -->
+  <div class="fixed top-4 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
     <div class="max-w-4xl mx-auto space-y-2 pointer-events-auto">
 
+      <!-- Main Floating Island Navbar -->
       <header class="glass-floating-nav rounded-full px-5 sm:px-7 py-3 flex items-center justify-between transition-all duration-300 shadow-xl border border-[#D48B80]/25 bg-white/90 backdrop-blur-md">
+
         <a href="/belleza" class="flex items-center gap-2.5 group">
           <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rose-gradient flex items-center justify-center text-white font-serif-luxury font-bold text-xs sm:text-sm shadow-xs group-hover:scale-105 transition duration-300">
             K
@@ -132,23 +148,78 @@
           </span>
         </a>
 
-        <nav class="hidden md:flex items-center gap-6 lg:gap-7 text-[11px] font-bold tracking-[0.16em] text-stone-700 uppercase">
-          <a href="#coleccion" class="hover:text-[#D48B80] transition text-[#B86B60] font-black">Selección Belleza</a>
-          <a href="#rutina" class="hover:text-[#D48B80] transition">La Rutina</a>
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-5 lg:gap-7 text-[11px] font-bold tracking-[0.15em] text-stone-700 uppercase">
+          <a href="#packs" class="hover:text-[#D48B80] transition text-[#B86B60] font-black flex items-center gap-1">
+            <i data-lucide="grid" class="w-3.5 h-3.5 text-[#B86B60]"></i>
+            Productos
+          </a>
+          <a href="#formula" class="hover:text-[#D48B80] transition">La Rutina</a>
           <a href="#garantias" class="hover:text-[#D48B80] transition">Garantías</a>
+          <a href="#amigas" class="hover:text-[#D48B80] transition text-purple-800 font-extrabold flex items-center gap-1">
+            <i data-lucide="gift" class="w-3.5 h-3.5 text-purple-600"></i>
+            Club &amp; Sorteos
+          </a>
           <a href="/" class="hover:text-[#D48B80] transition">Tienda General</a>
         </nav>
 
-        <div class="flex items-center gap-2">
-          <a href="/seguimiento.html?from=/belleza" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-stone-700 hover:text-[#B86B60] px-3 py-2 rounded-full bg-stone-100/90 transition">
-            Seguir pedido
+        <div class="flex items-center gap-2.5">
+          <a href="/seguimiento.html?from=/belleza" class="hidden sm:inline-flex bg-[#181514] text-white px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold hover:bg-[#D48B80] transition items-center gap-1.5 shadow-xs">
+            <i data-lucide="package-check" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>Seguir pedido</span>
           </a>
-          <button type="button" data-open-support="chat" class="bg-[#181514] text-white px-4 py-2 rounded-full text-xs font-bold hover:bg-[#B86B60] transition flex items-center gap-1.5 shadow-xs cursor-pointer">
-            <i data-lucide="message-circle" class="w-3.5 h-3.5 text-amber-200"></i>
-            <span>Ayuda</span>
+
+          <!-- Mobile Hamburger Toggle Button -->
+          <button onclick="toggleMobileMenu()" id="mobileMenuBtn" aria-label="Abrir Menú" class="md:hidden w-8 h-8 rounded-full bg-stone-100/90 border border-stone-200 flex items-center justify-center text-stone-700 hover:text-[#B86B60] hover:bg-white transition shadow-xs">
+            <i data-lucide="menu" id="hamburgerIcon" class="w-4 h-4"></i>
+            <i data-lucide="x" id="closeMenuIcon" class="w-4 h-4 hidden"></i>
           </button>
         </div>
+
       </header>
+
+      <!-- MOBILE LUXURY GLASS DRAWER -->
+      <div id="mobileDrawer" class="hidden md:hidden glass-floating-nav rounded-3xl p-5 shadow-2xl border border-[#D48B80]/30 space-y-4 mt-2">
+        <div class="flex items-center justify-between pb-2.5 border-b border-stone-200/80">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-rose-gradient text-white flex items-center justify-center font-serif-luxury font-bold text-xs">K</div>
+            <span class="font-serif-luxury font-bold text-xs text-[#181514] tracking-wider">KIVANELI BELLEZA</span>
+          </div>
+          <button onclick="toggleMobileMenu()" class="w-6 h-6 rounded-full bg-stone-200/60 flex items-center justify-center text-stone-500 hover:bg-stone-200">
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+        </div>
+
+        <nav class="grid grid-cols-1 gap-2 text-xs font-bold uppercase tracking-wider text-stone-700">
+          <a href="#packs" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F6EAE7] text-[#B86B60] font-black">
+            <i data-lucide="grid" class="w-4 h-4 text-[#B86B60]"></i>
+            <span>Los 3 Productos de Belleza</span>
+          </a>
+          <a href="#formula" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+            <span>Tu Rutina Diaria</span>
+          </a>
+          <a href="#garantias" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">
+            <i data-lucide="shield-check" class="w-4 h-4 text-amber-500"></i>
+            <span>Garantías KIVANELI</span>
+          </a>
+          <a href="#amigas" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-purple-50 text-purple-800 font-extrabold">
+            <i data-lucide="gift" class="w-4 h-4 text-purple-600"></i>
+            <span>Club Amigas &amp; Bolsa de Sorteos</span>
+          </a>
+          <a href="/" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">
+            <i data-lucide="store" class="w-4 h-4 text-stone-700"></i>
+            <span>Escaparate General</span>
+          </a>
+        </nav>
+
+        <div class="pt-1">
+          <a href="/seguimiento.html?from=/belleza" onclick="toggleMobileMenu()" class="btn-shimmer w-full bg-[#181514] text-white py-3 rounded-xl font-bold text-xs tracking-wider uppercase text-center flex items-center justify-center gap-2 shadow-md">
+            <i data-lucide="package-check" class="w-4 h-4 text-amber-400"></i>
+            <span>SEGUIR MI PEDIDO</span>
+          </a>
+        </div>
+      </div>
 
       <!-- Attached Subtle Ticker -->
       <div class="glass-ticker-pill rounded-full py-1.5 px-4 shadow-xs overflow-hidden text-xs text-[#B86B60] max-w-4xl mx-auto border border-[#D48B80]/20">
@@ -156,11 +227,11 @@
           <div class="marquee-content flex items-center gap-8 font-medium text-[11px] tracking-wider">
             <span class="flex items-center gap-2"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#D48B80]"></i> Colección KIVANELI Belleza · Luz, Orden y Comodidad</span>
             <span class="text-stone-400">•</span>
-            <span class="flex items-center gap-2"><i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600"></i> Envío 24h Península con GLS · 48–72h Baleares</span>
+            <span class="flex items-center gap-2"><i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600"></i> Envío 24h Península GLS · 48–72h Baleares</span>
             <span class="text-stone-400">•</span>
             <span class="flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> 0 € hoy contra reembolso o -2 € con tarjeta</span>
             <span class="text-stone-400">•</span>
-            <span class="flex items-center gap-2"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#B86B60]"></i> 14 días de desistimiento y 2 años de garantía</span>
+            <span class="flex items-center gap-2"><i data-lucide="gift" class="w-3.5 h-3.5 text-purple-600"></i> Club Amigas &amp; Bolsa Mensual de Sorteos</span>
           </div>
         </div>
       </div>
@@ -168,8 +239,8 @@
     </div>
   </div>
 
-  <!-- HERO EDITORIAL -->
-  <section class="relative min-h-[82vh] flex items-center justify-center pt-40 sm:pt-48 pb-14 px-4 sm:px-6 overflow-hidden">
+  <!-- HERO SECTION -->
+  <section class="relative min-h-[88vh] flex items-center justify-center pt-40 sm:pt-48 pb-16 px-4 sm:px-6 overflow-hidden">
     <div class="max-w-5xl mx-auto text-center space-y-6 relative z-10">
 
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-[#B86B60] text-xs font-bold uppercase tracking-widest border border-[#D48B80]/30 shadow-md">
@@ -179,272 +250,949 @@
 
       <h1 class="font-serif-luxury text-3xl sm:text-5xl md:text-6xl font-black text-[#181514] leading-[1.15] tracking-tight">
         Tu Tocador y Rutina Diaria con <br class="hidden sm:inline">
-        <span class="text-rose-gradient">Luz, Orden & Comodidad</span>
+        <span class="text-rose-gradient">Luz, Orden &amp; Comodidad</span>
       </h1>
 
       <p class="text-stone-600 text-sm sm:text-base md:text-lg max-w-2xl mx-auto font-medium leading-relaxed">
-        Tres accesorios seleccionados para cuidar tu espacio y simplificar tu rutina cada día: iluminación LED regulable sin cables, organización transparente en tu tocador y cuidado facial cómodo desde casa.
+        Tres accesorios seleccionados para cuidar tu espacio y simplificar tu día a día: iluminación LED regulable USB-C, organización transparente en tu tocador y cuidado facial cómodo desde casa.
       </p>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
-        <a href="#coleccion" class="btn-shimmer w-full sm:w-auto bg-rose-gradient text-white px-8 py-4 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl shadow-[#D48B80]/30 hover:scale-105 transition flex items-center justify-center gap-2">
-          <i data-lucide="sparkles" class="w-4 h-4 text-amber-100"></i>
-          <span>VER LOS 3 PRODUCTOS DE BELLEZA</span>
+        <a href="#packs" class="btn-shimmer w-full sm:w-auto bg-rose-gradient text-white px-8 py-4 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl shadow-[#D48B80]/30 hover:scale-105 transition flex items-center justify-center gap-2">
+          <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-100"></i>
+          <span>EXPLORAR PRODUCTOS DESTACADOS</span>
         </a>
-        <a href="/" class="w-full sm:w-auto bg-white text-stone-800 px-6 py-4 rounded-2xl font-bold text-xs uppercase tracking-wider border border-stone-300 hover:border-[#D48B80] transition flex items-center justify-center gap-2 shadow-xs">
-          <i data-lucide="grid" class="w-4 h-4 text-[#B86B60]"></i>
-          <span>IR AL ESCAPARATE GENERAL</span>
+        <a href="#amigas" class="w-full sm:w-auto bg-white text-stone-800 px-6 py-4 rounded-2xl font-bold text-xs uppercase tracking-wider border border-stone-300 hover:border-[#D48B80] transition flex items-center justify-center gap-2 shadow-xs">
+          <i data-lucide="gift" class="w-4 h-4 text-purple-600"></i>
+          <span>CLUB AMIGAS &amp; SORTEO</span>
         </a>
       </div>
 
       <div class="pt-6 flex flex-wrap items-center justify-center gap-5 text-xs text-stone-500 font-semibold">
         <span class="flex items-center gap-1.5"><i data-lucide="truck" class="w-4 h-4 text-emerald-600"></i> Envíos 24h Península GLS</span>
-        <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Pago contra reembolso o -2 € tarjeta</span>
-        <span class="flex items-center gap-1.5"><i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-600"></i> 14 días devolución · 2 años garantía</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> 0 € hoy contra reembolso o -2 € tarjeta</span>
+        <span class="flex items-center gap-1.5"><i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-500"></i> 14 Días de Devolución</span>
       </div>
 
     </div>
   </section>
 
-  <!-- SELECCIÓN OFICIAL BELLEZA (LOS 3 PRODUCTOS ESCOGIDOS) -->
-  <section id="coleccion" class="py-16 bg-[#F6EAE7]/45 border-t border-[#D48B80]/15 relative">
+  <!-- 1. SECCIÓN PRINCIPAL DE PRODUCTOS (LOS 3 NUEVOS PRODUCTOS BELLEZA) -->
+  <section id="packs" class="py-16 bg-[#F6EAE7]/40 border-t border-[#D48B80]/15 relative">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
 
       <div class="text-center space-y-2 max-w-2xl mx-auto">
         <span class="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#B86B60] bg-white px-3.5 py-1 rounded-full border border-[#D48B80]/30 shadow-xs inline-block">
-          COLECCIÓN BELLEZA KIVANELI
+          SELECCIÓN OFICIAL DE BELLEZA
         </span>
         <h2 class="font-serif-luxury text-2xl sm:text-4xl font-black text-[#181514]">
-          Los 3 Imprescindibles de tu Rutina
+          Tu Rutina de Cuidado Diario
         </h2>
         <p class="text-xs sm:text-sm text-stone-600">
-          Stock en almacén de España con entrega urgente GLS. Elige tu producto y accede a su página directa con packs de ahorro.
+          Stock en España con envío 24h incluido. Paga contra reembolso al recibir o ahorra 2,00 € con tarjeta en cada producto.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
 
-        <!-- Producto 1: Espejo LED Recargable -->
-        <article class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
+        <!-- Ficha 1: Espejo LED Recargable -->
+        <div class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
           <div class="space-y-4">
             <a href="/espejo" class="block relative rounded-2xl overflow-hidden bg-white aspect-square border border-stone-100">
-              <span class="absolute top-3 left-3 z-10 text-[9px] font-black uppercase tracking-wider bg-[#181514] text-white px-2.5 py-1 rounded-full shadow-md">
-                LUZ 3 TONOS · USB-C
+              <span class="absolute top-3 left-3 z-10 text-[9px] font-black uppercase tracking-wider bg-[#B86B60] text-white px-2.5 py-1 rounded-full shadow-md">
+                3 TONOS LED · USB-C
               </span>
-              <img src="/assets/images/cod/espejo/imagen-1-hero.jpg" alt="Espejo LED Recargable USB-C" class="w-full h-full object-contain group-hover:scale-105 transition duration-500" loading="eager">
+              <img src="/assets/images/cod/espejo/imagen-0-portada-comercial.webp" alt="Espejo LED Recargable USB-C" class="w-full h-full object-contain group-hover:scale-105 transition duration-500" loading="eager" decoding="async">
             </a>
 
-            <div class="space-y-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">Iluminación & Comodidad</span>
+            <div class="space-y-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">Luz &amp; Comodidad</span>
               <h3 class="font-serif-luxury font-bold text-base text-[#181514]">
-                <a href="/espejo" class="hover:text-[#B86B60] transition">Espejo LED Recargable USB-C</a>
+                <a href="/espejo" class="hover:text-[#B86B60] transition">Espejo LED Recargable (3 Tonos)</a>
               </h3>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                Luz cálida, neutra o fría con control táctil y formato ultrafino para el parasol del coche o tu bolso de viaje, sin pilas.
+              <p class="text-xs text-stone-600 line-clamp-2">
+                Luz cálida, neutra o fría con control táctil y carga USB-C para retocarte sin sombras en el coche o de viaje.
               </p>
             </div>
           </div>
 
-          <div class="pt-4 mt-4 border-t border-stone-100 space-y-3">
-            <div class="flex items-end justify-between gap-2">
-              <div>
-                <div class="text-[10px] font-bold uppercase text-stone-400">Contra reembolso</div>
-                <div class="font-serif-luxury font-black text-xl text-[#181514]">29,99 €</div>
-              </div>
-              <div class="text-right">
-                <div class="text-[10px] font-bold uppercase text-emerald-700">Con tarjeta (-2 €)</div>
-                <div class="font-bold text-base text-emerald-700">27,99 €</div>
-              </div>
+          <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-emerald-700 whitespace-nowrap">27,99 € tarjeta</span>
+              <div class="font-serif-luxury font-black text-lg text-[#181514] whitespace-nowrap">29,99 € COD</div>
             </div>
-            <a href="/espejo" class="btn-shimmer w-full bg-[#181514] hover:bg-[#B86B60] text-white py-3.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-sm">
-              <span>Ver oferta y pedir</span>
+            <a href="/espejo" class="bg-[#181514] text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-[#B86B60] transition flex items-center gap-1.5 shadow-xs">
+              <span>Ver packs y pedir</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </a>
           </div>
-        </article>
+        </div>
 
-        <!-- Producto 2: Organizador Maquillaje 2 Cajones -->
-        <article class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
+        <!-- Ficha 2: Organizador Maquillaje 2 Cajones -->
+        <div class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
           <div class="space-y-4">
             <a href="/organizador" class="block relative rounded-2xl overflow-hidden bg-white aspect-square border border-stone-100">
               <span class="absolute top-3 left-3 z-10 text-[9px] font-black uppercase tracking-wider bg-[#B86B60] text-white px-2.5 py-1 rounded-full shadow-md">
-                ORDEN · 2 CAJONES
+                ACRÍLICO · 2 CAJONES
               </span>
-              <img src="/assets/images/cod/organizador/imagen-1-hero.jpg" alt="Organizador de Maquillaje Acrílico 2 Cajones" class="w-full h-full object-contain group-hover:scale-105 transition duration-500" loading="eager">
+              <img src="/assets/images/cod/organizador/imagen-0-portada-comercial.webp" alt="Organizador de Maquillaje Acrílico 2 Cajones" class="w-full h-full object-contain group-hover:scale-105 transition duration-500" loading="eager" decoding="async">
             </a>
 
-            <div class="space-y-1.5">
+            <div class="space-y-1">
               <span class="text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">Orden en Tocador</span>
               <h3 class="font-serif-luxury font-bold text-base text-[#181514]">
                 <a href="/organizador" class="hover:text-[#B86B60] transition">Organizador Maquillaje 2 Cajones</a>
               </h3>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                Acrílico transparente con 2 cajones con base antideslizante y bandeja superior multicompartimentos para tener todo siempre a la vista.
+              <p class="text-xs text-stone-600 line-clamp-2">
+                Acrílico transparente con 2 cajones antideslizantes y bandeja superior para tener brochas y labiales a la vista.
               </p>
             </div>
           </div>
 
-          <div class="pt-4 mt-4 border-t border-stone-100 space-y-3">
-            <div class="flex items-end justify-between gap-2">
-              <div>
-                <div class="text-[10px] font-bold uppercase text-stone-400">Contra reembolso</div>
-                <div class="font-serif-luxury font-black text-xl text-[#181514]">34,99 €</div>
-              </div>
-              <div class="text-right">
-                <div class="text-[10px] font-bold uppercase text-emerald-700">Con tarjeta (-2 €)</div>
-                <div class="font-bold text-base text-emerald-700">32,99 €</div>
-              </div>
+          <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-emerald-700 whitespace-nowrap">32,99 € tarjeta</span>
+              <div class="font-serif-luxury font-black text-lg text-[#181514] whitespace-nowrap">34,99 € COD</div>
             </div>
-            <a href="/organizador" class="btn-shimmer w-full bg-[#181514] hover:bg-[#B86B60] text-white py-3.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-sm">
-              <span>Ver oferta y pedir</span>
+            <a href="/organizador" class="bg-[#181514] text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-[#B86B60] transition flex items-center gap-1.5 shadow-xs">
+              <span>Ver packs y pedir</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </a>
           </div>
-        </article>
+        </div>
 
-        <!-- Producto 3: Limpiador Facial de Poros Recargable -->
-        <article class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
+        <!-- Ficha 3: Limpiador Facial de Poros Recargable -->
+        <div class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
           <div class="space-y-4">
             <a href="/limpiador" class="block relative rounded-2xl overflow-hidden bg-white aspect-square border border-stone-100">
               <span class="absolute top-3 left-3 z-10 text-[9px] font-black uppercase tracking-wider bg-emerald-700 text-white px-2.5 py-1 rounded-full shadow-md">
                 RUTINA DIARIA · USB
               </span>
-              <img src="/assets/images/cod/limpiador/imagen-1-hero.jpg" alt="Limpiador Facial de Poros Recargable USB" class="w-full h-full object-contain group-hover:scale-105 transition duration-500" loading="eager">
+              <img src="/assets/images/cod/limpiador/imagen-0-portada-comercial.webp" alt="Limpiador Facial de Poros Recargable USB" class="w-full h-full object-contain group-hover:scale-105 transition duration-500" loading="eager" decoding="async">
             </a>
 
-            <div class="space-y-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">Cuidado Diario en Casa</span>
+            <div class="space-y-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Cuidado Diario</span>
               <h3 class="font-serif-luxury font-bold text-base text-[#181514]">
-                <a href="/limpiador" class="hover:text-[#B86B60] transition">Limpiador Facial de Poros Recargable</a>
+                <a href="/limpiador" class="hover:text-[#B86B60] transition">Limpiador Facial Recargable USB</a>
               </h3>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                Dispositivo ligero y recargable por USB con intensidad regulable para acompañar tu rutina facial diaria en 3 minutos sin cables.
+              <p class="text-xs text-stone-600 line-clamp-2">
+                Dispositivo ligero y recargable por USB con intensidad regulable para acompañar tu rutina diaria en 3 minutos.
               </p>
             </div>
           </div>
 
-          <div class="pt-4 mt-4 border-t border-stone-100 space-y-3">
-            <div class="flex items-end justify-between gap-2">
-              <div>
-                <div class="text-[10px] font-bold uppercase text-stone-400">Contra reembolso</div>
-                <div class="font-serif-luxury font-black text-xl text-[#181514]">29,99 €</div>
-              </div>
-              <div class="text-right">
-                <div class="text-[10px] font-bold uppercase text-emerald-700">Con tarjeta (-2 €)</div>
-                <div class="font-bold text-base text-emerald-700">27,99 €</div>
-              </div>
+          <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-emerald-700 whitespace-nowrap">27,99 € tarjeta</span>
+              <div class="font-serif-luxury font-black text-lg text-[#181514] whitespace-nowrap">29,99 € COD</div>
             </div>
-            <a href="/limpiador" class="btn-shimmer w-full bg-[#181514] hover:bg-[#B86B60] text-white py-3.5 px-4 rounded-xl text-xs font-extrabold uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-sm">
-              <span>Ver oferta y pedir</span>
+            <a href="/limpiador" class="bg-[#181514] text-white px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-[#B86B60] transition flex items-center gap-1.5 shadow-xs">
+              <span>Ver packs y pedir</span>
               <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
             </a>
           </div>
-        </article>
+        </div>
 
       </div>
     </div>
   </section>
 
-  <!-- LA RUTINA EDITORIAL (3 PILARES META-SAFE: LUZ, ORDEN, COMODIDAD) -->
-  <section id="rutina" class="py-16 px-4 sm:px-6">
-    <div class="max-w-5xl mx-auto space-y-10">
-      <div class="text-center space-y-2 max-w-2xl mx-auto">
-        <span class="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#B86B60]">FILOSOFÍA KIVANELI BELLEZA</span>
-        <h2 class="font-serif-luxury text-2xl sm:text-4xl font-black text-[#181514]">
-          Pequeños Gestos que Transforman tu Espacio
+  <!-- 2. COMPARATIVA VISUAL DE ESPACIO Y COMODIDAD (META SAFE) -->
+  <section id="espacio" class="py-20 bg-white border-y border-[#D48B80]/15 relative reveal-on-scroll">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center space-y-3 mb-14">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-widest">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+          Orden, Luz y Comodidad Diaria
+        </div>
+        <h2 class="font-serif-luxury text-3xl md:text-5xl font-black text-[#181514]">
+          Tu Espacio de Belleza sin Complicaciones
         </h2>
+        <p class="text-stone-600 text-sm md:text-base max-w-xl mx-auto">
+          Diseñados para que cada minuto frente al espejo o en el coche resulte práctico, luminoso y despejado.
+        </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="glass-card rounded-3xl p-6 space-y-3 text-center">
-          <div class="w-12 h-12 rounded-2xl bg-[#F6EAE7] text-[#B86B60] mx-auto flex items-center justify-center">
-            <i data-lucide="sun" class="w-6 h-6"></i>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+        <div class="glass-panel rounded-3xl overflow-hidden shadow-xl border-2 border-rose-200/80 flex flex-col justify-between bg-white">
+          <div class="relative aspect-square bg-white overflow-hidden">
+            <img src="/assets/images/cod/espejo/imagen-3-escena.jpg" alt="Iluminación uniforme con Espejo LED USB-C" class="w-full h-full object-contain" loading="lazy" decoding="async">
+            <div class="absolute top-4 left-4 bg-[#181514]/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#D48B80]/40 text-white text-xs font-bold uppercase tracking-wider">
+              ✨ LUZ REGULABLE SIN PILAS
+            </div>
           </div>
-          <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Luz Uniforme</h3>
-          <p class="text-xs text-stone-600 leading-relaxed">
-            Iluminación LED en 3 tonos regulables para ver con claridad en cualquier desplazamiento o espacio sin luz natural.
-          </p>
+          <div class="p-6 md:p-8 space-y-3">
+            <h4 class="font-serif-luxury font-bold text-xl text-[#181514]">Retoques Claros a Cualquier Hora</h4>
+            <p class="text-xs md:text-sm text-stone-600 leading-relaxed">
+              Alterna entre luz cálida, neutra o fría con un solo toque y olvídate de buscar luz en el coche o en viajes.
+            </p>
+          </div>
         </div>
 
-        <div class="glass-card rounded-3xl p-6 space-y-3 text-center">
-          <div class="w-12 h-12 rounded-2xl bg-[#F6EAE7] text-[#B86B60] mx-auto flex items-center justify-center">
-            <i data-lucide="layout-grid" class="w-6 h-6"></i>
+        <div class="glass-panel rounded-3xl overflow-hidden shadow-2xl border-2 border-emerald-300/80 flex flex-col justify-between bg-white">
+          <div class="relative aspect-square bg-white overflow-hidden">
+            <img src="/assets/images/cod/organizador/imagen-3-escena.jpg" alt="Tocador ordenado con organizador de 2 cajones" class="w-full h-full object-contain" loading="lazy" decoding="async">
+            <div class="absolute top-4 left-4 bg-emerald-950/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-emerald-400/40 text-white text-xs font-bold uppercase tracking-wider">
+              ✨ TOCADOR SIEMPRE DESPEJADO
+            </div>
           </div>
-          <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Orden a la Vista</h3>
-          <p class="text-xs text-stone-600 leading-relaxed">
-            Acrílico transparente y compartimentos dedicados para mantener tu tocador despejado y tus brochas y labiales siempre a mano.
-          </p>
+          <div class="p-6 md:p-8 space-y-3">
+            <h4 class="font-serif-luxury font-bold text-xl text-[#181514]">Cada Brocha y Labial en su Sitio</h4>
+            <p class="text-xs md:text-sm text-stone-600 leading-relaxed">
+              Acrílico transparente con 2 cajones con malla negra antideslizante para ver todo de un vistazo en segundos.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3. LOS 3 SECRETOS DE TU RUTINA DIARIA -->
+  <section id="formula" class="py-20 bg-[#FAF7F2] relative reveal-on-scroll">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto space-y-3 mb-16">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F6EAE7] text-[#B86B60] text-xs font-bold uppercase tracking-widest">
+          Autocuidado &amp; Comodidad en Casa
+        </div>
+        <h2 class="font-serif-luxury text-3xl md:text-5xl font-black text-[#181514]">
+          Los 3 Pilares de tu Rutina Diaria
+        </h2>
+        <p class="text-stone-600 text-sm md:text-base">
+          Una combinación práctica para iluminar tus desplazamientos, mantener tu tocador en orden y dedicar 3 minutos cómodos a tu rutina nocturna.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <!-- Pilar 1 -->
+        <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-4 hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/20 group flex flex-col justify-between bg-white">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-rose-50 flex items-center justify-center text-[#B86B60] shadow-inner group-hover:scale-110 transition duration-300">
+              <i data-lucide="sun" class="w-7 h-7"></i>
+            </div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#B86B60] bg-[#F6EAE7] px-2.5 py-0.5 rounded-full">1. Iluminación USB-C</span>
+            <h3 class="font-serif-luxury text-xl font-bold text-[#181514]">Espejo LED 3 Tonos</h3>
+            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">
+              Formato ultrafino de <strong>25 × 12,7 × 2,2 cm</strong> con correas para parasol de coche o uso portátil, sensor táctil y batería recargable.
+            </p>
+            <div class="pt-1 flex items-center gap-2 text-xs font-semibold text-emerald-700">
+              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
+              <span>29,99 € COD · 27,99 € tarjeta</span>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
+            <span class="font-serif-luxury font-bold text-sm text-[#181514] whitespace-nowrap">29,99&nbsp;€</span>
+            <a href="/espejo" class="bg-[#181514] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#D48B80] transition">
+              Ver Espejo LED
+            </a>
+          </div>
         </div>
 
-        <div class="glass-card rounded-3xl p-6 space-y-3 text-center">
-          <div class="w-12 h-12 rounded-2xl bg-[#F6EAE7] text-[#B86B60] mx-auto flex items-center justify-center">
-            <i data-lucide="sparkles" class="w-6 h-6"></i>
+        <!-- Pilar 2 -->
+        <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-4 hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-purple-200 group flex flex-col justify-between bg-white">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-700 shadow-inner group-hover:scale-110 transition duration-300">
+              <i data-lucide="layout-grid" class="w-7 h-7"></i>
+            </div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">2. Orden Transparente</span>
+            <h3 class="font-serif-luxury text-xl font-bold text-[#181514]">Organizador 2 Cajones</h3>
+            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">
+              Medidas compactas (<strong>19 × 11,2 × 16 cm</strong>) con bandeja superior multicompartimentos y 2 cajones con malla negra antideslizante.
+            </p>
+            <div class="pt-1 flex items-center gap-2 text-xs font-semibold text-purple-800">
+              <i data-lucide="check-circle" class="w-4 h-4 text-purple-600 flex-shrink-0"></i>
+              <span>34,99 € COD · 32,99 € tarjeta</span>
+            </div>
           </div>
-          <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Rutina Sin Cables</h3>
-          <p class="text-xs text-stone-600 leading-relaxed">
-            Accesorios ligeros y recargables por USB pensados para acompañarte con total comodidad en casa o de viaje.
-          </p>
+          <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
+            <span class="font-serif-luxury font-bold text-sm text-[#181514] whitespace-nowrap">34,99&nbsp;€</span>
+            <a href="/organizador" class="bg-[#181514] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-purple-700 transition">
+              Ver Organizador
+            </a>
+          </div>
         </div>
+
+        <!-- Pilar 3 -->
+        <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-4 hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-amber-200 group flex flex-col justify-between bg-white">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-700 shadow-inner group-hover:scale-110 transition duration-300">
+              <i data-lucide="sparkles" class="w-7 h-7"></i>
+            </div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">3. Rutina Sin Cables</span>
+            <h3 class="font-serif-luxury text-xl font-bold text-[#181514]">Limpiador Facial USB</h3>
+            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">
+              Ligero (<strong>130 g</strong>), ergonómico y con niveles regulables para acompañar cómodamente tu rutina diaria de cuidado facial en casa.
+            </p>
+            <div class="pt-1 flex items-center gap-2 text-xs font-semibold text-amber-800">
+              <i data-lucide="check-circle" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
+              <span>29,99 € COD · 27,99 € tarjeta</span>
+            </div>
+          </div>
+          <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
+            <span class="font-serif-luxury font-bold text-sm text-[#181514] whitespace-nowrap">29,99&nbsp;€</span>
+            <a href="/limpiador" class="bg-[#181514] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-amber-700 transition">
+              Ver Limpiador
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Scroll CTA Bar -->
+      <div class="mt-12 pt-8 border-t border-[#D48B80]/20 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-stone-200">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-rose-100 text-[#B86B60] flex items-center justify-center flex-shrink-0 shadow-inner">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-serif-luxury font-bold text-sm text-[#181514]">Explora Todas las Categorías de KIVANELI</div>
+            <div class="text-[11px] text-stone-500">Hogar, Mascotas, Cocina y Belleza · Envío urgente 24h · Pago al recibir o -2 € tarjeta</div>
+          </div>
+        </div>
+        <a href="/" class="btn-shimmer bg-rose-gradient text-white px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider shadow-md hover:scale-105 transition flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="grid" class="w-4 h-4"></i>
+          <span>Ir al escaparate completo →</span>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 4. LA COLECCIÓN EN 3 PASOS EN VÍDEO -->
+  <section id="ritual-escalones" class="py-24 bg-white border-y border-[#D48B80]/15 relative reveal-on-scroll">
+    <div class="max-w-7xl mx-auto px-6 space-y-24">
+
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-100 text-[#B86B60] text-xs font-bold uppercase tracking-widest">
+          Demostraciones en Vídeo
+        </div>
+        <h2 class="font-serif-luxury text-3xl md:text-5xl font-black text-[#181514]">
+          Tu Rutina KIVANELI en 3 Pasos
+        </h2>
+        <p class="text-stone-600 text-sm md:text-base">
+          Luz uniforme, orden visible y comodidad diaria sin cables.
+        </p>
+      </div>
+
+      <!-- Paso 1: Espejo LED -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-5">
+          <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white aspect-[9/16] max-w-[320px] mx-auto bg-[#F6EAE7]">
+            <video id="vidEspejo" class="w-full h-full object-cover lazy-video" muted loop playsinline preload="none" poster="/assets/images/cod/espejo/imagen-1-hero.jpg" data-src="/assets/videos/cod/espejo-principal.mp4">
+            </video>
+            <div class="absolute top-3 left-3 bg-[#181514]/80 backdrop-blur-md px-3 py-1 rounded-full text-amber-300 text-[10px] font-extrabold tracking-wider">
+              ⭐ PASO 1: LUZ LED
+            </div>
+            <button type="button" onclick="toggleAudio('vidEspejo','iconVidEspejo')" aria-label="Activar o silenciar audio" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#181514]/80 text-white flex items-center justify-center">
+              <i id="iconVidEspejo" data-lucide="volume-x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#B86B60]">
+            <span class="w-6 h-6 rounded-full bg-[#F6EAE7] flex items-center justify-center text-xs font-bold">1</span>
+            Iluminación Táctil 3 Tonos
+          </div>
+          <h3 class="font-serif-luxury text-3xl md:text-4xl font-bold text-[#181514]">
+            Espejo LED Recargable USB-C
+          </h3>
+          <p class="text-stone-600 text-sm md:text-base leading-relaxed">
+            Su marco luminoso ofrece luz cálida, neutra o fría con un toque. Ideal para el parasol del coche o llevar en tu bolsa de viaje sin depender de pilas.
+          </p>
+          <div class="pt-4 flex items-center gap-4 flex-wrap">
+            <a href="/espejo" class="btn-shimmer bg-rose-gradient text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg hover:scale-105 transition flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+              <span>Pedir desde 27,99 € tarjeta / 29,99 € COD</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 2: Organizador 2 Cajones -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5 order-2 lg:order-1">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-purple-800">
+            <span class="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center text-xs font-bold text-purple-700">2</span>
+            Orden en Tocador &amp; Baño
+          </div>
+          <h3 class="font-serif-luxury text-3xl md:text-4xl font-bold text-[#181514]">
+            Organizador de Maquillaje 2 Cajones
+          </h3>
+          <p class="text-stone-600 text-sm md:text-base leading-relaxed">
+            Acrílico transparente con bandeja superior de compartimentos y 2 cajones interiores con malla negra antideslizante. Encuentra cada brocha, labial o joya a primera vista.
+          </p>
+          <div class="pt-4 flex items-center gap-4 flex-wrap">
+            <a href="/organizador" class="btn-shimmer bg-[#181514] hover:bg-purple-800 text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg transition flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+              <span>Pedir desde 32,99 € tarjeta / 34,99 € COD</span>
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-5 order-1 lg:order-2">
+          <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-purple-200 aspect-[9/16] max-w-[320px] mx-auto bg-purple-50">
+            <video id="vidOrganizador" class="w-full h-full object-cover lazy-video" muted loop playsinline preload="none" poster="/assets/images/cod/organizador/imagen-1-hero.jpg" data-src="/assets/videos/cod/organizador-principal.mp4">
+            </video>
+            <div class="absolute top-3 left-3 bg-purple-950/85 backdrop-blur-md px-3 py-1 rounded-full text-purple-200 text-[10px] font-extrabold tracking-wider">
+              💜 PASO 2: ORDEN
+            </div>
+            <button type="button" onclick="toggleAudio('vidOrganizador','iconVidOrg')" aria-label="Activar o silenciar audio" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#181514]/80 text-white flex items-center justify-center">
+              <i id="iconVidOrg" data-lucide="volume-x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paso 3: Limpiador Facial -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-5">
+          <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-amber-200 aspect-[9/16] max-w-[320px] mx-auto bg-amber-50">
+            <video id="vidLimpiador" class="w-full h-full object-cover lazy-video" muted loop playsinline preload="none" poster="/assets/images/cod/limpiador/imagen-1-hero.jpg" data-src="/assets/videos/cod/limpiador-principal.mp4">
+            </video>
+            <div class="absolute top-3 left-3 bg-amber-950/85 backdrop-blur-md px-3 py-1 rounded-full text-amber-200 text-[10px] font-extrabold tracking-wider">
+              ✨ PASO 3: RUTINA USB
+            </div>
+            <button type="button" onclick="toggleAudio('vidLimpiador','iconVidLimp')" aria-label="Activar o silenciar audio" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#181514]/80 text-white flex items-center justify-center">
+              <i id="iconVidLimp" data-lucide="volume-x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-800">
+            <span class="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center text-xs font-bold text-amber-700">3</span>
+            Rutina Diaria en 3 Minutos
+          </div>
+          <h3 class="font-serif-luxury text-3xl md:text-4xl font-bold text-[#181514]">
+            Limpiador Facial Recargable USB
+          </h3>
+          <p class="text-stone-600 text-sm md:text-base leading-relaxed">
+            Diseño ergonómico ligero (130 g) con batería USB y niveles de intensidad regulables para completar tu rutina facial en casa con total comodidad.
+          </p>
+          <div class="pt-4 flex items-center gap-4 flex-wrap">
+            <a href="/limpiador" class="btn-shimmer bg-rose-gradient text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg hover:scale-105 transition flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+              <span>Pedir desde 27,99 € tarjeta / 29,99 € COD</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 5. GARANTÍAS REALES KIVANELI -->
+  <section id="garantias" class="py-20 md:py-24 bg-white border-t border-[#D48B80]/15 relative reveal-on-scroll">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
+
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold uppercase tracking-widest border border-emerald-200">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>COMPROMISO OFICIAL DE COMPRA SEGURA</span>
+        </div>
+        <h2 class="font-serif-luxury text-3xl sm:text-4xl md:text-5xl font-black text-[#181514]">
+          Tus 4 Garantías en KIVANELI
+        </h2>
+        <p class="text-stone-600 text-xs sm:text-sm md:text-base">
+          Transparencia total desde que realizas el pedido hasta que lo recibes en tu puerta.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <div class="glass-panel rounded-3xl p-6 space-y-3 border border-stone-200/90 shadow-sm flex flex-col justify-between bg-white">
+          <div class="space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="truck" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Envío 24h desde España</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Preparamos tu pedido desde almacén logístico en España con entrega GLS en 24h Península y 48–72h Baleares.
+            </p>
+          </div>
+          <a href="/seguimiento.html?from=/belleza" class="text-xs font-bold text-[#B86B60] hover:underline inline-flex items-center gap-1 pt-2">
+            <span>Seguir mi envío →</span>
+          </a>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 space-y-3 border border-stone-200/90 shadow-sm flex flex-col justify-between bg-white">
+          <div class="space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">0 € hoy COD o -2 € Tarjeta</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Abona en efectivo al repartidor contra reembolso al recibir tu paquete, o paga con tarjeta ahorrando 2,00 € con Stripe SSL.
+            </p>
+          </div>
+          <a href="#packs" class="text-xs font-bold text-[#B86B60] hover:underline inline-flex items-center gap-1 pt-2">
+            <span>Elegir mi producto →</span>
+          </a>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 space-y-3 border border-stone-200/90 shadow-sm flex flex-col justify-between bg-white">
+          <div class="space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-[#F6EAE7] text-[#B86B60] flex items-center justify-center">
+              <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">14 Días / 2 Años Garantía</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Dispones de 14 días naturales de desistimiento y 2 años de garantía legal frente a defectos de fabricación.
+            </p>
+          </div>
+          <a href="/terminos?from=/belleza" class="text-xs font-bold text-[#B86B60] hover:underline inline-flex items-center gap-1 pt-2">
+            <span>Ver condiciones y devoluciones →</span>
+          </a>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 space-y-3 border border-stone-200/90 shadow-sm flex flex-col justify-between bg-white">
+          <div class="space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+            </div>
+            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Atención Directa Elisabet</h3>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              Resolvemos tus dudas por WhatsApp (+34 623 550 119), chat de ayuda o correo oficial beauty@kivaneli.es.
+            </p>
+          </div>
+          <a href="https://wa.me/34623550119" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-700 hover:underline inline-flex items-center gap-1 pt-2">
+            <span>Escribir por WhatsApp →</span>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 6. ZONA DE FIDELIZACIÓN: CLUB AMIGAS + BOLSA DE SORTEOS CON REGISTRO -->
+  <section id="amigas" class="py-20 bg-gradient-to-b from-[#FAF7F2] to-white relative overflow-hidden reveal-on-scroll">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+
+      <!-- Club Amigas -->
+      <div class="glass-panel rounded-[2.5rem] p-8 md:p-12 border-2 border-[#D48B80]/40 shadow-2xl relative overflow-hidden">
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-widest">
+              <i data-lucide="gift" class="w-3.5 h-3.5 text-purple-600"></i>
+              Club Kivaneli &amp; Amigas · Doble Regalo
+            </div>
+
+            <h2 class="font-serif-luxury text-3xl md:text-4xl font-black text-[#181514] leading-tight">
+              Comparte KIVANELI Belleza y Gana 15 €
+            </h2>
+
+            <p class="text-stone-600 text-sm leading-relaxed">
+              Genera tu enlace único: tu amiga recibirá un cupón de bienvenida con su primer pedido y tú un vale de 15 € para el tuyo.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div class="bg-white p-4 rounded-2xl border border-purple-200 shadow-sm space-y-1.5">
+                <div class="flex items-center gap-2 text-purple-700 text-xs font-bold">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>Para tu Amiga</span>
+                </div>
+                <div class="font-serif-luxury font-bold text-sm text-[#181514]">Cupón de Bienvenida 10%</div>
+                <p class="text-[11px] text-stone-500 leading-tight">Código SEDA10 activado con su primera compra.</p>
+              </div>
+
+              <div class="bg-white p-4 rounded-2xl border border-[#D48B80]/40 shadow-sm space-y-1.5">
+                <div class="flex items-center gap-2 text-[#B86B60] text-xs font-bold">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                  <span>Para Ti</span>
+                </div>
+                <div class="font-serif-luxury font-bold text-sm text-[#181514]">Vale Regalo de 15 €</div>
+                <p class="text-[11px] text-stone-500 leading-tight">Descuento directo para tu próximo pedido.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white/95 backdrop-blur-md p-6 rounded-3xl border border-stone-200 shadow-xl space-y-4">
+            <div class="text-center space-y-1">
+              <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mx-auto shadow-sm">
+                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+              </div>
+              <h4 class="font-serif-luxury font-bold text-base text-[#181514]">Activa tu Pase de Embajadora</h4>
+            </div>
+
+            <form onsubmit="handleAmigaGenerate(event)" class="space-y-3">
+              <input type="text" id="amigaName" required placeholder="Tu Nombre" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
+              <input type="email" id="amigaEmail" required placeholder="Tu Correo Electrónico" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
+              <input type="tel" id="amigaPhone" required placeholder="Tu Teléfono Móvil" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
+              <button type="submit" id="amigaSubmitBtn" class="btn-shimmer w-full bg-purple-700 text-white py-3 px-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-purple-800 transition">
+                GENERAR MI ENLACE
+              </button>
+            </form>
+            <div id="amigaLinkBox" class="hidden p-3 bg-purple-50 rounded-xl border border-purple-200 text-xs text-purple-900 font-mono break-all text-center select-all">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bolsa de Sorteos con Registro (preparada por categoría para replicar en otras categorías) -->
+      <div id="sorteos" data-raffle-category="belleza" class="glass-panel rounded-[2.5rem] p-8 md:p-12 border-2 border-[#B86B60]/35 shadow-xl relative overflow-hidden bg-white">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F6EAE7] text-[#B86B60] text-xs font-bold uppercase tracking-widest">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i>
+              Bolsa de Sorteos KIVANELI · Categoría Belleza
+            </div>
+            <h3 class="font-serif-luxury text-2xl md:text-4xl font-black text-[#181514] leading-tight">
+              Regístrate en el Sorteo Mensual de Lotes Belleza
+            </h3>
+            <p class="text-stone-600 text-sm leading-relaxed">
+              Inscríbete gratis en la bolsa de sorteos de <strong>KIVANELI Belleza</strong> para entrar en el próximo sorteo de sets (Espejo LED + Organizador 2 Cajones + Limpiador USB) y recibir avisos exclusivos cuando activemos nuevos sorteos por categoría.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-stone-700">
+              <span class="inline-flex items-center gap-1.5 bg-[#FAF7F2] px-3 py-1.5 rounded-full border border-[#D48B80]/30">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-[#B86B60]"></i>
+                <span>Participaciones registradas: <strong id="raffleCountBelleza">—</strong></span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                <span>1 participación gratuita por correo</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-[#FAF7F2] p-6 rounded-3xl border border-[#D48B80]/30 shadow-md space-y-4">
+            <div class="text-center space-y-1">
+              <h4 class="font-serif-luxury font-bold text-base text-[#181514]">Apuntarme al Sorteo</h4>
+              <p class="text-[11px] text-stone-500">Sin coste de inscripción · España Península y Baleares</p>
+            </div>
+            <form id="raffleForm" onsubmit="handleRaffleEntry(event)" class="space-y-3">
+              <input type="text" id="raffleWebsite" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+              <input type="text" id="raffleName" required placeholder="Tu Nombre y Apellidos *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#B86B60] bg-white">
+              <input type="email" id="raffleEmail" required placeholder="Tu Correo Electrónico *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#B86B60] bg-white">
+              <input type="tel" id="rafflePhone" placeholder="Tu Móvil (opcional, para avisar si ganas)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#B86B60] bg-white">
+              <label class="flex items-start gap-2 text-[11px] text-stone-600 cursor-pointer">
+                <input type="checkbox" id="raffleConsent" required class="mt-0.5 accent-[#B86B60]">
+                <span>Acepto participar en la bolsa de sorteos y la <a href="/privacidad?from=/belleza" class="underline text-[#B86B60]">Política de Privacidad</a>.</span>
+              </label>
+              <button type="submit" id="raffleSubmitBtn" class="btn-shimmer w-full bg-rose-gradient text-white py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider shadow-md hover:opacity-95 transition">
+                PARTICIPAR EN EL SORTEO
+              </button>
+            </form>
+            <div id="raffleFeedback" class="hidden p-3 rounded-xl text-xs font-semibold text-center"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 7. SELECCIÓN RÁPIDA DE PRODUCTOS -->
+  <section id="seleccion-rapida" class="py-20 md:py-24 bg-[#FAF7F2] relative reveal-on-scroll border-t border-[#D48B80]/15">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 space-y-12">
+
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-100 text-[#B86B60] text-xs font-bold uppercase tracking-widest border border-rose-200">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          DESPACHO URGENTE 24H · ENVÍO INCLUIDO
+        </div>
+        <h2 class="font-serif-luxury text-3xl sm:text-4xl md:text-5xl font-black text-[#181514]">
+          Elige tu Accesorio Hoy
+        </h2>
+        <p class="text-stone-600 text-xs sm:text-sm md:text-base">
+          Accede al selector de 1, 2 o 3 unidades con ahorro directo, pago contra reembolso (0 € hoy) o tarjeta (-2 €).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+
+        <div class="glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between border border-stone-200 bg-white shadow-md hover:border-[#D48B80] transition">
+          <div class="space-y-3">
+            <span class="text-[10px] font-bold uppercase text-[#B86B60]">Luz USB-C · 3 Tonos</span>
+            <h3 class="font-serif-luxury font-bold text-lg text-[#181514]">Espejo LED Recargable</h3>
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-serif-luxury text-2xl font-black text-[#181514]">29,99&nbsp;€ COD</span>
+              <span class="text-xs font-bold text-emerald-700">27,99&nbsp;€ tarjeta</span>
+            </div>
+            <p class="text-xs text-stone-500 leading-relaxed">Ultrafino con control táctil y correas para parasol o viaje.</p>
+          </div>
+          <a href="/espejo" class="block text-center w-full bg-[#181514] text-white py-3 rounded-xl font-bold text-xs uppercase hover:bg-[#D48B80] transition">
+            Elegir Pack Espejo →
+          </a>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between border border-stone-200 bg-white shadow-md hover:border-[#D48B80] transition">
+          <div class="space-y-3">
+            <span class="text-[10px] font-bold uppercase text-[#B86B60]">Acrílico · 2 Cajones</span>
+            <h3 class="font-serif-luxury font-bold text-lg text-[#181514]">Organizador Maquillaje 2 Cajones</h3>
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-serif-luxury text-2xl font-black text-[#181514]">34,99&nbsp;€ COD</span>
+              <span class="text-xs font-bold text-emerald-700">32,99&nbsp;€ tarjeta</span>
+            </div>
+            <p class="text-xs text-stone-500 leading-relaxed">Transparente con malla negra antideslizante y bandeja superior.</p>
+          </div>
+          <a href="/organizador" class="block text-center w-full bg-[#181514] text-white py-3 rounded-xl font-bold text-xs uppercase hover:bg-[#D48B80] transition">
+            Elegir Pack Organizador →
+          </a>
+        </div>
+
+        <div class="glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between border border-stone-200 bg-white shadow-md hover:border-purple-300 transition">
+          <div class="space-y-3">
+            <span class="text-[10px] font-bold uppercase text-emerald-700">Rutina Diaria · USB</span>
+            <h3 class="font-serif-luxury font-bold text-lg text-[#181514]">Limpiador Facial Recargable</h3>
+            <div class="flex items-baseline gap-2.5">
+              <span class="font-serif-luxury text-2xl font-black text-[#181514]">29,99&nbsp;€ COD</span>
+              <span class="text-xs font-bold text-emerald-700">27,99&nbsp;€ tarjeta</span>
+            </div>
+            <p class="text-xs text-stone-500 leading-relaxed">Ligero (130 g), con intensidad regulable y carga USB.</p>
+          </div>
+          <a href="/limpiador" class="block text-center w-full bg-[#181514] text-white py-3 rounded-xl font-bold text-xs uppercase hover:bg-purple-700 transition">
+            Elegir Pack Limpiador →
+          </a>
+        </div>
+
       </div>
     </div>
   </section>
 
-  <!-- GARANTÍAS KIVANELI -->
-  <section id="garantias" class="py-14 bg-[#181514] text-white px-4 sm:px-6">
-    <div class="max-w-5xl mx-auto space-y-8">
+  <!-- 8. FAQ ACCORDION -->
+  <section class="py-16 bg-white border-t border-[#D48B80]/15 reveal-on-scroll">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
       <div class="text-center space-y-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#D48B80]">COMPRA TRANQUILA EN ESPAÑA</span>
-        <h2 class="font-serif-luxury text-2xl sm:text-3xl font-black text-white">Garantías KIVANELI</h2>
+        <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#B86B60]">Dudas frecuentes</span>
+        <h2 class="font-serif-luxury text-2xl sm:text-3xl font-black text-[#181514]">Preguntas Frecuentes</h2>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-2">
-          <i data-lucide="truck" class="w-5 h-5 text-[#D48B80]"></i>
-          <h3 class="font-serif-luxury font-bold text-sm text-white">Envío 24h GLS</h3>
-          <p class="text-stone-300 leading-relaxed">Entrega en 24h laborables en Península y 48–72h en Baleares, siempre incluido en el precio.</p>
-        </div>
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-2">
-          <i data-lucide="wallet" class="w-5 h-5 text-[#D48B80]"></i>
-          <h3 class="font-serif-luxury font-bold text-sm text-white">0 € hoy o -2 € tarjeta</h3>
-          <p class="text-stone-300 leading-relaxed">Paga en efectivo al repartidor al recibir tu pedido o ahorra 2,00 € pagando con tarjeta Stripe.</p>
-        </div>
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-2">
-          <i data-lucide="rotate-ccw" class="w-5 h-5 text-[#D48B80]"></i>
-          <h3 class="font-serif-luxury font-bold text-sm text-white">14 Días Desistimiento</h3>
-          <p class="text-stone-300 leading-relaxed">Derecho legal de desistimiento de 14 días naturales desde la entrega y 2 años de garantía legal.</p>
-        </div>
-        <div class="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-2">
-          <i data-lucide="message-circle" class="w-5 h-5 text-[#D48B80]"></i>
-          <h3 class="font-serif-luxury font-bold text-sm text-white">Soporte Directo</h3>
-          <p class="text-stone-300 leading-relaxed">Chat de ayuda integrado y atención por correo en beauty@kivaneli.es para cualquier consulta.</p>
-        </div>
+      <div class="space-y-3 text-xs sm:text-sm">
+        <details class="glass-card rounded-2xl p-4 sm:p-5" open>
+          <summary class="font-bold text-[#181514] cursor-pointer">¿Cómo funciona el pago contra reembolso y el descuento con tarjeta?</summary>
+          <p class="text-stone-600 mt-2 leading-relaxed">Si eliges contra reembolso pagas 0 € hoy y abonas el total exacto al repartidor de GLS al recibir tu paquete. Si prefieres pagar en el momento con tarjeta mediante Stripe, se aplica automáticamente un descuento de 2,00 € sobre el pack elegido.</p>
+        </details>
+        <details class="glass-card rounded-2xl p-4 sm:p-5">
+          <summary class="font-bold text-[#181514] cursor-pointer">¿Cuánto tarda el envío y a qué zonas enviáis?</summary>
+          <p class="text-stone-600 mt-2 leading-relaxed">Enviamos desde España con GLS en 24h laborables en Península y 48–72h laborables en Baleares, siempre con envío incluido. Actualmente no realizamos envíos a Islas Canarias, Ceuta ni Melilla.</p>
+        </details>
+        <details class="glass-card rounded-2xl p-4 sm:p-5">
+          <summary class="font-bold text-[#181514] cursor-pointer">¿Cómo funcionan el Club Amigas y la Bolsa de Sorteos?</summary>
+          <p class="text-stone-600 mt-2 leading-relaxed">En el Club Amigas generas tu enlace de embajadora: tu amiga disfruta de un 10 % con SEDA10 y tú recibes un vale de 15 €. Además, puedes apuntarte gratis en la Bolsa de Sorteos mensual con tu correo electrónico.</p>
+        </details>
       </div>
     </div>
   </section>
 
-  <!-- FOOTER -->
-  <footer class="bg-[#12100F] text-stone-400 py-10 px-4 text-xs border-t border-white/10">
-    <div class="max-w-5xl mx-auto space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
-        <a href="/" class="font-serif-luxury font-black text-base tracking-[0.22em] text-white">KIVANELI<span class="text-[#D48B80]">.</span></a>
-        <div class="flex flex-wrap gap-4 text-[11px]">
-          <a href="/" class="hover:text-white underline">Escaparate General</a>
-          <a href="/aviso-legal?from=/belleza" class="hover:text-white underline">Aviso Legal</a>
-          <a href="/privacidad?from=/belleza" class="hover:text-white underline">Privacidad</a>
-          <a href="/cookies?from=/belleza" class="hover:text-white underline">Cookies</a>
-          <a href="/terminos?from=/belleza" class="hover:text-white underline">Condiciones y Devoluciones</a>
-          <a href="/seguimiento.html?from=/belleza" class="hover:text-white underline">Seguimiento</a>
+  <!-- 9. COMPREHENSIVE LUXURY FOOTER -->
+  <footer class="w-full bg-[#181514] text-stone-400 pt-16 pb-12 text-xs border-t border-[#D48B80]/20 relative z-10 block">
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+
+        <div class="space-y-4 md:col-span-1">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-rose-gradient flex items-center justify-center text-white font-serif-luxury font-bold text-sm">K</div>
+            <span class="font-serif-luxury text-xl font-bold tracking-[0.2em] text-[#FAF7F2]">
+              KIVANELI<span class="text-[#D48B80]">.</span>
+            </span>
+          </div>
+          <p class="text-stone-500 leading-relaxed text-[11px]">
+            KIVANELI Belleza · Accesorios de luz, organización y rutina diaria con despacho urgente en España Península y Baleares.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-white font-serif-luxury font-bold text-xs uppercase tracking-wider">Navegación</h4>
+          <ul class="space-y-2 text-[11px]">
+            <li><a href="/" class="hover:text-[#D48B80] transition text-[#B86B60] font-bold">Escaparate General</a></li>
+            <li><a href="/espejo" class="hover:text-[#D48B80] transition">Espejo LED Recargable USB-C</a></li>
+            <li><a href="/organizador" class="hover:text-[#D48B80] transition">Organizador Maquillaje 2 Cajones</a></li>
+            <li><a href="/limpiador" class="hover:text-[#D48B80] transition">Limpiador Facial Recargable USB</a></li>
+            <li><a href="#amigas" class="hover:text-[#D48B80] transition">Club Amigas &amp; Bolsa de Sorteos</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-white font-serif-luxury font-bold text-xs uppercase tracking-wider">Garantía &amp; Confianza</h4>
+          <ul class="space-y-2 text-[11px]">
+            <li><span class="text-emerald-400 font-semibold flex items-center gap-1"><i data-lucide="truck" class="w-3 h-3"></i> Envíos 24h GLS Península</span></li>
+            <li><span class="text-stone-400">Pago Contra reembolso o -2 € Tarjeta</span></li>
+            <li><span class="text-stone-400">14 Días Desistimiento · 2 Años Garantía</span></li>
+            <li><a href="https://wa.me/34623550119" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-semibold hover:underline flex items-center gap-1">WhatsApp: +34 623 550 119</a></li>
+            <li><a href="/seguimiento.html?from=/belleza" class="text-[#D48B80] font-semibold hover:underline flex items-center gap-1">📦 Seguimiento de Pedido</a></li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-white font-serif-luxury font-bold text-xs uppercase tracking-wider">Club Privado Kivaneli</h4>
+          <p class="text-stone-500 text-[11px]">Suscríbete para recibir un 10% de descuento directo:</p>
+          <form onsubmit="handleNewsletterSubmit(event)" class="space-y-2">
+            <input type="email" id="newsletterEmail" required placeholder="tu-email@ejemplo.com" class="w-full px-3 py-2 rounded-lg bg-stone-900 border border-stone-800 text-xs text-white outline-none focus:border-[#D48B80]">
+            <button type="submit" class="w-full bg-rose-gradient text-white py-2 rounded-lg font-bold text-xs hover:opacity-90 transition">Unirme al Club VIP</button>
+          </form>
+          <div id="newsletterSuccess" class="text-emerald-400 text-[10px] hidden font-semibold">✨ ¡Cupón VIP SEDA10 activado!</div>
+        </div>
+
+      </div>
+
+      <div class="pt-8 border-t border-stone-800/80 flex flex-wrap items-center justify-between gap-4 text-[10px] text-stone-500">
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-400"></i> Devolución 14 Días</span>
+          <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i> Garantía Legal 2 Años</span>
+          <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i> Pago Seguro SSL 256-bit</span>
+        </div>
+        <div>
+          © 2026 KIVANELI. Todos los derechos reservados. &nbsp;|&nbsp; <a href="/aviso-legal?from=/belleza" class="hover:text-[#D48B80] underline">Aviso Legal</a> &nbsp;|&nbsp; <a href="/privacidad?from=/belleza" class="hover:text-[#D48B80] underline">Privacidad</a> &nbsp;|&nbsp; <a href="/terminos?from=/belleza" class="hover:text-[#D48B80] underline">Devoluciones</a>
         </div>
       </div>
-      <p class="text-[11px] text-stone-500">KIVANELI Belleza · Soporte: beauty@kivaneli.es · Envíos España Península y Baleares.</p>
+
     </div>
   </footer>
 
-  <script>
-    if (window.lucide) lucide.createIcons();
-  </script>
   <script src="/assets/js/kivaneli-consent.js"></script>
   <script src="/assets/js/kivaneli-pixels.js"></script>
   <script src="/assets/js/kivaneli-support.js" data-support-product="tienda"></script>
+  <script>
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobileDrawer');
+      const hamburger = document.getElementById('hamburgerIcon');
+      const close = document.getElementById('closeMenuIcon');
+      if (drawer.classList.contains('hidden')) {
+        drawer.classList.remove('hidden');
+        hamburger.classList.add('hidden');
+        close.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+        hamburger.classList.remove('hidden');
+        close.classList.add('hidden');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleAudio(videoId, iconId) {
+      const vid = document.getElementById(videoId);
+      const icon = document.getElementById(iconId);
+      if (!vid || !icon) return;
+      if (vid.muted) {
+        vid.muted = false;
+        icon.setAttribute('data-lucide', 'volume-2');
+      } else {
+        vid.muted = true;
+        icon.setAttribute('data-lucide', 'volume-x');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function handleAmigaGenerate(e) {
+      e.preventDefault();
+      const btn = document.getElementById('amigaSubmitBtn');
+      const name = document.getElementById('amigaName').value.trim();
+      const email = document.getElementById('amigaEmail').value.trim();
+      const phone = document.getElementById('amigaPhone').value.trim();
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/customer-actions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'generate_referral', name, email, phone })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'No se pudo generar tu enlace');
+
+        const box = document.getElementById('amigaLinkBox');
+        box.textContent = data.referral_link;
+        box.classList.remove('hidden');
+        if (window.confetti) confetti({ particleCount: 60 });
+      } catch (err) {
+        alert('No se pudo generar tu enlace: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('newsletterEmail').value.trim();
+
+      try {
+        const res = await fetch('/api/customer-actions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'newsletter_signup', email })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'No se pudo completar el registro');
+        document.getElementById('newsletterSuccess').classList.remove('hidden');
+      } catch (err) {
+        alert('No se pudo completar el registro: ' + err.message);
+      }
+    }
+
+    async function loadRaffleStats() {
+      try {
+        const res = await fetch('/api/customer-actions?action=raffle_stats&category=belleza');
+        const data = await res.json();
+        const el = document.getElementById('raffleCountBelleza');
+        if (el && data.success) el.textContent = String(data.total_entries || 0);
+      } catch (_) {}
+    }
+
+    async function handleRaffleEntry(e) {
+      e.preventDefault();
+      const btn = document.getElementById('raffleSubmitBtn');
+      const fb = document.getElementById('raffleFeedback');
+      const category = (document.getElementById('sorteos') && document.getElementById('sorteos').getAttribute('data-raffle-category')) || 'belleza';
+      const name = document.getElementById('raffleName').value.trim();
+      const email = document.getElementById('raffleEmail').value.trim();
+      const phone = document.getElementById('rafflePhone').value.trim();
+      const website = document.getElementById('raffleWebsite').value.trim();
+
+      btn.disabled = true;
+      fb.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/customer-actions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'enter_raffle',
+            category,
+            name,
+            email,
+            phone,
+            website,
+            source_path: window.location.pathname || '/belleza'
+          })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'No se pudo registrar la participación');
+        fb.textContent = data.message;
+        fb.className = 'p-3 rounded-xl text-xs font-semibold text-center bg-emerald-50 text-emerald-800 border border-emerald-200';
+        const cntEl = document.getElementById('raffleCountBelleza');
+        if (cntEl && data.total_entries != null) cntEl.textContent = String(data.total_entries);
+        if (!data.alreadyRegistered) {
+          document.getElementById('raffleForm').reset();
+          if (window.confetti) confetti({ particleCount: 70 });
+        }
+      } catch (err) {
+        fb.textContent = err.message;
+        fb.className = 'p-3 rounded-xl text-xs font-semibold text-center bg-rose-50 text-rose-800 border border-rose-200';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      loadRaffleStats();
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            const lazyVideos = entry.target.querySelectorAll('.lazy-video');
+            lazyVideos.forEach(v => {
+              if (v.dataset.src && !v.src) {
+                v.src = v.dataset.src;
+                v.play().catch(() => {});
+              }
+            });
+          }
+        });
+      }, { threshold: 0.15 });
+      document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+    });
+  </script>
 </body>
 </html>

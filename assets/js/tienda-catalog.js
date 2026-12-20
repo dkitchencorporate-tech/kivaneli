@@ -192,7 +192,26 @@ window.KIVANELI_TIENDA_DATA = {
             </div>
           </div>
         </article>
-      `).join('');
+      `).join('') + ((currentCat === 'all' || currentCat === 'belleza') ? `
+        <article class="rounded-3xl overflow-hidden flex flex-col justify-between p-6 border-2 border-[#D48B80]/45 bg-gradient-to-br from-[#FAF7F2] via-[#F6EAE7] to-white shadow-lg md:col-span-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div class="space-y-2 max-w-2xl">
+              <span class="inline-flex items-center gap-1.5 bg-white text-[#B86B60] border border-[#D48B80]/40 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                ✨ Espacio Exclusivo · KIVANELI Belleza
+              </span>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#181514] leading-tight">
+                Entra en la web completa de Belleza, Club Amigas y Bolsa de Sorteos
+              </h2>
+              <p class="text-sm text-stone-600 leading-relaxed">
+                Descubre nuestra experiencia dedicada de Belleza con los 3 accesorios seleccionados, vídeos paso a paso, Club de Amigas con doble regalo y registro en la bolsa mensual de sorteos.
+              </p>
+            </div>
+            <a href="/belleza" class="shrink-0 bg-[#181514] hover:bg-[#B86B60] text-white font-extrabold text-sm py-4 px-7 rounded-2xl text-center transition shadow-md">
+              Ir a KIVANELI Belleza →
+            </a>
+          </div>
+        </article>
+      ` : '');
     }
 
     renderPills();
