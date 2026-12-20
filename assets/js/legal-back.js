@@ -5,6 +5,8 @@
     '/': { href: '/', label: '← Volver a KIVANELI Tienda' },
     '/tienda': { href: '/tienda', label: '← Volver a KIVANELI Tienda' },
     '/tienda.html': { href: '/tienda', label: '← Volver a KIVANELI Tienda' },
+    '/belleza': { href: '/belleza', label: '← Volver a KIVANELI Belleza' },
+    '/belleza.html': { href: '/belleza', label: '← Volver a KIVANELI Belleza' },
     '/bolsas': { href: '/bolsas', label: '← Volver a Bolsas al Vacío' },
     '/bolsas.html': { href: '/bolsas', label: '← Volver a Bolsas al Vacío' },
     '/cepillo': { href: '/cepillo', label: '← Volver al Cepillo Vapor Mascotas' },

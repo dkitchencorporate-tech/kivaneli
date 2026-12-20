@@ -1,0 +1,44 @@
+name: Generate Matching Commercial 1600x1600 WebP Cards
+
+on:
+  push:
+    branches:
+      - feat/raiz-tienda-y-belleza-3-productos
+    paths:
+      - 'scripts/generate_beauty_commercial_cards.py'
+      - '.github/workflows/generate-beauty-cards.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Pillow and Montserrat fonts
+        run: |
+          python3 -m pip install --quiet pillow
+          mkdir -p /tmp/kiv_fonts
+          curl -fsSL https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Black.ttf -o /tmp/kiv_fonts/Montserrat-Black.ttf
+          curl -fsSL https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-ExtraBold.ttf -o /tmp/kiv_fonts/Montserrat-ExtraBold.ttf
+          curl -fsSL https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-Bold.ttf -o /tmp/kiv_fonts/Montserrat-Bold.ttf
+
+      - name: Generate 3 matching 1600x1600 WebP commercial cards
+        run: |
+          python3 scripts/generate_beauty_commercial_cards.py
+
+      - name: Commit matching commercial cards to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/images/cod/espejo/imagen-0-portada-comercial.webp assets/images/cod/organizador/imagen-0-portada-comercial.webp assets/images/cod/limpiador/imagen-0-portada-comercial.webp
+          if ! git diff --cached --quiet; then
+            git commit -m "design(beauty): add 1600x1600 commercial cards matching bolsas/cepillo/perchas editing line"
+            git push origin HEAD
+          fi
