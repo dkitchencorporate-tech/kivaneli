@@ -109,7 +109,12 @@
         </div>
         <div>
           <label class="text-xs font-bold text-stone-700">Contraseña de Administrador</label>
-          <input type="password" id="adminPass" required placeholder="••••••••••••" autocomplete="current-password" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-xs focus:border-[#D48B80] outline-none bg-white font-medium">
+          <div class="relative">
+            <input type="password" id="adminPass" required placeholder="••••••••••••" autocomplete="current-password" class="w-full pl-4 pr-11 py-3 rounded-xl border border-stone-300 text-xs focus:border-[#D48B80] outline-none bg-white font-medium">
+            <button type="button" onclick="togglePasswordVisibility('adminPass', this)" aria-label="Mostrar u ocultar contraseña" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#181514] p-1 transition">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
         
         <p id="authError" class="text-xs text-rose-600 font-bold hidden text-center"></p>
@@ -118,7 +123,65 @@
           <i data-lucide="lock" class="w-4 h-4 text-amber-400"></i>
           <span>ACCEDER AL PANEL DE GESTIÓN</span>
         </button>
+
+        <button type="button" onclick="openForgotPasswordStep()" class="w-full text-[11px] text-[#B86B60] hover:text-[#181514] font-semibold py-1 transition">
+          ¿Olvidaste tu contraseña? Restablecer por correo
+        </button>
       </form>
+
+      <div id="forgotStepBox" class="hidden space-y-4 text-left">
+        <div class="rounded-2xl bg-[#FAF7F2] border border-[#D48B80]/30 p-3.5 text-center">
+          <p class="text-[11px] font-bold text-[#B86B60] uppercase tracking-wider">Restablecer contraseña</p>
+          <p id="forgotInfoText" class="text-xs text-stone-600 mt-1">Introduce el correo autorizado para recibir un código de recuperación de 6 dígitos.</p>
+        </div>
+
+        <form id="forgotRequestForm" onsubmit="handleForgotPasswordRequest(event)" class="space-y-4">
+          <div>
+            <label class="text-xs font-bold text-stone-700">Correo del administrador</label>
+            <input type="email" id="forgotEmail" required placeholder="correo@kivaneli.es" autocomplete="username" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-xs focus:border-[#D48B80] outline-none bg-white font-medium">
+          </div>
+          <p id="forgotError" class="text-xs text-rose-600 font-bold hidden text-center"></p>
+          <button type="submit" class="w-full bg-[#181514] text-white py-3.5 rounded-xl font-bold text-xs tracking-wider uppercase hover:bg-[#D48B80] transition shadow-md flex items-center justify-center gap-2">
+            <i data-lucide="mail" class="w-4 h-4 text-amber-400"></i>
+            <span>ENVIAR CÓDIGO DE RECUPERACIÓN</span>
+          </button>
+        </form>
+
+        <form id="forgotResetForm" onsubmit="handleResetPasswordSubmit(event)" class="hidden space-y-3">
+          <div>
+            <label class="text-xs font-bold text-stone-700">Código recibido (6 dígitos)</label>
+            <input type="text" id="resetOtpCode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" class="w-full px-4 py-3 rounded-xl border border-stone-300 text-center font-mono text-lg tracking-[0.45em] font-bold focus:border-[#D48B80] outline-none bg-white">
+          </div>
+          <div>
+            <label class="text-xs font-bold text-stone-700">Nueva contraseña (mín. 10 caracteres)</label>
+            <div class="relative">
+              <input type="password" id="resetNewPass" required minlength="10" placeholder="••••••••••••" autocomplete="new-password" class="w-full pl-4 pr-11 py-3 rounded-xl border border-stone-300 text-xs focus:border-[#D48B80] outline-none bg-white font-medium">
+              <button type="button" onclick="togglePasswordVisibility('resetNewPass', this)" aria-label="Mostrar u ocultar nueva contraseña" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#181514] p-1 transition">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-stone-700">Confirmar nueva contraseña</label>
+            <div class="relative">
+              <input type="password" id="resetNewPassConfirm" required minlength="10" placeholder="••••••••••••" autocomplete="new-password" class="w-full pl-4 pr-11 py-3 rounded-xl border border-stone-300 text-xs focus:border-[#D48B80] outline-none bg-white font-medium">
+              <button type="button" onclick="togglePasswordVisibility('resetNewPassConfirm', this)" aria-label="Mostrar u ocultar confirmación" class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#181514] p-1 transition">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <p id="resetError" class="text-xs text-rose-600 font-bold hidden text-center"></p>
+          <p id="resetSuccess" class="text-xs text-emerald-700 font-bold hidden text-center"></p>
+          <button type="submit" class="w-full bg-[#181514] text-white py-3.5 rounded-xl font-bold text-xs tracking-wider uppercase hover:bg-[#D48B80] transition shadow-md flex items-center justify-center gap-2">
+            <i data-lucide="key-round" class="w-4 h-4 text-emerald-400"></i>
+            <span>GUARDAR NUEVA CONTRASEÑA</span>
+          </button>
+        </form>
+
+        <button type="button" onclick="resetAdminLoginStep()" class="w-full text-[11px] text-stone-500 hover:text-[#181514] font-semibold py-1">
+          ← Volver a iniciar sesión
+        </button>
+      </div>
 
       <div id="otpStepBox" class="hidden space-y-4 text-left">
         <div class="rounded-2xl bg-[#FAF7F2] border border-[#D48B80]/30 p-3.5 text-center">
@@ -1130,14 +1193,150 @@
     }
 
     let pendingChallengeId = null;
+    let pendingResetChallengeId = null;
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function openForgotPasswordStep() {
+      pendingResetChallengeId = null;
+      const loginForm = document.getElementById('loginStepForm');
+      const otpBox = document.getElementById('otpStepBox');
+      const forgotBox = document.getElementById('forgotStepBox');
+      const reqForm = document.getElementById('forgotRequestForm');
+      const resetForm = document.getElementById('forgotResetForm');
+      const adminEmailVal = (document.getElementById('adminEmail')?.value || '').trim();
+      const forgotEmail = document.getElementById('forgotEmail');
+      const forgotErr = document.getElementById('forgotError');
+      const resetErr = document.getElementById('resetError');
+      const resetOk = document.getElementById('resetSuccess');
+      const info = document.getElementById('forgotInfoText');
+      if (loginForm) loginForm.classList.add('hidden');
+      if (otpBox) otpBox.classList.add('hidden');
+      if (forgotBox) forgotBox.classList.remove('hidden');
+      if (reqForm) reqForm.classList.remove('hidden');
+      if (resetForm) resetForm.classList.add('hidden');
+      if (forgotEmail && adminEmailVal && !forgotEmail.value) forgotEmail.value = adminEmailVal;
+      if (forgotErr) forgotErr.classList.add('hidden');
+      if (resetErr) resetErr.classList.add('hidden');
+      if (resetOk) resetOk.classList.add('hidden');
+      if (info) info.innerText = 'Introduce el correo autorizado para recibir un código de recuperación de 6 dígitos.';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function handleForgotPasswordRequest(e) {
+      e.preventDefault();
+      const email = (document.getElementById('forgotEmail')?.value || '').trim().toLowerCase();
+      const err = document.getElementById('forgotError');
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'forgot_password', email })
+        });
+        const data = await res.json();
+        if (res.ok && data.success && data.challenge_id) {
+          pendingResetChallengeId = data.challenge_id;
+          if (err) err.classList.add('hidden');
+          const info = document.getElementById('forgotInfoText');
+          if (info) info.innerText = `Código enviado a ${data.masked_email || 'tu correo'}. Caduca en 10 min.`;
+          document.getElementById('forgotRequestForm').classList.add('hidden');
+          document.getElementById('forgotResetForm').classList.remove('hidden');
+          const codeEl = document.getElementById('resetOtpCode');
+          if (codeEl) { codeEl.value = ''; codeEl.focus(); }
+          if (window.lucide) lucide.createIcons();
+        } else {
+          throw new Error(data.error || 'No se pudo enviar el código de recuperación');
+        }
+      } catch (reqErr) {
+        if (err) {
+          err.innerText = reqErr.message;
+          err.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function handleResetPasswordSubmit(e) {
+      e.preventDefault();
+      const code = (document.getElementById('resetOtpCode')?.value || '').trim();
+      const newPassword = document.getElementById('resetNewPass')?.value || '';
+      const confirmPassword = document.getElementById('resetNewPassConfirm')?.value || '';
+      const err = document.getElementById('resetError');
+      const ok = document.getElementById('resetSuccess');
+      if (err) err.classList.add('hidden');
+      if (ok) ok.classList.add('hidden');
+
+      if (newPassword.length < 10) {
+        if (err) { err.innerText = 'La nueva contraseña debe tener al menos 10 caracteres.'; err.classList.remove('hidden'); }
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        if (err) { err.innerText = 'Las contraseñas no coinciden.'; err.classList.remove('hidden'); }
+        return;
+      }
+
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'reset_password',
+            challenge_id: pendingResetChallengeId,
+            code,
+            new_password: newPassword
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          if (ok) {
+            ok.innerText = 'Contraseña actualizada. Ya puedes iniciar sesión con la nueva contraseña.';
+            ok.classList.remove('hidden');
+          }
+          document.getElementById('resetNewPass').value = '';
+          document.getElementById('resetNewPassConfirm').value = '';
+          document.getElementById('resetOtpCode').value = '';
+          setTimeout(() => {
+            resetAdminLoginStep();
+            const adminPassEl = document.getElementById('adminPass');
+            if (adminPassEl) adminPassEl.focus();
+          }, 1800);
+        } else {
+          throw new Error(data.error || 'No se pudo restablecer la contraseña');
+        }
+      } catch (resetErr) {
+        if (err) {
+          err.innerText = resetErr.message;
+          err.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
 
     function resetAdminLoginStep() {
       pendingChallengeId = null;
+      pendingResetChallengeId = null;
       const loginForm = document.getElementById('loginStepForm');
       const otpBox = document.getElementById('otpStepBox');
+      const forgotBox = document.getElementById('forgotStepBox');
       const otpInput = document.getElementById('adminOtpCode');
       const otpErr = document.getElementById('otpError');
       if (otpBox) otpBox.classList.add('hidden');
+      if (forgotBox) forgotBox.classList.add('hidden');
       if (loginForm) loginForm.classList.remove('hidden');
       if (otpInput) otpInput.value = '';
       if (otpErr) otpErr.classList.add('hidden');
