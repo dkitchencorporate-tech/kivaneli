@@ -8,23 +8,20 @@ on:
       - 'scripts/render_belleza_ads.py'
       - '.github/workflows/render-belleza-ads.yml'
   workflow_dispatch:
-    inputs:
-      commit_web_videos:
-        description: 'Commit lightweight web landing MP4s back to current branch'
-        required: false
-        default: 'true'
 
 permissions:
   contents: write
 
 jobs:
-  render-videos:
+  render-product:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [espejo, organizador, limpiador]
     steps:
       - name: Checkout branch
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Install ffmpeg, fonts, and edge-tts
         run: |
@@ -32,32 +29,66 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           python3 -m pip install --quiet --upgrade edge-tts
 
-      - name: Render 15 Full HD 1080x1920 Ads + 3 Landing Web MP4s
+      - name: Render 5 Full HD 1080x1920 Ads + 1 Web MP4 (${{ matrix.product }})
         run: |
-          python3 scripts/render_belleza_ads.py
+          python3 scripts/render_belleza_ads.py --product ${{ matrix.product }}
 
-      - name: Verify outputs with ffprobe
+      - name: Verify with ffprobe
         run: |
-          echo "=== 1080x1920 ADS ==="
-          find dist_ads_1080x1920 -name '*.mp4' | sort | while read f; do
+          find dist_ads_1080x1920/${{ matrix.product }} -name '*.mp4' | sort | while read f; do
             dims=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$f")
             dur=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$f")
             sz=$(du -h "$f" | cut -f1)
             echo "$f | $dims | ${dur}s | $sz"
           done
-          echo "=== WEB LANDING VIDEOS ==="
-          ls -lh assets/videos/cod/*-principal.mp4
+          ls -lh assets/videos/cod/${{ matrix.product }}-principal.mp4
 
-      - name: Upload 15 Full HD 1080x1920 Ads Artifact
+      - name: Upload product ads
+        uses: actions/upload-artifact@v4
+        with:
+          name: ads-${{ matrix.product }}
+          path: dist_ads_1080x1920/${{ matrix.product }}/
+          retention-days: 14
+
+      - name: Upload web landing MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-${{ matrix.product }}
+          path: assets/videos/cod/${{ matrix.product }}-principal.mp4
+          retention-days: 14
+
+  publish-bundle:
+    needs: render-product
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download all 15 Full HD ads
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ads-*
+          path: dist_ads_1080x1920/
+
+      - name: Upload combined 15-ad artifact
         uses: actions/upload-artifact@v4
         with:
           name: kivaneli-anuncios-belleza-1080x1920
           path: dist_ads_1080x1920/
           retention-days: 14
 
-      - name: Commit 3 lightweight web landing MP4s to branch
-        if: ${{ inputs.commit_web_videos != 'false' }}
+      - name: Download 3 web landing MP4s
+        uses: actions/download-artifact@v4
+        with:
+          pattern: web-*
+          merge-multiple: true
+          path: assets/videos/cod/
+
+      - name: Commit 3 web landing MP4s to preview branch
         run: |
+          ls -lh assets/videos/cod/*-principal.mp4
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/videos/cod/espejo-principal.mp4 assets/videos/cod/organizador-principal.mp4 assets/videos/cod/limpiador-principal.mp4

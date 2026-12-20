@@ -437,14 +437,13 @@ def render_slide_clip(img_path: Path, motion: str, dur: float, out_mp4: Path):
     # Works cleanly for both 9:16 vertical hooks and 1:1 square commercial graphics without cropping text!
     is_infographic = "beneficios" in img_path.name or "detalles" in img_path.name
     if is_infographic:
-        # Keep full 1:1 infographic 100% readable centered over clean warm off-white backdrop with subtle scale pulse
         vf = (
             f"split=2[bg][fg];"
-            f"[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=36:4,eq=brightness=0.06[bgb];"
-            f"[fg]scale=1020:1020:force_original_aspect_ratio=decrease[fgs];"
-            f"[bgb][fgs]overlay=(W-w)/2:(H-h)/2-90,"
-            f"zoompan=z='min(1.06,1+0.0005*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps={fps},"
-            f"format=yuv420p"
+            f"[bg]scale=540:960:force_original_aspect_ratio=increase,crop=540:960,boxblur=18:2,eq=brightness=0.06[bgb];"
+            f"[fg]scale=510:510:force_original_aspect_ratio=decrease[fgs];"
+            f"[bgb][fgs]overlay=(W-w)/2:(H-h)/2-45,"
+            f"zoompan=z='min(1.06,1+0.0005*on)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=540x960:fps={fps},"
+            f"scale=1080:1920:flags=lanczos,format=yuv420p"
         )
     else:
         if motion == "zoom_in":
@@ -465,9 +464,9 @@ def render_slide_clip(img_path: Path, motion: str, dur: float, out_mp4: Path):
             y_expr = "ih/2-(ih/zoom/2)"
 
         vf = (
-            f"scale=1240:2200:force_original_aspect_ratio=increase,crop=1240:2200,"
-            f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':d={frames}:s=1080x1920:fps={fps},"
-            f"format=yuv420p"
+            f"scale=620:1100:force_original_aspect_ratio=increase,crop=620:1100,"
+            f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':d={frames}:s=540x960:fps={fps},"
+            f"scale=1080:1920:flags=lanczos,format=yuv420p"
         )
 
     subprocess.run([
@@ -585,11 +584,15 @@ async def render_job(job: dict):
 
 async def main():
     check_meta_compliance()
+    only_product = None
+    if len(sys.argv) >= 3 and sys.argv[1] == "--product":
+        only_product = sys.argv[2].strip().lower()
+    target_jobs = [j for j in JOBS if (not only_product or j["product"] == only_product)]
     OUT_ADS.mkdir(parents=True, exist_ok=True)
     WORK.mkdir(parents=True, exist_ok=True)
-    for job in JOBS:
+    for job in target_jobs:
         await render_job(job)
-    print("ALL 15 ADS + 3 WEB LANDING VIDEOS RENDERED SUCCESSFULLY.", flush=True)
+    print(f"RENDERED {len(target_jobs)} ADS SUCCESSFULLY (product={only_product or 'all'}).", flush=True)
 
 
 if __name__ == "__main__":
