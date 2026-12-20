@@ -3,152 +3,568 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Seguimiento de Pedido — KIVANELI</title>
+  <title>Seguimiento y confirmación de pedido — KIVANELI</title>
+  <meta name="description" content="Consulta en tiempo real el estado y seguimiento GLS de tu pedido en KIVANELI.">
 
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon-tienda.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <style>
-    :root {
-      --color-ivory: #FAF7F2;
-      --color-obsidian: #181514;
-      --color-rose-silk: #D48B80;
-      --color-rose-deep: #B86B60;
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--color-ivory);
-      color: var(--color-obsidian);
-      margin: 0;
-    }
-    .font-serif-luxury { font-family: 'Cinzel', Georgia, serif; }
-    .bg-rose-gradient { background: linear-gradient(135deg, #d48b80 0%, #b86b60 100%); }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(212, 139, 128, 0.22);
-      box-shadow: 0 10px 30px -5px rgba(24, 21, 20, 0.04);
-    }
-  </style>
+  <link rel="stylesheet" href="/assets/css/kivaneli-store.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <header class="bg-white/90 backdrop-blur-md border-b border-[#D48B80]/20 sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-3">
-        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-rose-gradient flex items-center justify-center text-white font-serif-luxury font-bold text-sm sm:text-base shadow-md">K</div>
-        <span class="font-serif-luxury text-lg sm:text-xl font-black tracking-[0.22em] text-[#181514]">
-          KIVANELI<span class="text-[#D48B80]">.</span>
+  <!-- CABECERA STICKY UNIFICADA: AVISO ROTATIVO + BARRA DE MARCA -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="kiv-ticker-bar text-white text-[11px] sm:text-xs font-semibold py-2 px-3">
+      <div class="max-w-5xl mx-auto flex items-center justify-center gap-2 text-center">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="kivStickyTickerText" data-kiv-ticker="default" class="transition-opacity duration-200">
+          Envío 24h Península con GLS · 0 € hoy contra reembolso o -2 € con tarjeta
         </span>
+      </div>
+    </div>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <a href="/tienda" class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-xl bg-slate-900 text-white font-display font-black text-base flex items-center justify-center shadow-sm group-hover:scale-105 transition">K</span>
+        <div class="leading-tight">
+          <span class="block font-display text-base sm:text-lg font-black tracking-[0.16em] text-slate-900">KIVANELI</span>
+          <span class="block text-[10px] font-semibold text-slate-500 tracking-wide">Seguimiento de pedidos</span>
+        </div>
+      </a>
+
+      <a id="trackingBackBtn" href="/tienda" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200/80 px-3.5 py-2 rounded-xl transition">
+        ← Volver a la tienda
       </a>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 sm:px-6 py-12 flex-1 w-full">
-    <div class="text-center space-y-2 mb-8">
-      <h1 class="font-serif-luxury text-2xl sm:text-3xl font-black text-[#181514]">Seguimiento de tu Pedido</h1>
-      <p class="text-xs sm:text-sm text-stone-600">Introduce tu número de pedido para ver su estado actual.</p>
-    </div>
+  <main class="hero-canvas flex-1">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
 
-    <form id="trackingForm" onsubmit="handleTrackOrder(event)" class="glass-card rounded-3xl p-6 sm:p-8 space-y-4 border-2 border-[#D48B80]/30">
-      <div class="space-y-1.5">
-        <label class="text-xs font-bold text-stone-700">Número de Pedido *</label>
-        <input type="text" id="trackOrderNumber" required placeholder="Ej. KIV-491237-ES" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#D48B80] outline-none text-sm font-mono bg-stone-50">
+      <!-- BLOQUE 1: CONFIRMACIÓN / AGRADECIMIENTO (solo cuando ?created=1) -->
+      <section id="orderThanksBanner" class="hidden kiv-card rounded-3xl p-6 sm:p-8 border-2 border-emerald-200/90 space-y-5 reveal is-visible">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-black shrink-0 shadow-sm">
+            ✓
+          </div>
+          <div class="space-y-1 flex-1">
+            <span id="thanksModeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              Pedido registrado
+            </span>
+            <h1 id="thanksHeadline" class="font-display text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+              ¡Gracias! Tu pedido está registrado
+            </h1>
+            <p id="thanksSubline" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Guarda esta página: aquí mismo verás el avance en tiempo real y el enlace de GLS en cuanto salga de almacén.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+            <span class="text-slate-500 font-semibold">Número de pedido</span>
+            <div class="flex items-center gap-2">
+              <span id="thanksOrderNum" class="font-mono font-black text-base text-slate-900">—</span>
+              <button type="button" id="copyOrderBtn" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+                Copiar
+              </button>
+            </div>
+          </div>
+
+          <div id="thanksPackRow" class="hidden flex items-center justify-between gap-3">
+            <span class="text-slate-500 font-semibold">Pack elegido</span>
+            <span id="thanksPackVal" class="font-bold text-slate-900 text-right"></span>
+          </div>
+
+          <div id="thanksTotalRow" class="hidden flex items-center justify-between gap-3">
+            <span id="thanksTotalLabel" class="text-slate-500 font-semibold">Importe total</span>
+            <span id="thanksTotalVal" class="font-display font-black text-base text-emerald-700"></span>
+          </div>
+
+          <div id="thanksAddressRow" class="hidden flex items-start justify-between gap-3">
+            <span class="text-slate-500 font-semibold shrink-0">Entrega</span>
+            <span id="thanksAddressVal" class="font-semibold text-slate-800 text-right"></span>
+          </div>
+
+          <div id="thanksPhoneRow" class="hidden flex items-center justify-between gap-3">
+            <span class="text-slate-500 font-semibold">Teléfono</span>
+            <span id="thanksPhoneVal" class="font-semibold text-slate-800"></span>
+          </div>
+        </div>
+
+        <div id="thanksBalearesAlert" class="hidden rounded-2xl bg-sky-50 border border-sky-200 px-4 py-3 text-xs font-semibold text-sky-900">
+          ℹ️ Envío a Islas Baleares: plazo estimado de entrega de <strong>48 a 72 horas laborables</strong> desde la confirmación del pedido.
+        </div>
+
+        <div id="thanksCodInfo" class="hidden rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3.5 text-xs text-amber-950 space-y-1 leading-relaxed">
+          <p class="font-extrabold">¿Qué ocurre ahora con tu pedido contra reembolso?</p>
+          <p>Hoy abonas <strong>0 €</strong>. Verificaremos tus datos de entrega antes de expedirlo con GLS 24h (Península) y abonarás el importe exacto en efectivo al repartidor al recibirlo en mano.</p>
+        </div>
+
+        <div id="thanksCardInfo" class="hidden rounded-2xl bg-emerald-50/90 border border-emerald-200 px-4 py-3.5 text-xs text-emerald-950 space-y-1 leading-relaxed">
+          <p class="font-extrabold">Pago con tarjeta verificado (-2,00 € de ahorro aplicado)</p>
+          <p>Tu pedido ya ha quedado registrado y confirmado automáticamente. Recibirás los avisos en tu correo electrónico y podrás seguir el envío GLS directamente desde el panel inferior.</p>
+        </div>
+      </section>
+
+      <!-- CABECERA ESTÁNDAR (oculta si ya mostramos el banner de confirmación) -->
+      <section id="trackingIntroHeader" class="text-center space-y-2.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white border border-slate-200 text-slate-700 shadow-xs">
+          📦 Seguimiento en directo · GLS Spain
+        </span>
+        <h1 class="font-display text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          Seguimiento de tu pedido
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
+          Introduce tu número de pedido (por ejemplo <span class="font-mono font-bold text-slate-800">KIV-123456-ES</span>) para ver su estado actualizado y el enlace del transportista.
+        </p>
+      </section>
+
+      <!-- BLOQUE 2: RESULTADO EN VIVO + BARRA DE 4 PASOS -->
+      <section id="trackingResult" class="hidden kiv-card rounded-3xl p-6 sm:p-8 space-y-6"></section>
+
+      <!-- ERROR DE CONSULTA -->
+      <div id="trackingError" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-5 py-4 text-xs sm:text-sm font-semibold text-rose-800 text-center"></div>
+
+      <!-- BLOQUE 3: FORMULARIO DE CONSULTA (visible por defecto; plegado tras crear pedido) -->
+      <section id="trackingFormWrap" class="kiv-card rounded-3xl p-6 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-display text-lg font-extrabold text-slate-900">Consultar estado de un pedido</h2>
+          <span class="text-[11px] font-semibold text-slate-500">Actualizado en tiempo real</span>
+        </div>
+
+        <form id="trackingForm" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="trackOrderNumber" class="block text-xs font-bold text-slate-700">
+                Número de pedido <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="trackOrderNumber"
+                required
+                autocomplete="off"
+                placeholder="Ej. KIV-491237-ES"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-sm font-mono font-bold bg-slate-50 uppercase"
+              >
+            </div>
+            <div class="space-y-1.5">
+              <label for="trackEmail" class="block text-xs font-bold text-slate-700">
+                Correo electrónico <span class="font-normal text-slate-400">(opcional)</span>
+              </label>
+              <input
+                type="email"
+                id="trackEmail"
+                autocomplete="email"
+                placeholder="Solo si lo pusiste al pedir"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-sm bg-slate-50"
+              >
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            id="btnTrackOrder"
+            class="w-full cta-primary cta-shimmer text-white py-3.5 px-6 rounded-2xl font-display font-extrabold text-sm tracking-wide cursor-pointer"
+          >
+            Consultar estado del pedido →
+          </button>
+        </form>
+      </section>
+
+      <!-- BOTÓN PARA DESPLEGAR CONSULTA DE OTRO PEDIDO (cuando llegamos con ?created=1) -->
+      <div id="lookupAnotherWrap" class="hidden text-center">
+        <button type="button" id="toggleLookupAnotherBtn" class="text-xs font-bold text-slate-600 hover:text-slate-950 underline underline-offset-4">
+          ¿Quieres consultar otro número de pedido?
+        </button>
       </div>
-      <div class="space-y-1.5">
-        <label class="text-xs font-bold text-stone-700">Correo Electrónico usado en el pedido *</label>
-        <input type="email" id="trackEmail" required placeholder="tu-email@ejemplo.com" class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:border-[#D48B80] outline-none text-sm bg-stone-50">
-      </div>
-      <button type="submit" id="btnTrackOrder" class="w-full bg-[#181514] text-white py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-[#D48B80] transition">
-        Consultar Estado
-      </button>
-    </form>
 
-    <div id="trackingResult" class="hidden mt-6 glass-card rounded-3xl p-6 sm:p-8 space-y-4 border-2 border-emerald-300"></div>
-    <div id="trackingError" class="hidden mt-6 p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-700 font-semibold text-center"></div>
+      <!-- BLOQUE 4: AYUDA SIN CANALES EXTERNOS + ACCESO AL ESCAPARATE -->
+      <section class="kiv-card-dark rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <p class="font-display font-extrabold text-base sm:text-lg text-white">¿Necesitas cambiar dirección o tienes una duda?</p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Abre el chat de ayuda abajo a la derecha o escríbenos a
+            <a href="mailto:beauty@kivaneli.es" class="text-emerald-300 font-bold underline">beauty@kivaneli.es</a>
+            indicando tu número de pedido.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" onclick="if(window.kivaneliOpenSupport){window.kivaneliOpenSupport();}" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs hover:bg-slate-100 transition cursor-pointer">
+            Abrir ayuda
+          </button>
+          <a href="/tienda" class="px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white font-bold text-xs hover:bg-white/20 transition">
+            Ver catálogo KIVANELI
+          </a>
+        </div>
+      </section>
 
-    <div class="text-center mt-8">
-      <a href="https://wa.me/34623550119" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#B86B60] hover:underline">¿Dudas con tu pedido? Escríbenos por WhatsApp</a>
     </div>
   </main>
 
-  <footer class="text-center text-[10px] text-stone-400 py-6">© 2026 KIVANELI COSMETICS &nbsp;|&nbsp; <a href="aviso-legal.html" class="hover:text-[#D48B80] underline">Aviso Legal</a> &nbsp;|&nbsp; <a href="politica-privacidad.html" class="hover:text-[#D48B80] underline">Privacidad</a> &nbsp;|&nbsp; <a href="politica-devoluciones.html" class="hover:text-[#D48B80] underline">Devoluciones</a></footer>
+  <footer class="bg-white border-t border-slate-200/80 py-7 px-4">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="font-semibold text-slate-700">© 2026 KIVANELI · Envíos desde España con GLS</div>
+      <nav class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+        <a href="/tienda" class="hover:text-slate-900 font-semibold">Tienda</a>
+        <a href="/aviso-legal?from=/seguimiento.html" class="hover:text-slate-900">Aviso legal</a>
+        <a href="/privacidad?from=/seguimiento.html" class="hover:text-slate-900">Privacidad</a>
+        <a href="/cookies?from=/seguimiento.html" class="hover:text-slate-900">Cookies</a>
+        <a href="/terminos?from=/seguimiento.html" class="hover:text-slate-900">Condiciones y devoluciones</a>
+      </nav>
+    </div>
+  </footer>
 
   <script>
-    const STATUS_LABELS = {
-      AWAITING_PAYMENT: { label: 'Esperando confirmación de pago', color: 'amber' },
-      PENDING_STRIPE: { label: 'Esperando confirmación de pago', color: 'amber' },
-      PENDING_CONFIRMATION: { label: 'Pedido recibido — confirmando envío', color: 'amber' },
-      PROCESSING: { label: 'En preparación en nuestro almacén', color: 'amber' },
-      CONFIRMED: { label: 'Confirmado y en preparación', color: 'amber' },
-      IN_TRANSIT: { label: 'En camino hacia tu dirección', color: 'blue' },
-      DELIVERED: { label: 'Entregado', color: 'emerald' },
-      CANCELLED: { label: 'Cancelado', color: 'stone' },
-      INCIDENT: { label: 'Incidencia en el envío — te contactaremos', color: 'rose' }
+    window.KIVANELI_SUPPORT_CONTEXT = {
+      page: 'seguimiento',
+      product: 'Seguimiento de pedido'
     };
+  </script>
+  <script src="/assets/js/kivaneli-motion.js"></script>
+  <script src="/assets/js/kivaneli-support.js"></script>
+  <script src="/assets/js/kivaneli-consent.js"></script>
+  <script src="/assets/js/kivaneli-pixels.js"></script>
+  <script>
+    (function () {
+      'use strict';
 
-    async function handleTrackOrder(e) {
-      e.preventDefault();
-      const orderNumber = document.getElementById('trackOrderNumber').value.trim().toUpperCase();
-      const email = document.getElementById('trackEmail').value.trim().toLowerCase();
-      const btn = document.getElementById('btnTrackOrder');
-      const resultBox = document.getElementById('trackingResult');
-      const errorBox = document.getElementById('trackingError');
-      resultBox.classList.add('hidden');
-      errorBox.classList.add('hidden');
-      btn.disabled = true;
+      var ALLOWED_FROM = {
+        '/tienda': { href: '/tienda', label: '← Volver a la tienda' },
+        '/bolsas': { href: '/bolsas', label: '← Volver a Bolsas al Vacío' },
+        '/cepillo': { href: '/cepillo', label: '← Volver al Cepillo Vapor' },
+        '/perchas': { href: '/perchas', label: '← Volver a Perchas Mágicas' }
+      };
 
-      try {
-        const res = await fetch('/api/customer-actions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'track_order', order_number: orderNumber, email })
-        });
-        const data = await res.json();
+      var STATUS_MAP = {
+        AWAITING_PAYMENT: { label: 'Esperando confirmación de pago', step: 1, tone: 'amber', desc: 'Estamos verificando la confirmación de tu pago. En cuanto se complete pasará automáticamente a preparación.' },
+        PENDING_STRIPE: { label: 'Esperando confirmación de pago', step: 1, tone: 'amber', desc: 'Estamos verificando la confirmación de tu pago. Actualiza en unos instantes.' },
+        PENDING_CONFIRMATION: { label: 'Pedido recibido · Validando envío', step: 1, tone: 'amber', desc: 'Hemos registrado tu pedido contra reembolso y estamos validando los datos de entrega para despacharlo con GLS.' },
+        PROCESSING: { label: 'En preparación', step: 2, tone: 'sky', desc: 'Tu pedido está en curso de preparación en almacén en España. Te avisaremos en cuanto GLS genere el código de seguimiento.' },
+        CONFIRMED: { label: 'Confirmado · Preparando en almacén', step: 2, tone: 'sky', desc: 'Tu pedido está confirmado y preparándose en nuestro almacén de España para recogida de GLS.' },
+        IN_TRANSIT: { label: 'En reparto con GLS', step: 3, tone: 'indigo', desc: 'Tu paquete ya está en manos de GLS Spain rumbo a tu dirección.' },
+        DELIVERED: { label: 'Entregado', step: 4, tone: 'emerald', desc: 'Tu pedido figura como entregado. ¡Gracias por confiar en KIVANELI!' },
+        CANCELLED: { label: 'Cancelado', step: 0, tone: 'slate', desc: 'Este pedido ha sido cancelado. Si necesitas ayuda o quieres volver a pedir, abre el chat de ayuda.' },
+        INCIDENT: { label: 'Incidencia en entrega', step: 3, tone: 'rose', desc: 'GLS ha notificado una incidencia en el intento de entrega. Escríbenos desde el botón de ayuda con tu número de pedido para resolverlo hoy.' }
+      };
 
-        if (!data.success) {
-          errorBox.textContent = data.error || 'No se pudo consultar el pedido.';
-          errorBox.classList.remove('hidden');
-          return;
+      var TONE_CLASSES = {
+        amber: 'bg-amber-100 text-amber-900 border-amber-200',
+        sky: 'bg-sky-100 text-sky-900 border-sky-200',
+        indigo: 'bg-indigo-100 text-indigo-900 border-indigo-200',
+        emerald: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+        rose: 'bg-rose-100 text-rose-900 border-rose-200',
+        slate: 'bg-slate-200 text-slate-800 border-slate-300'
+      };
+
+      var STEPS = [
+        { num: 1, title: 'Recibido' },
+        { num: 2, title: 'Preparando' },
+        { num: 3, title: 'En reparto GLS' },
+        { num: 4, title: 'Entregado' }
+      ];
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatEur(val) {
+        var n = Number(val);
+        if (!Number.isFinite(n)) return '';
+        return n.toFixed(2).replace('.', ',') + ' €';
+      }
+
+      function safeTrackingUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        try {
+          var u = new URL(url);
+          if (u.protocol === 'https:' || u.protocol === 'http:') return u.toString();
+        } catch (_) {}
+        return '';
+      }
+
+      function readStoredOrder(orderNumber) {
+        try {
+          var raw = sessionStorage.getItem('kivaneli_last_order');
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!orderNumber || (parsed && String(parsed.orderNumber || '').toUpperCase() === String(orderNumber).toUpperCase())) {
+            return parsed;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function renderThanksBanner(params, stored) {
+        var isCreated = params.get('created') === '1';
+        var orderNumber = (params.get('order') || (stored && stored.orderNumber) || '').trim().toUpperCase();
+        if (!isCreated || !orderNumber) return;
+
+        var mode = String(params.get('method') || (stored && stored.mode) || 'COD').toUpperCase();
+        var isCard = mode === 'CARD';
+        var isBaleares = params.get('baleares') === '1' || !!(stored && stored.isBaleares);
+
+        var banner = document.getElementById('orderThanksBanner');
+        var intro = document.getElementById('trackingIntroHeader');
+        var formWrap = document.getElementById('trackingFormWrap');
+        var anotherWrap = document.getElementById('lookupAnotherWrap');
+
+        if (banner) banner.classList.remove('hidden');
+        if (intro) intro.classList.add('hidden');
+        if (formWrap) formWrap.classList.add('hidden');
+        if (anotherWrap) anotherWrap.classList.remove('hidden');
+
+        var badge = document.getElementById('thanksModeBadge');
+        var headline = document.getElementById('thanksHeadline');
+        var totalLabel = document.getElementById('thanksTotalLabel');
+        var codInfo = document.getElementById('thanksCodInfo');
+        var cardInfo = document.getElementById('thanksCardInfo');
+        var balAlert = document.getElementById('thanksBalearesAlert');
+
+        if (badge) badge.textContent = isCard ? 'Pagado con tarjeta · Confirmado' : 'Pedido registrado · Contra reembolso';
+        if (headline) headline.textContent = isCard ? '¡Pago recibido! Tu pedido ya está en curso' : '¡Gracias! Tu pedido está registrado';
+        if (totalLabel) totalLabel.textContent = isCard ? 'Total pagado con tarjeta (ahorro 2 €)' : 'Importe al repartidor (efectivo)';
+        if (codInfo) codInfo.classList.toggle('hidden', isCard);
+        if (cardInfo) cardInfo.classList.toggle('hidden', !isCard);
+        if (balAlert) balAlert.classList.toggle('hidden', !isBaleares);
+
+        var numEl = document.getElementById('thanksOrderNum');
+        if (numEl) numEl.textContent = orderNumber;
+
+        var copyBtn = document.getElementById('copyOrderBtn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(orderNumber).then(function () {
+                copyBtn.textContent = '¡Copiado!';
+                setTimeout(function () { copyBtn.textContent = 'Copiar'; }, 1800);
+              }).catch(function () {});
+            }
+          });
         }
 
-        const statusInfo = STATUS_LABELS[data.shipping_status] || { label: data.shipping_status || 'Procesando', color: 'stone' };
-        resultBox.innerHTML = `
-          <div class="flex items-center justify-between">
-            <div class="font-mono font-black text-lg text-[#181514]">${data.order_number}</div>
-            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-${statusInfo.color}-100 text-${statusInfo.color}-800">${statusInfo.label}</span>
-          </div>
-          <p class="text-xs text-stone-500">Pedido realizado el ${new Date(data.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
-          ${data.tracking_url
-            ? `<a href="${data.tracking_url}" target="_blank" rel="noopener noreferrer" class="block text-center bg-emerald-600 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-emerald-700 transition">Ver Seguimiento del Transportista</a>`
-            : `<p class="text-xs text-stone-600 bg-stone-50 border border-stone-200 rounded-xl p-3">Aún no se ha asignado un código de transportista — te avisaremos en cuanto tu pedido salga de nuestro almacén.</p>`
+        if (stored) {
+          if (stored.packLabel) {
+            document.getElementById('thanksPackVal').textContent = stored.packLabel;
+            document.getElementById('thanksPackRow').classList.remove('hidden');
           }
-        `;
-        resultBox.classList.remove('hidden');
-      } catch (err) {
-        errorBox.textContent = 'Error al consultar el pedido, inténtalo de nuevo.';
-        errorBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
+          if (Number(stored.total) > 0) {
+            document.getElementById('thanksTotalVal').textContent = formatEur(stored.total);
+            document.getElementById('thanksTotalRow').classList.remove('hidden');
+          }
+          if (stored.addressText) {
+            document.getElementById('thanksAddressVal').textContent = stored.addressText;
+            document.getElementById('thanksAddressRow').classList.remove('hidden');
+          }
+          if (stored.phoneText) {
+            document.getElementById('thanksPhoneVal').textContent = stored.phoneText;
+            document.getElementById('thanksPhoneRow').classList.remove('hidden');
+          }
+        }
       }
-    }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      const order = params.get('order');
-      const email = params.get('email');
-      if (order) document.getElementById('trackOrderNumber').value = order;
-      if (email) document.getElementById('trackEmail').value = email;
-      if (order && email) handleTrackOrder(new Event('submit'));
-      if (window.lucide) lucide.createIcons();
-    });
+      function hydrateThanksFromApi(data) {
+        if (!data) return;
+        var packRow = document.getElementById('thanksPackRow');
+        var totalRow = document.getElementById('thanksTotalRow');
+        if (data.pack_selected && packRow && packRow.classList.contains('hidden')) {
+          document.getElementById('thanksPackVal').textContent = data.pack_selected;
+          packRow.classList.remove('hidden');
+        }
+        if (Number(data.total_amount) > 0 && totalRow && totalRow.classList.contains('hidden')) {
+          document.getElementById('thanksTotalVal').textContent = formatEur(data.total_amount);
+          totalRow.classList.remove('hidden');
+        }
+      }
+
+      function renderTrackingResult(data) {
+        var resultBox = document.getElementById('trackingResult');
+        var statusCode = String(data.shipping_status || 'PROCESSING').toUpperCase();
+        var info = STATUS_MAP[statusCode] || { label: 'En curso', step: 2, tone: 'sky', desc: 'Tu pedido está siendo gestionado por nuestro equipo.' };
+        var toneClass = TONE_CLASSES[info.tone] || TONE_CLASSES.slate;
+        var isCard = String(data.payment_method || '').toUpperCase() === 'CARD' || String(data.payment_method || '').toUpperCase() === 'STRIPE';
+        var dateLabel = data.created_at
+          ? new Date(data.created_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+          : '';
+        var safeUrl = safeTrackingUrl(data.tracking_url);
+
+        var timelineHtml = '';
+        if (info.step > 0) {
+          var stepsMarkup = STEPS.map(function (st) {
+            var done = st.num <= info.step;
+            var current = st.num === info.step;
+            var dotCls = done
+              ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+              : 'bg-white text-slate-400 border-slate-300';
+            var textCls = done ? 'text-slate-900 font-extrabold' : 'text-slate-400 font-semibold';
+            return (
+              '<div class="flex flex-col items-center text-center gap-1.5 relative z-10">' +
+                '<div class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-black transition ' + dotCls + (current ? ' ring-4 ring-emerald-100' : '') + '">' +
+                  (done ? '✓' : st.num) +
+                '</div>' +
+                '<span class="text-[11px] leading-tight ' + textCls + '">' + escapeHtml(st.title) + '</span>' +
+              '</div>'
+            );
+          }).join('');
+          var pct = Math.max(0, Math.min(100, ((info.step - 1) / (STEPS.length - 1)) * 100));
+          timelineHtml = (
+            '<div class="relative pt-2 pb-1">' +
+              '<div class="absolute top-6 left-[12%] right-[12%] h-1 bg-slate-200 rounded-full overflow-hidden">' +
+                '<div class="h-full bg-emerald-500 transition-all duration-500" style="width:' + pct + '%"></div>' +
+              '</div>' +
+              '<div class="grid grid-cols-4 gap-2">' + stepsMarkup + '</div>' +
+            '</div>'
+          );
+        }
+
+        var metaItems = [];
+        if (data.pack_selected) {
+          metaItems.push('<div><span class="block text-[11px] text-slate-500 font-semibold">Artículo / Pack</span><span class="text-xs sm:text-sm font-bold text-slate-900">' + escapeHtml(data.pack_selected) + '</span></div>');
+        }
+        if (Number(data.total_amount) > 0) {
+          metaItems.push('<div><span class="block text-[11px] text-slate-500 font-semibold">' + (isCard ? 'Pagado con tarjeta' : 'Total contra reembolso') + '</span><span class="text-xs sm:text-sm font-black text-slate-900">' + escapeHtml(formatEur(data.total_amount)) + '</span></div>');
+        }
+        if (data.customer_city) {
+          metaItems.push('<div><span class="block text-[11px] text-slate-500 font-semibold">Destino</span><span class="text-xs sm:text-sm font-bold text-slate-900">' + escapeHtml(data.customer_city) + '</span></div>');
+        }
+        if (dateLabel) {
+          metaItems.push('<div><span class="block text-[11px] text-slate-500 font-semibold">Fecha de pedido</span><span class="text-xs sm:text-sm font-bold text-slate-900">' + escapeHtml(dateLabel) + '</span></div>');
+        }
+
+        resultBox.innerHTML =
+          '<div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-200/80">' +
+            '<div>' +
+              '<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Estado del envío en directo</p>' +
+              '<div class="flex flex-wrap items-center gap-2 mt-1">' +
+                '<span class="font-mono font-black text-lg sm:text-xl text-slate-900">' + escapeHtml(data.order_number) + '</span>' +
+                '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ' + (isCard ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200') + '">' +
+                  (isCard ? '💳 Tarjeta' : '🚚 Contra reembolso') +
+                '</span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border ' + toneClass + '">' + escapeHtml(info.label) + '</span>' +
+          '</div>' +
+          timelineHtml +
+          '<p class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-2xl p-4">' +
+            escapeHtml(info.desc) +
+          '</p>' +
+          (metaItems.length ? '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">' + metaItems.join('') + '</div>' : '') +
+          '<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">' +
+            (safeUrl
+              ? '<a href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer" class="flex-1 text-center cta-primary cta-shimmer text-white py-3.5 px-5 rounded-2xl font-display font-extrabold text-sm">Ver seguimiento en GLS →</a>'
+              : '<div class="flex-1 text-xs font-semibold text-slate-600 bg-slate-100/90 border border-slate-200 rounded-2xl px-4 py-3">El enlace directo de GLS aparecerá aquí automáticamente en cuanto el paquete salga de almacén.</div>') +
+            '<button type="button" id="refreshTrackingBtn" class="px-4 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition cursor-pointer shrink-0">↻ Actualizar</button>' +
+          '</div>';
+
+        resultBox.classList.remove('hidden');
+        var refreshBtn = document.getElementById('refreshTrackingBtn');
+        if (refreshBtn) {
+          refreshBtn.addEventListener('click', function () {
+            lookupOrder(data.order_number, document.getElementById('trackEmail').value.trim().toLowerCase(), false);
+          });
+        }
+      }
+
+      async function lookupOrder(orderNumber, email, silentNotFound) {
+        var btn = document.getElementById('btnTrackOrder');
+        var resultBox = document.getElementById('trackingResult');
+        var errorBox = document.getElementById('trackingError');
+        if (errorBox) errorBox.classList.add('hidden');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Consultando estado...';
+        }
+
+        try {
+          var res = await fetch('/api/customer-actions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'track_order',
+              order_number: String(orderNumber || '').trim().toUpperCase(),
+              email: String(email || '').trim().toLowerCase()
+            })
+          });
+          var data = await res.json();
+          if (!data || !data.success) {
+            if (!silentNotFound) {
+              if (resultBox) resultBox.classList.add('hidden');
+              if (errorBox) {
+                errorBox.textContent = (data && data.error) || 'No hemos encontrado ningún pedido con esos datos.';
+                errorBox.classList.remove('hidden');
+              }
+            }
+            return;
+          }
+          hydrateThanksFromApi(data);
+          renderTrackingResult(data);
+        } catch (_) {
+          if (!silentNotFound && errorBox) {
+            errorBox.textContent = 'No pudimos conectar para consultar tu pedido. Inténtalo de nuevo en unos segundos.';
+            errorBox.classList.remove('hidden');
+          }
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Consultar estado del pedido →';
+          }
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var params = new URLSearchParams(window.location.search);
+        var fromParam = (params.get('from') || '').trim().toLowerCase();
+        var backBtn = document.getElementById('trackingBackBtn');
+        if (backBtn && ALLOWED_FROM[fromParam]) {
+          backBtn.href = ALLOWED_FROM[fromParam].href;
+          backBtn.textContent = ALLOWED_FROM[fromParam].label;
+        }
+
+        var orderParam = (params.get('order') || '').trim().toUpperCase();
+        var emailParam = (params.get('email') || '').trim().toLowerCase();
+        var stored = readStoredOrder(orderParam);
+
+        renderThanksBanner(params, stored);
+
+        var orderInput = document.getElementById('trackOrderNumber');
+        var emailInput = document.getElementById('trackEmail');
+        if (orderParam && orderInput) orderInput.value = orderParam;
+        if (emailParam && emailInput) emailInput.value = emailParam;
+
+        var form = document.getElementById('trackingForm');
+        if (form) {
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var ord = orderInput ? orderInput.value.trim().toUpperCase() : '';
+            var em = emailInput ? emailInput.value.trim().toLowerCase() : '';
+            if (!ord) return;
+            lookupOrder(ord, em, false);
+          });
+        }
+
+        var toggleBtn = document.getElementById('toggleLookupAnotherBtn');
+        var formWrap = document.getElementById('trackingFormWrap');
+        if (toggleBtn && formWrap) {
+          toggleBtn.addEventListener('click', function () {
+            formWrap.classList.toggle('hidden');
+            if (!formWrap.classList.contains('hidden') && orderInput) {
+              orderInput.focus();
+            }
+          });
+        }
+
+        if (orderParam) {
+          lookupOrder(orderParam, emailParam, params.get('created') === '1');
+        }
+      });
+    })();
   </script>
-  <script src="assets/js/kivaneli-consent.js"></script>
-  <script src="assets/js/kivaneli-pixels.js"></script>
 </body>
 </html>

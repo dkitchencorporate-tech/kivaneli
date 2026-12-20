@@ -111,17 +111,20 @@ window.KIVANELI_TIENDA_DATA = {
       }
 
       gridWrap.innerHTML = list.map((p) => `
-        <article class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-lg transition duration-200 flex flex-col">
+        <article class="kiv-card card-lift rounded-3xl overflow-hidden flex flex-col">
           <a href="${p.url}" class="block relative aspect-square bg-white overflow-hidden border-b border-slate-100">
-            <img src="${p.image}" alt="${p.imageAlt}" loading="eager" class="w-full h-full object-contain hover:scale-[1.02] transition duration-300">
-            <span class="absolute top-3 left-3 bg-[#111827]/90 backdrop-blur text-white text-[10.5px] font-bold px-3 py-1 rounded-full shadow-sm">
+            <img src="${p.image}" alt="${p.imageAlt}" loading="eager" class="w-full h-full object-contain hover:scale-[1.03] transition duration-300">
+            <span class="absolute top-3 left-3 bg-[#0E1116]/90 backdrop-blur text-white text-[10.5px] font-bold px-3 py-1 rounded-full shadow-sm">
               ${p.categoryLabel}
+            </span>
+            <span class="absolute top-3 right-3 bg-emerald-700 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm">
+              Envío 24h
             </span>
           </a>
 
           <div class="p-5 flex-1 flex flex-col justify-between gap-4">
             <div class="space-y-1.5">
-              <h2 class="text-lg font-extrabold text-[#111827] leading-snug">
+              <h2 class="font-display text-lg font-extrabold text-[#0E1116] leading-snug">
                 <a href="${p.url}" class="hover:text-[#C2410C] transition">${p.name}</a>
               </h2>
               <p class="text-sm text-slate-600 leading-relaxed">${p.benefit}</p>
@@ -129,19 +132,19 @@ window.KIVANELI_TIENDA_DATA = {
 
             <div class="space-y-3 pt-2 border-t border-slate-100">
               <div class="grid grid-cols-2 gap-2.5 text-xs">
-                <div class="bg-[#F8F7F4] rounded-2xl p-3 border border-slate-200/80">
+                <div class="bg-[#F6F5F1] rounded-2xl p-3 border border-slate-200/80">
                   <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Contra reembolso</div>
-                  <div class="text-lg font-black text-[#111827] leading-tight mt-0.5">${p.codPrice}</div>
+                  <div class="text-lg font-black text-[#0E1116] num-tabular leading-tight mt-0.5">${p.codPrice}</div>
                   <div class="text-[10px] text-slate-500">0 € hoy · al recibir</div>
                 </div>
-                <div class="bg-emerald-50/75 rounded-2xl p-3 border border-emerald-200">
+                <div class="bg-emerald-50/80 rounded-2xl p-3 border border-emerald-200">
                   <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-800">Con tarjeta (-2 €)</div>
-                  <div class="text-lg font-black text-emerald-800 leading-tight mt-0.5">${p.cardPrice}</div>
-                  <div class="text-[10px] text-emerald-700">Envío incluido</div>
+                  <div class="text-lg font-black text-emerald-800 num-tabular leading-tight mt-0.5">${p.cardPrice}</div>
+                  <div class="text-[10px] text-emerald-700 font-semibold">Envío incluido</div>
                 </div>
               </div>
 
-              <a href="${p.url}" class="block w-full text-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-sm py-3.5 px-4 rounded-2xl shadow-sm transition">
+              <a href="${p.url}" class="cta-primary cta-shimmer block w-full text-center font-extrabold text-sm py-3.5 px-4 rounded-2xl">
                 ${p.ctaLabel} →
               </a>
             </div>

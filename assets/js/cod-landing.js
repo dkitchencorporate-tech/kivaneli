@@ -325,11 +325,27 @@
       }
 
       const trackBtn = document.getElementById('thanksTrackingLink');
+      const trackHref = `/seguimiento.html?order=${encodeURIComponent(orderNumber || '')}&created=1&method=${encodeURIComponent(isCard ? 'CARD' : 'COD')}&from=${encodeURIComponent(window.location.pathname || '/tienda')}${isBaleares ? '&baleares=1' : ''}${email ? '&email=' + encodeURIComponent(email) : ''}`;
       if (trackBtn) {
-        trackBtn.href = `/seguimiento.html?order=${encodeURIComponent(orderNumber || '')}${email ? '&email=' + encodeURIComponent(email) : ''}`;
+        trackBtn.href = trackHref;
       }
 
+      try {
+        sessionStorage.setItem('kivaneli_last_order', JSON.stringify({
+          orderNumber: orderNumber || '',
+          mode: isCard ? 'CARD' : 'COD',
+          packLabel: packLabel || config.shortName,
+          total: Number(total || 0),
+          addressText: addressText || '',
+          phoneText: phoneText || '',
+          email: email || '',
+          isBaleares: !!isBaleares,
+          from: window.location.pathname || '/tienda'
+        }));
+      } catch (_) {}
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      return trackHref;
     }
 
     function readDraft() {
@@ -369,7 +385,7 @@
       const packLabel = (draft && draft.packLabel) || tierForReturn.orderLabel;
       const isBaleares = !!(draft && draft.zip && String(draft.zip).startsWith('07'));
 
-      showThanksView({
+      const trackUrlAfterCard = showThanksView({
         mode: 'CARD',
         orderNumber: paidOrder,
         packLabel,
@@ -402,6 +418,10 @@
         });
       }
       try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
+      // Redirect seamlessly to unified tracking + thank-you page after pixel beacon flushes
+      if (paidOrder && trackUrlAfterCard) {
+        setTimeout(() => { window.location.replace(trackUrlAfterCard); }, 450);
+      }
       return;
     }
 
@@ -567,7 +587,7 @@
             });
           }
 
-          showThanksView({
+          const trackUrlAfterCod = showThanksView({
             mode: 'COD',
             orderNumber: confirmedOrderNum,
             packLabel: tier.orderLabel,
@@ -577,6 +597,10 @@
             email,
             isBaleares: !!data.is_baleares
           });
+          // Redirect seamlessly to unified tracking + thank-you page after Lead/PedidoCOD beacon flushes
+          if (confirmedOrderNum && trackUrlAfterCod) {
+            setTimeout(() => { window.location.replace(trackUrlAfterCod); }, 450);
+          }
         } catch (err) {
           isSubmitting = false;
           if (btn) btn.disabled = false;

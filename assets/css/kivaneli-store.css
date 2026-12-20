@@ -1,0 +1,172 @@
+/* KIVANELI Multicategory DTC Storefront & Landing Design System */
+:root {
+  --kiv-bg: #F6F5F1;
+  --kiv-surface: #FFFFFF;
+  --kiv-ink: #0E1116;
+  --kiv-ink-soft: #475569;
+  --kiv-accent: #C2410C;
+  --kiv-accent-bright: #EA580C;
+  --kiv-accent-dark: #9A3412;
+  --kiv-emerald: #047857;
+  --kiv-border: rgba(15, 23, 42, 0.09);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--kiv-bg);
+  color: var(--kiv-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle warm ambient editorial backdrop for hero sections */
+.hero-canvas {
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(234, 88, 12, 0.09), transparent 60%),
+    radial-gradient(700px 380px at 10% 10%, rgba(4, 120, 87, 0.06), transparent 60%),
+    var(--kiv-bg);
+}
+
+/* Elevated DTC surface cards */
+.kiv-card {
+  background: var(--kiv-surface);
+  border: 1px solid var(--kiv-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 34px -12px rgba(15, 23, 42, 0.09);
+}
+
+.kiv-card-dark {
+  background:
+    radial-gradient(600px 320px at 90% 10%, rgba(234, 88, 12, 0.18), transparent 60%),
+    radial-gradient(500px 300px at 0% 100%, rgba(16, 185, 129, 0.14), transparent 55%),
+    #0E1116;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 20px 50px -16px rgba(14, 17, 22, 0.45);
+}
+
+.card-lift {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+}
+.card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05), 0 22px 44px -14px rgba(15, 23, 42, 0.14);
+}
+
+/* Primary CTA with refined shimmer sweep */
+.cta-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+  color: #FFFFFF;
+  box-shadow: 0 10px 26px -6px rgba(194, 65, 12, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.cta-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px -6px rgba(194, 65, 12, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+.cta-primary:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.cta-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+  transform: skewX(-18deg);
+  animation: kivShimmer 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes kivShimmer {
+  0%, 58% { left: -130%; }
+  88%, 100% { left: 165%; }
+}
+
+/* Subtle live stock/dispatch pulse dot */
+.pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #10B981;
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  border: 2px solid #10B981;
+  opacity: 0;
+  animation: kivPulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes kivPulseRing {
+  0% { transform: scale(0.7); opacity: 0.7; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Tier & payment selector tactile states */
+.tier-active {
+  border-color: #0E1116 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 0 0 1px #0E1116, 0 12px 26px -10px rgba(14, 17, 22, 0.16) !important;
+}
+
+/* Sticky top bar rotating message */
+.kiv-ticker-bar {
+  background: #0E1116;
+  color: #F1F5F9;
+  min-height: 30px;
+}
+.kiv-ticker-msg {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.kiv-ticker-msg.is-fading {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* Scroll reveal micro-animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Device-like framing for vertical product videos */
+.video-stage {
+  box-shadow: 0 24px 60px -16px rgba(14, 17, 22, 0.32), 0 0 0 5px #FFFFFF, 0 0 0 6px rgba(15, 23, 42, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-shimmer::after,
+  .pulse-dot::after {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

@@ -8,35 +8,33 @@
   <link rel="icon" type="image/svg+xml" href="/favicon-tienda.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: #F8F7F4; color: #111827; }
-    .tier-active { border-color: #111827 !important; background: #FFFFFF !important; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.08); }
-    html { scroll-behavior: smooth; }
-  </style>
+  <link rel="stylesheet" href="/assets/css/kivaneli-store.css">
 </head>
 <body class="pb-24 md:pb-0 antialiased">
 
-  <!-- Ethical Announcement Strip -->
-  <div class="bg-[#111827] text-slate-200 text-[11px] font-semibold text-center px-3 py-2">
-    🚚 Envío 24h Península incluido · 💶 0 € hoy contra reembolso o <span class="text-emerald-400 font-bold">-2 € con tarjeta</span> · 🇪🇸 Stock en España
-  </div>
-
-  <!-- Unified Brand Header (no collapsible menus) -->
-  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <a href="/tienda" class="inline-flex items-center gap-2.5" aria-label="Volver al escaparate KIVANELI">
-        <span class="w-8 h-8 rounded-lg bg-[#111827] text-white font-extrabold text-sm flex items-center justify-center relative shrink-0">
-          K<span class="w-1.5 h-1.5 rounded-full bg-[#EA580C] absolute top-1.5 right-1.5"></span>
-        </span>
-        <span class="font-extrabold text-base tracking-[0.18em] text-[#111827]">KIVANELI<span class="text-[#EA580C]">.</span></span>
-      </a>
-      <div class="flex items-center gap-2">
-        <a href="/tienda" class="hidden sm:inline-block text-xs font-bold text-slate-600 hover:text-[#111827] px-3 py-2">Ver tienda</a>
-        <a href="#pedido-cod" class="bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-extrabold px-4 py-2 rounded-full transition shadow-sm">
-          Pedir · 24,99 €
+  <!-- Unified Sticky Wrapper: Delivery Ticker + Brand Header move together on scroll -->
+  <header class="sticky top-0 z-30 shadow-sm">
+    <div class="kiv-ticker-bar px-3 py-1.5 flex items-center justify-center text-center">
+      <span id="kivStickyTickerText" class="kiv-ticker-msg text-[11px] font-semibold tracking-wide">
+        🚚 Envío 24h Península incluido · 48–72h Baleares · Almacén en España
+      </span>
+    </div>
+    <div class="bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <a href="/tienda" class="inline-flex items-center gap-2.5" aria-label="Volver al escaparate KIVANELI">
+          <span class="w-8 h-8 rounded-lg bg-[#0E1116] text-white font-display font-extrabold text-sm flex items-center justify-center relative shrink-0 shadow-sm">
+            K<span class="w-1.5 h-1.5 rounded-full bg-[#EA580C] absolute top-1.5 right-1.5"></span>
+          </span>
+          <span class="font-display font-extrabold text-base tracking-[0.16em] text-[#0E1116]">KIVANELI<span class="text-[#EA580C]">.</span></span>
         </a>
+        <div class="flex items-center gap-2">
+          <a href="/tienda" class="hidden sm:inline-block text-xs font-bold text-slate-600 hover:text-[#0E1116] px-3 py-2">Ver tienda</a>
+          <a href="#pedido-cod" class="cta-primary cta-shimmer text-xs font-extrabold px-4 py-2 rounded-full">
+            Pedir · 24,99 €
+          </a>
+        </div>
       </div>
     </div>
   </header>
@@ -82,20 +80,21 @@
   </section>
 
   <!-- Main Landing Content -->
-  <main id="landingMainContent">
+  <main id="landingMainContent" class="hero-canvas">
 
     <!-- HERO (mobile-first: headline + trust strip + CTA visible without scroll) -->
-    <section id="top" class="max-w-5xl mx-auto px-4 pt-5 pb-8 md:py-10">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+    <section id="top" class="max-w-5xl mx-auto px-4 pt-6 pb-8 md:py-12">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
 
         <div class="md:col-span-7 md:order-2 space-y-4">
-          <div class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-800 text-[11px] font-bold px-3 py-1 rounded-full">
+          <div class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-800 text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
+            <span class="pulse-dot"></span>
             <span>Mascotas · Cuidado diario</span>
             <span class="text-slate-300">•</span>
-            <span class="text-emerald-700">Color Blanco · Envío incluido</span>
+            <span class="text-emerald-700">Color Blanco · Stock España</span>
           </div>
 
-          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#111827] leading-[1.12]">
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-[#0E1116] leading-[1.06]">
             Menos pelos en el sofá y en tu ropa <span class="text-[#C2410C]">con un cepillado suave que les encanta</span>
           </h1>
 
@@ -105,22 +104,22 @@
 
           <!-- Trust Strip visible WITHOUT scroll on mobile -->
           <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-slate-800">
-            <div class="bg-white rounded-2xl p-2.5 border border-slate-200">🚚 24h Península<br><span class="font-normal text-slate-500 text-[10px]">48–72h Baleares</span></div>
-            <div class="bg-white rounded-2xl p-2.5 border border-slate-200">💶 0 € hoy COD<br><span class="font-normal text-slate-500 text-[10px]">o -2 € tarjeta</span></div>
-            <div class="bg-white rounded-2xl p-2.5 border border-slate-200">🛡️ 14 días / 2 años<br><span class="font-normal text-slate-500 text-[10px]">Devolución y garantía</span></div>
+            <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm">🚚 24h Península<br><span class="font-normal text-slate-500 text-[10px]">48–72h Baleares</span></div>
+            <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm">💶 0 € hoy COD<br><span class="font-semibold text-emerald-700 text-[10px]">o -2 € tarjeta</span></div>
+            <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm">🛡️ 14 días / 2 años<br><span class="font-normal text-slate-500 text-[10px]">Devolución y garantía</span></div>
           </div>
 
-          <!-- Clean Price + Primary CTA Box -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+          <!-- Elevated Price + Primary CTA Box -->
+          <div class="kiv-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Cepillo Blanco USB · Envío incluido</div>
               <div class="flex items-baseline gap-2.5 mt-0.5">
-                <span class="text-3xl font-black text-[#111827]">24,99 €</span>
-                <span class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">22,99 € con tarjeta</span>
+                <span class="text-3xl font-black text-[#0E1116] num-tabular">24,99 €</span>
+                <span class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">22,99 € con tarjeta</span>
               </div>
-              <p class="text-xs text-slate-500 mt-1">Pide sin registro · Pago al recibir o tarjeta segura Stripe.</p>
+              <p class="text-xs text-slate-500 mt-1">Sin registro · Seguimiento directo al confirmar.</p>
             </div>
-            <a href="#pedido-cod" class="w-full sm:w-auto text-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-sm px-6 py-3.5 rounded-xl shadow-md transition">
+            <a href="#pedido-cod" class="cta-primary cta-shimmer w-full sm:w-auto text-center font-extrabold text-sm px-6 py-4 rounded-xl">
               QUIERO MI CEPILLO →
             </a>
           </div>
@@ -128,7 +127,7 @@
 
         <!-- Vertical Video Column -->
         <div class="md:col-span-5 md:order-1 flex flex-col items-center">
-          <div class="relative w-full max-w-[320px] aspect-[9/16] rounded-3xl overflow-hidden bg-[#111827] shadow-xl border-4 border-white">
+          <div class="video-stage relative w-full max-w-[320px] aspect-[9/16] rounded-[30px] overflow-hidden bg-[#0E1116]">
             <video id="heroProductVideo" class="w-full h-full object-cover" autoplay muted loop playsinline controls preload="metadata" poster="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp">
               <source src="/assets/videos/cod/cepillo-hero.mp4" type="video/mp4">
             </video>
@@ -136,55 +135,55 @@
               🔇 Activar sonido
             </button>
           </div>
-          <p class="text-[11px] text-slate-500 mt-2 text-center">Demostración de uso · Toca para activar el sonido</p>
+          <p class="text-[11px] text-slate-500 mt-2.5 text-center">Demostración de uso · Toca para activar el sonido</p>
         </div>
 
       </div>
     </section>
 
     <!-- FIRST SCROLL: BEFORE / AFTER VISUAL COMPARISON (1:1 uncropped) -->
-    <section class="max-w-5xl mx-auto px-4 py-6">
-      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+    <section class="max-w-5xl mx-auto px-4 py-6 reveal">
+      <div class="kiv-card rounded-3xl p-5 sm:p-8 space-y-5">
         <div class="text-center max-w-2xl mx-auto space-y-1">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#C2410C]">Antes y después</span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-[#111827]">Cepillado cómodo para tu mascota y hogar más limpio</h2>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#0E1116]">Cepillado cómodo para tu mascota y hogar más limpio</h2>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-[#F8F7F4] flex flex-col">
+          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-[#F6F5F1] flex flex-col card-lift">
             <div class="relative aspect-square bg-white border-b border-slate-100">
               <img src="/assets/images/cod/cepillo/imagen-2-sofa.webp" alt="Pelos sueltos de mascota acumulados en casa" loading="lazy" class="w-full h-full object-contain">
-              <span class="absolute top-3 left-3 bg-[#111827]/90 text-white text-[11px] font-extrabold uppercase px-3 py-1 rounded-full">Antes</span>
+              <span class="absolute top-3 left-3 bg-[#0E1116]/90 text-white text-[11px] font-extrabold uppercase px-3 py-1 rounded-full">Antes</span>
             </div>
             <div class="p-4 flex-1">
-              <h3 class="font-extrabold text-sm text-slate-900">Pelos volando al cepillar y tirones incómodos</h3>
+              <h3 class="font-display font-extrabold text-base text-slate-900">Pelos volando al cepillar y tirones incómodos</h3>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">Los cepillos metálicos en seco generan electricidad estática, esparcen pelo por sofás y ropa y suelen incomodar a perros y gatos sensibles.</p>
             </div>
           </div>
 
-          <div class="rounded-2xl overflow-hidden border border-emerald-200 bg-emerald-50/40 flex flex-col">
+          <div class="rounded-2xl overflow-hidden border border-emerald-200 bg-emerald-50/40 flex flex-col card-lift">
             <div class="relative aspect-square bg-white border-b border-emerald-100">
               <img src="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp" alt="Cepillo de vapor retirando pelo suelto de forma compacta" loading="lazy" class="w-full h-full object-contain">
               <span class="absolute top-3 left-3 bg-emerald-700 text-white text-[11px] font-extrabold uppercase px-3 py-1 rounded-full">Después</span>
             </div>
             <div class="p-4 flex-1">
-              <h3 class="font-extrabold text-sm text-slate-900">Pelo recogido en una sola capa y pelaje más suelto</h3>
+              <h3 class="font-display font-extrabold text-base text-slate-900">Pelo recogido en una sola capa y pelaje más suelto</h3>
               <p class="text-xs text-slate-600 mt-1 leading-relaxed">La micro-bruma fija el pelo muerto en las púas blandas de silicona para retirarlo de una pasada mientras tu mascota disfruta el masaje.</p>
             </div>
           </div>
         </div>
 
         <div class="text-center pt-1">
-          <a href="#pedido-cod" class="inline-flex items-center justify-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs sm:text-sm px-7 py-3.5 rounded-xl shadow-sm transition">
+          <a href="#pedido-cod" class="cta-primary cta-shimmer inline-flex items-center justify-center font-extrabold text-xs sm:text-sm px-7 py-3.5 rounded-xl">
             QUIERO PROBARLO CON MI MASCOTA →
           </a>
         </div>
       </div>
     </section>
 
-    <!-- BALANCED GALLERY + BENEFITS + OBJECTIVE COMPARISON TABLE (Zero empty whitespace) -->
-    <section class="max-w-5xl mx-auto px-4 py-6">
-      <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+    <!-- BALANCED GALLERY + BENEFITS + OBJECTIVE COMPARISON TABLE -->
+    <section class="max-w-5xl mx-auto px-4 py-6 reveal">
+      <div class="kiv-card rounded-3xl p-5 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
         <div class="md:col-span-6 space-y-3">
           <div class="aspect-square rounded-2xl overflow-hidden bg-white border border-slate-200">
             <img id="galleryMainImg" src="/assets/images/cod/cepillo/imagen-3-primer-plano.webp" alt="Primer plano del cepillo de vapor con púas de silicona" class="w-full h-full object-contain">
@@ -249,8 +248,8 @@
     </section>
 
     <!-- DEDICATED BALANCED 3-STEP DEMO SECTION (Hosts 2nd video cleanly with zero gap) -->
-    <section class="max-w-5xl mx-auto px-4 py-6">
-      <div class="bg-[#111827] text-white rounded-3xl p-6 sm:p-8 shadow-lg grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
+    <section class="max-w-5xl mx-auto px-4 py-6 reveal">
+      <div class="kiv-card-dark text-white rounded-3xl p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-7 items-center">
         <div class="md:col-span-7 space-y-5">
           <div class="space-y-1">
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">Así de sencillo</span>
@@ -477,19 +476,19 @@
             <input id="codEmail" type="email" autocomplete="email" placeholder="tuemail@ejemplo.com" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:border-[#111827] outline-none">
           </div>
 
-          <button id="codSubmitBtn" type="submit" class="w-full bg-[#C2410C] hover:bg-[#9A3412] disabled:opacity-60 text-white font-extrabold text-sm sm:text-base py-4 rounded-2xl shadow-lg shadow-orange-900/15 transition">
+          <button id="codSubmitBtn" type="submit" class="cta-primary cta-shimmer w-full disabled:opacity-60 font-extrabold text-sm sm:text-base py-4 rounded-2xl">
             <span id="codSubmitBtnLabel">PEDIR CONTRA REEMBOLSO · <span id="codSubmitTotal">24,99 €</span></span>
           </button>
 
           <!-- Guarantee & Withdrawal Strip right next to CTA -->
-          <div class="bg-[#F8F7F4] border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-700 text-center">
+          <div class="bg-[#F6F5F1] border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-slate-700 text-center">
             <span>🛡️ Garantía legal de 2 años</span>
             <span>↩️ 14 días de desistimiento</span>
             <span>🚚 Envío incluido (24h Península)</span>
           </div>
 
           <p class="text-[11px] text-slate-500 text-center leading-relaxed">
-            Solo Península y Baleares (sin envíos a Canarias, Ceuta ni Melilla). Al confirmar aceptas nuestras <a href="/terminos" class="underline">Condiciones de compra y devoluciones</a> y <a href="/privacidad" class="underline">Política de privacidad</a>.
+            Solo Península y Baleares (sin envíos a Canarias, Ceuta ni Melilla). Al confirmar aceptas nuestras <a href="/terminos?from=/cepillo" class="underline">Condiciones de compra y devoluciones</a> y <a href="/privacidad?from=/cepillo" class="underline">Política de privacidad</a>.
           </p>
         </form>
       </div>
@@ -518,33 +517,34 @@
   </main>
 
   <!-- Unified Legal Footer -->
-  <footer class="bg-[#111827] text-slate-300 mt-10 py-8 px-4 text-xs">
+  <footer class="bg-[#0E1116] text-slate-300 mt-10 py-8 px-4 text-xs">
     <div class="max-w-5xl mx-auto space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-        <a href="/tienda" class="font-extrabold tracking-[0.18em] text-white">KIVANELI<span class="text-[#EA580C]">.</span></a>
+        <a href="/tienda" class="font-display font-extrabold tracking-[0.16em] text-white">KIVANELI<span class="text-[#EA580C]">.</span></a>
         <div class="flex flex-wrap gap-4 text-[11px]">
           <a href="/tienda" class="hover:text-white underline">Escaparate</a>
-          <a href="/aviso-legal" class="hover:text-white underline">Aviso Legal</a>
-          <a href="/privacidad" class="hover:text-white underline">Privacidad</a>
-          <a href="/cookies" class="hover:text-white underline">Cookies</a>
-          <a href="/terminos" class="hover:text-white underline">Condiciones y Devoluciones</a>
+          <a href="/aviso-legal?from=/cepillo" class="hover:text-white underline">Aviso Legal</a>
+          <a href="/privacidad?from=/cepillo" class="hover:text-white underline">Privacidad</a>
+          <a href="/cookies?from=/cepillo" class="hover:text-white underline">Cookies</a>
+          <a href="/terminos?from=/cepillo" class="hover:text-white underline">Condiciones y Devoluciones</a>
+          <a href="/seguimiento.html?from=/cepillo" class="hover:text-white underline">Seguimiento</a>
         </div>
       </div>
       <p class="text-[11px] text-slate-400">Soporte al cliente: beauty@kivaneli.es · Chat de ayuda integrado en la página · Envíos España Península y Baleares.</p>
     </div>
   </footer>
 
-  <!-- Sticky Mobile Bottom CTA Bar (with 1:1 mini product thumbnail) -->
-  <div id="stickyMobileBar" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3.5 py-2.5 z-40 transition-transform duration-200 shadow-[0_-8px_24px_rgba(17,24,39,0.1)]">
+  <!-- Sticky Mobile Bottom CTA Bar (with 1:1 mini product thumbnail & shimmer CTA) -->
+  <div id="stickyMobileBar" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 px-3.5 py-2.5 z-40 transition-transform duration-200 shadow-[0_-8px_24px_rgba(17,24,39,0.12)]">
     <div class="flex items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
         <img src="/assets/images/cod/cepillo/imagen-1-adios-pelos.webp" alt="Cepillo de vapor" class="w-10 h-10 rounded-lg object-contain bg-white border border-slate-200 shrink-0">
         <div>
           <div class="text-[10px] font-bold uppercase text-slate-500">0 € hoy · al recibir</div>
-          <div id="stickyBarTotal" class="text-base font-black text-[#111827] leading-none">24,99 €</div>
+          <div id="stickyBarTotal" class="text-base font-black text-[#0E1116] num-tabular leading-none">24,99 €</div>
         </div>
       </div>
-      <a href="#pedido-cod" class="flex-1 text-center bg-[#C2410C] hover:bg-[#9A3412] text-white font-extrabold text-xs py-3 px-3.5 rounded-xl shadow-md">
+      <a href="#pedido-cod" class="cta-primary cta-shimmer flex-1 text-center font-extrabold text-xs py-3 px-3.5 rounded-xl">
         PEDIR AHORA · 24H
       </a>
     </div>
@@ -552,6 +552,7 @@
 
   <script src="/assets/js/kivaneli-consent.js"></script>
   <script src="/assets/js/kivaneli-pixels.js"></script>
+  <script src="/assets/js/kivaneli-motion.js"></script>
   <script src="/assets/js/cod-landing.js"></script>
   <script src="/assets/js/kivaneli-support.js" data-support-product="cepillo"></script>
   <script>

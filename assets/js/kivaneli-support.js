@@ -1,4 +1,4 @@
-// KIVANELI Support Chat Widget (SIN WhatsApp flotante).
+// KIVANELI Support Chat Widget (autonomo, sin mensajeria externa).
 // Respuestas automaticas por escenarios (plazos, zonas, pago COD/tarjeta, devolucion,
 // garantia y dudas especificas de cada producto) + formulario de consulta que guarda
 // en Neon (support_inquiries), avisa en /admin y envia correo inmediato a beauty@kivaneli.es.
@@ -59,6 +59,21 @@
           answer: 'Pulsa en el producto que te interese, elige el pack (1, 2 o 3 unidades) y completa tus datos de entrega en 1 minuto sin crear cuenta. Puedes elegir pago contra reembolso (0 € hoy) o tarjeta con 2 € de ahorro.'
         }
       ]
+    },
+    seguimiento: {
+      label: 'Seguimiento de pedido',
+      questions: [
+        {
+          id: 'prod_q1',
+          label: '¿Cuándo sale el enlace GLS?',
+          answer: 'En cuanto el almacén prepara tu paquete y GLS lo recoge, el enlace directo aparece automáticamente en esta misma página de seguimiento y en tu correo si indicaste email.'
+        },
+        {
+          id: 'prod_q2',
+          label: '¿Puedo corregir la dirección?',
+          answer: 'Si tu pedido aún no ha salido de almacén, envíanos tu número de pedido y la dirección corregida desde el formulario de este chat o a beauty@kivaneli.es y lo actualizamos antes del despacho.'
+        }
+      ]
     }
   };
 
@@ -102,7 +117,8 @@
     if (document.getElementById('kivSupportRoot')) return;
 
     const scriptEl = document.currentScript || document.querySelector('script[data-support-product]');
-    const productKey = (scriptEl && scriptEl.getAttribute('data-support-product')) || 'tienda';
+    const ctxPage = (window.KIVANELI_SUPPORT_CONTEXT && window.KIVANELI_SUPPORT_CONTEXT.page) || '';
+    const productKey = (scriptEl && scriptEl.getAttribute('data-support-product')) || ctxPage || 'tienda';
     const productMeta = PRODUCT_FAQS[productKey] || PRODUCT_FAQS.tienda;
     const allScenarios = [...(productMeta.questions || []), ...COMMON_SCENARIOS];
 
@@ -269,6 +285,9 @@
         bodyEl.scrollTop = bodyEl.scrollHeight;
       });
     });
+
+    // Expose helper for inline buttons
+    window.kivaneliOpenSupport = openSupport;
 
     // Bind any inline links/buttons on page with [data-open-support]
     document.querySelectorAll('[data-open-support]').forEach((el) => {
