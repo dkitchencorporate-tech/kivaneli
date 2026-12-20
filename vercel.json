@@ -81,7 +81,7 @@
       ]
     },
     {
-      "source": "/(catalogo|producto|checkout|blog|seguimiento|bolsas|cepillo|perchas)",
+      "source": "/(catalogo|producto|checkout|blog|seguimiento|tienda|bolsas|cepillo|perchas)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
       ]

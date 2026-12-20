@@ -168,6 +168,10 @@
           <button onclick="switchTab('tabOrders')" id="btnTabOrders" class="sidebar-nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition">
             <i data-lucide="shopping-bag" class="w-4 h-4 shrink-0"></i><span class="sidebar-label">Pedidos</span>
           </button>
+          <button onclick="switchTab('tabSupport')" id="btnTabSupport" class="sidebar-nav-item w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs transition">
+            <span class="flex items-center gap-3 min-w-0"><i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i><span class="sidebar-label truncate">Consultas</span></span>
+            <span id="supportOpenBadge" class="hidden bg-rose-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+          </button>
           <button onclick="switchTab('tabEmails')" id="btnTabEmails" class="sidebar-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition">
             <i data-lucide="mail" class="w-4 h-4 shrink-0"></i><span class="sidebar-label">Emails & Retargeting</span>
           </button>
@@ -254,7 +258,17 @@
         </div>
       </div>
 
-      <!-- Alert Banners: Stale COD >2h & Dropea Wallet Circuit-Breaker -->
+      <!-- Alert Banners: Stale COD >2h, Open Support Inquiries & Dropea Wallet -->
+      <div id="supportOpenAlertBanner" class="hidden rounded-2xl border border-sky-300 bg-sky-50 px-5 py-3.5 text-xs text-sky-950 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div>
+          <strong class="font-extrabold">💬 Consultas de clientes sin responder:</strong>
+          <span id="supportOpenAlertText"></span>
+        </div>
+        <button onclick="switchTab('tabSupport')" class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-3.5 py-2 rounded-xl text-[11px] transition shrink-0">
+          Ver consultas
+        </button>
+      </div>
+
       <div id="staleCodAlertBanner" class="hidden rounded-2xl border border-rose-300 bg-rose-50 px-5 py-3.5 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div>
           <strong class="font-extrabold">⏰ Atención ventana GLS 24h:</strong>
@@ -342,6 +356,42 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- 💬 TAB 1B: SUPPORT INQUIRIES (CHAT & FORMULARIO SIN WHATSAPP) -->
+    <div id="tabSupport" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="font-serif-luxury font-bold text-xl text-[#181514]">Consultas de Soporte (Chat de Tienda y Landings)</h2>
+          <p class="text-xs text-stone-500">Preguntas enviadas desde /tienda, /bolsas, /cepillo y /perchas (también notificadas a beauty@kivaneli.es).</p>
+        </div>
+        <button onclick="loadAdminData()" class="bg-white text-stone-700 px-4 py-2.5 rounded-xl text-xs font-bold border border-stone-200 hover:bg-stone-50 transition flex items-center gap-2 shadow-sm">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Actualizar</span>
+        </button>
+      </div>
+
+      <div class="glass-card rounded-3xl overflow-hidden shadow-xl border border-stone-200">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#FAF0EE] text-[#B86B60] font-bold uppercase tracking-wider text-[11px] border-b border-[#D48B80]/20">
+              <tr>
+                <th class="p-4">Fecha</th>
+                <th class="p-4">Cliente</th>
+                <th class="p-4">Producto / Página</th>
+                <th class="p-4">Consulta</th>
+                <th class="p-4">Estado</th>
+                <th class="p-4">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="supportTableBody" class="divide-y divide-stone-200/70">
+              <tr>
+                <td colspan="6" class="p-8 text-center text-stone-400">Sin consultas registradas todavía.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <!-- ✉️ TAB 2: EMAIL RETARGETING & CAMPAIGNS CENTER -->
@@ -1197,7 +1247,7 @@
 
     // Tab Navigation
     function switchTab(tabId) {
-      ['tabOrders', 'tabEmails', 'tabCoupons', 'tabCustomers', 'tabCatalog', 'tabTechnical'].forEach(t => {
+      ['tabOrders', 'tabSupport', 'tabEmails', 'tabCoupons', 'tabCustomers', 'tabCatalog', 'tabTechnical'].forEach(t => {
         const el = document.getElementById(t);
         if (el) el.classList.add('hidden');
       });
@@ -1208,6 +1258,7 @@
 
       const tabBtnMap = {
         tabOrders: 'btnTabOrders',
+        tabSupport: 'btnTabSupport',
         tabEmails: 'btnTabEmails',
         tabCoupons: 'btnTabCoupons',
         tabCustomers: 'btnTabCustomers',
@@ -1992,6 +2043,98 @@
 
     let cardLandingsConfig = { enabled: true, wallet_paused_reason: null, wallet_last_shortfall: null };
     let walletTracker = { estimated_balance: 0, total_withdrawn: 0, last_topup_eur: 0, source: 'manual', updated_at: null };
+    let allSupportInquiries = [];
+
+    function renderSupportInquiries() {
+      const openList = (allSupportInquiries || []).filter(i => i.status === 'OPEN');
+      const badge = document.getElementById('supportOpenBadge');
+      const banner = document.getElementById('supportOpenAlertBanner');
+      const bannerTxt = document.getElementById('supportOpenAlertText');
+
+      if (badge) {
+        badge.textContent = String(openList.length);
+        badge.classList.toggle('hidden', openList.length === 0);
+      }
+      if (banner && bannerTxt) {
+        if (openList.length > 0) {
+          bannerTxt.textContent = ` Tienes ${openList.length} consulta(s) nueva(s) esperando respuesta por email.`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      const tbody = document.getElementById('supportTableBody');
+      if (!tbody) return;
+      if (!allSupportInquiries.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-stone-400">No hay consultas de soporte registradas todavía.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = allSupportInquiries.map((q) => {
+        const isOpen = q.status === 'OPEN';
+        const dt = q.created_at ? new Date(q.created_at).toLocaleString('es-ES') : '—';
+        const mailtoSubject = encodeURIComponent(`Respuesta a tu consulta en KIVANELI (#${q.id})`);
+        const mailtoHref = `mailto:${encodeURIComponent(q.customer_email || '')}?subject=${mailtoSubject}`;
+        return `
+          <tr class="hover:bg-[#FAF7F2] transition ${isOpen ? 'bg-sky-50/35' : 'opacity-70'}">
+            <td class="p-4 whitespace-nowrap text-stone-500 font-mono text-[11px]">${escHtml(dt)}</td>
+            <td class="p-4">
+              <div class="font-bold text-[#181514]">${escHtml(q.customer_name)}</div>
+              <a href="${mailtoHref}" class="text-[11px] text-[#B86B60] underline">${escHtml(q.customer_email)}</a>
+            </td>
+            <td class="p-4">
+              <span class="px-2 py-0.5 rounded bg-stone-100 text-stone-700 font-bold text-[10px]">${escHtml(q.product_slug || 'tienda')}</span>
+              <div class="text-[10px] text-stone-400 font-mono mt-0.5">${escHtml(q.page_path || '/tienda')}</div>
+            </td>
+            <td class="p-4 max-w-sm text-stone-800 leading-relaxed whitespace-pre-wrap">${escHtml(q.message)}</td>
+            <td class="p-4">
+              ${isOpen
+                ? '<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 font-extrabold text-[10px]">💬 Abierta</span>'
+                : '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">✅ Resuelta</span>'}
+            </td>
+            <td class="p-4 space-y-1.5 whitespace-nowrap">
+              <a href="${mailtoHref}" class="block text-[10px] font-bold text-indigo-700 hover:underline">✉️ Responder email</a>
+              <button onclick="toggleSupportInquiryStatus(${Number(q.id)}, '${isOpen ? 'RESOLVED' : 'OPEN'}')" class="block text-[10px] font-bold text-emerald-700 hover:underline">
+                ${isOpen ? '✅ Marcar resuelta' : '↩️ Reabrir'}
+              </button>
+              <button onclick="deleteSupportInquiry(${Number(q.id)})" class="block text-[10px] font-bold text-stone-400 hover:text-rose-600 hover:underline">
+                🗑️ Eliminar
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function toggleSupportInquiryStatus(id, nextStatus) {
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'resolve_support_inquiry', id, status: nextStatus })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Error al actualizar consulta');
+        await loadAdminData();
+      } catch (err) {
+        alert('Error al actualizar consulta: ' + err.message);
+      }
+    }
+
+    async function deleteSupportInquiry(id) {
+      if (!confirm('¿Eliminar esta consulta de soporte?')) return;
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'delete_support_inquiry', id })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Error al eliminar consulta');
+        await loadAdminData();
+      } catch (err) {
+        alert('Error al eliminar consulta: ' + err.message);
+      }
+    }
 
     function estimateOrderDropeaCost(o) {
       if (o && o.dropea_cost_required != null && !Number.isNaN(Number(o.dropea_cost_required))) {
@@ -2164,6 +2307,9 @@
         allOrders = data.orders || [];
         renderOrders();
         renderWalletPanel();
+
+        allSupportInquiries = data.supportInquiries || [];
+        renderSupportInquiries();
 
         allTemplates = data.templates || [];
         renderTemplates();
