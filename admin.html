@@ -2880,11 +2880,12 @@
         ? String(allOrders.length)
         : `${filteredOrders.length} / ${allOrders.length}`;
 
+      document.getElementById('statTotalRevenue').innerText = fmtRev(collectedRev);
+      document.getElementById('statTotalOrdersCount').innerText = `${totalCount} pedidos · ${fmtRev(pendingCodRev)} pend. COD`;
+      document.getElementById('statPendingOrders').innerText = String(pendingCount);
+
       if (!filteredOrders.length) {
         tbody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-stone-400">No hay pedidos que coincidan con el filtro actual.</td></tr>';
-        document.getElementById('statTotalRevenue').innerText = fmtRev(collectedRev);
-        document.getElementById('statTotalOrdersCount').innerText = `${totalCount} pedidos · ${fmtRev(pendingCodRev)} pend. COD`;
-        document.getElementById('statPendingOrders').innerText = String(pendingCount);
         return;
       }
 
