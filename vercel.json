@@ -1,14 +1,25 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/catalogo", "destination": "/tienda", "permanent": true },
+    { "source": "/catalogo.html", "destination": "/tienda", "permanent": true },
+    { "source": "/producto", "destination": "/tienda", "permanent": true },
+    { "source": "/producto.html", "destination": "/tienda", "permanent": true },
+    { "source": "/checkout", "destination": "/tienda", "permanent": true },
+    { "source": "/checkout.html", "destination": "/tienda", "permanent": true },
+    { "source": "/blog", "destination": "/tienda", "permanent": true },
+    { "source": "/blog.html", "destination": "/tienda", "permanent": true },
+    { "source": "/articulo-:slug", "destination": "/tienda", "permanent": true }
+  ],
   "rewrites": [
-    { "source": "/catalogo", "destination": "/catalogo.html" },
-    { "source": "/producto", "destination": "/producto.html" },
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/blog", "destination": "/blog.html" },
     { "source": "/bolsas", "destination": "/bolsas.html" },
     { "source": "/cepillo", "destination": "/cepillo.html" },
     { "source": "/perchas", "destination": "/perchas.html" },
+    { "source": "/espejo", "destination": "/espejo.html" },
+    { "source": "/organizador", "destination": "/organizador.html" },
+    { "source": "/limpiador", "destination": "/limpiador.html" },
     { "source": "/condiciones", "destination": "/terminos" },
     { "source": "/api/admin-login", "destination": "/api/admin?route=login" },
     { "source": "/api/admin-data", "destination": "/api/admin?route=data" },
@@ -81,7 +92,7 @@
       ]
     },
     {
-      "source": "/(catalogo|producto|checkout|blog|seguimiento|tienda|bolsas|cepillo|perchas)",
+      "source": "/(seguimiento|tienda|bolsas|cepillo|perchas|espejo|organizador|limpiador)",
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
       ]

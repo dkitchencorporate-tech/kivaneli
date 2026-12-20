@@ -50,6 +50,51 @@
         }
       ]
     },
+    espejo: {
+      label: 'Espejo LED Recargable (3 Tonos)',
+      questions: [
+        {
+          id: 'prod_q1',
+          label: '¿Se carga por USB o lleva pilas?',
+          answer: 'Lleva batería interna recargable mediante cable USB Tipo C, sin necesidad de comprar pilas. Puedes cargarlo en el propio coche o en cualquier cargador USB estándar.'
+        },
+        {
+          id: 'prod_q2',
+          label: '¿Cómo se sujeta y qué medidas tiene?',
+          answer: 'Mide 25 × 12,7 × 2,2 cm (ultrafino) y trae correas traseras ajustables para fijarlo en segundos al parasol del coche, o llevarlo cómodamente en el bolso o maleta. Un toque en su botón táctil cambia entre luz cálida (2000K), neutra (4000K) y fría (6000K).'
+        }
+      ]
+    },
+    organizador: {
+      label: 'Organizador de Maquillaje 2 Cajones',
+      questions: [
+        {
+          id: 'prod_q1',
+          label: '¿Qué medidas tiene y cabe en un tocador pequeño?',
+          answer: 'Tiene un formato compacto de 19 × 11,2 × 16 cm pensado para encimeras de baño, mesillas y tocadores reducidos, aprovechando la altura con 2 cajones inferiores con malla negra antideslizante y bandeja superior con varios compartimentos.'
+        },
+        {
+          id: 'prod_q2',
+          label: '¿De qué material es y cómo se limpia?',
+          answer: 'Está fabricado en acrílico transparente resistente para localizar cada labial, brocha o joya de un vistazo. Se limpia en segundos con un paño húmedo suave.'
+        }
+      ]
+    },
+    limpiador: {
+      label: 'Limpiador Facial de Poros Recargable',
+      questions: [
+        {
+          id: 'prod_q1',
+          label: '¿Duele o resulta incómodo al usarlo?',
+          answer: 'No. Está pensado para un uso suave y cómodo dentro de tu rutina facial diaria en casa, con varios niveles de intensidad regulables para empezar siempre en el nivel más suave sobre la piel humedecida.'
+        },
+        {
+          id: 'prod_q2',
+          label: '¿Se carga por USB y qué tamaño tiene?',
+          answer: 'Sí, funciona con batería interna recargable por cable USB sin cables mientras lo utilizas. Es compacto y ligero (21 × 8 × 4 cm, 130 g), cómodo para guardar en el baño o llevar de viaje.'
+        }
+      ]
+    },
     tienda: {
       label: 'Escaparate KIVANELI',
       questions: [

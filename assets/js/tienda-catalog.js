@@ -55,6 +55,48 @@ window.KIVANELI_TIENDA_DATA = {
       url: '/perchas',
       ctaLabel: 'Ver oferta y pedir',
       active: true
+    },
+    {
+      id: 'espejo-led-recargable',
+      category: 'belleza',
+      categoryLabel: 'Belleza · Luz y comodidad',
+      name: 'Espejo LED Recargable (3 Tonos de Luz)',
+      benefit: 'Luz cálida, neutra o fría con control táctil y carga USB-C para retocarte sin sombras en el coche o de viaje.',
+      image: '/assets/images/cod/espejo/imagen-1-hero.jpg',
+      imageAlt: 'Espejo LED recargable USB-C con marco luminoso táctil',
+      codPrice: '29,99 €',
+      cardPrice: '27,99 €',
+      url: '/espejo',
+      ctaLabel: 'Ver oferta y pedir',
+      active: true
+    },
+    {
+      id: 'organizador-maquillaje-2-cajones',
+      category: 'belleza',
+      categoryLabel: 'Belleza · Orden en tocador',
+      name: 'Organizador de Maquillaje 2 Cajones',
+      benefit: 'Acrílico transparente con 2 cajones antideslizantes y bandeja superior para tener brochas y labiales siempre a la vista.',
+      image: '/assets/images/cod/organizador/imagen-1-hero.jpg',
+      imageAlt: 'Organizador de maquillaje transparente en acrílico con 2 cajones y bandeja superior',
+      codPrice: '34,99 €',
+      cardPrice: '32,99 €',
+      url: '/organizador',
+      ctaLabel: 'Ver oferta y pedir',
+      active: true
+    },
+    {
+      id: 'limpiador-facial-poros-recargable',
+      category: 'belleza',
+      categoryLabel: 'Belleza · Rutina diaria',
+      name: 'Limpiador Facial de Poros Recargable',
+      benefit: 'Dispositivo compacto recargable por USB con intensidad regulable para completar tu rutina facial diaria con comodidad.',
+      image: '/assets/images/cod/limpiador/imagen-1-hero.jpg',
+      imageAlt: 'Limpiador facial de poros recargable USB en diseño blanco ergonómico',
+      codPrice: '29,99 €',
+      cardPrice: '27,99 €',
+      url: '/limpiador',
+      ctaLabel: 'Ver oferta y pedir',
+      active: true
     }
   ]
 };

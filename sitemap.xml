@@ -2,38 +2,50 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://kivaneli.es/</loc>
-    <lastmod>2026-08-27</lastmod>
-    <changefreq>daily</changefreq>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://kivaneli.es/blog</loc>
-    <lastmod>2026-08-27</lastmod>
+    <loc>https://kivaneli.es/tienda</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://kivaneli.es/bolsas</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://kivaneli.es/articulo-piel-de-fresa</loc>
-    <lastmod>2026-08-27</lastmod>
+    <loc>https://kivaneli.es/cepillo</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://kivaneli.es/articulo-centella-espino</loc>
-    <lastmod>2026-08-27</lastmod>
+    <loc>https://kivaneli.es/perchas</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://kivaneli.es/articulo-parches-ojeras</loc>
-    <lastmod>2026-08-27</lastmod>
+    <loc>https://kivaneli.es/espejo</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://kivaneli.es/articulo-acido-kojico</loc>
-    <lastmod>2026-08-27</lastmod>
+    <loc>https://kivaneli.es/organizador</loc>
+    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://kivaneli.es/limpiador</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
 </urlset>

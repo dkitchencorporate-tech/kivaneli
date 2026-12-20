@@ -2,6 +2,7 @@
   'use strict';
 
   var ROUTE_META = {
+    '/': { href: '/', label: '← Volver a KIVANELI Tienda' },
     '/tienda': { href: '/tienda', label: '← Volver a KIVANELI Tienda' },
     '/tienda.html': { href: '/tienda', label: '← Volver a KIVANELI Tienda' },
     '/bolsas': { href: '/bolsas', label: '← Volver a Bolsas al Vacío' },
@@ -10,20 +11,17 @@
     '/cepillo.html': { href: '/cepillo', label: '← Volver al Cepillo Vapor Mascotas' },
     '/perchas': { href: '/perchas', label: '← Volver a Perchas Mágicas' },
     '/perchas.html': { href: '/perchas', label: '← Volver a Perchas Mágicas' },
+    '/espejo': { href: '/espejo', label: '← Volver al Espejo LED Recargable' },
+    '/espejo.html': { href: '/espejo', label: '← Volver al Espejo LED Recargable' },
+    '/organizador': { href: '/organizador', label: '← Volver al Organizador de Maquillaje' },
+    '/organizador.html': { href: '/organizador', label: '← Volver al Organizador de Maquillaje' },
+    '/limpiador': { href: '/limpiador', label: '← Volver al Limpiador Facial Recargable' },
+    '/limpiador.html': { href: '/limpiador', label: '← Volver al Limpiador Facial Recargable' },
     '/seguimiento': { href: '/seguimiento.html', label: '← Volver al seguimiento de pedido' },
     '/seguimiento.html': { href: '/seguimiento.html', label: '← Volver al seguimiento de pedido' }
   };
 
-  var BEAUTY_STORE_PATHS = {
-    '/': true,
-    '/index.html': true,
-    '/catalogo': true,
-    '/catalogo.html': true,
-    '/producto': true,
-    '/producto.html': true,
-    '/checkout': true,
-    '/checkout.html': true
-  };
+  var BEAUTY_STORE_PATHS = {};
 
   var LEGAL_PATHS = {
     '/aviso-legal': true,

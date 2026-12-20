@@ -1,1360 +1,152 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="alternate icon" href="favicon.svg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KIVANELI — Ritual Boticario de Cuidado Personal & Piel de Seda</title>
-  <meta name="description" content="Ritual de autor para suavizar la piel, descansar la mirada y unificar el tono. Envío urgente 24/48h y pago seguro contra-reembolso en toda España.">
-  
-  <!-- Canonical & Social Meta -->
+  <title>KIVANELI — Tienda directa de hogar, mascotas y belleza | Envío 24h España</title>
+  <meta name="description" content="Compra directa en KIVANELI: soluciones prácticas para hogar, cocina, mascotas y belleza con envío 24h en Península, pago contra reembolso (0 € hoy) o tarjeta con 2 € de ahorro.">
+  <meta property="og:title" content="KIVANELI — Pago al recibir o -2 € con tarjeta">
+  <meta property="og:description" content="Selección directa para hogar, cocina, mascotas y belleza. Envío 24h Península incluido, 14 días de devolución y 2 años de garantía.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kivaneli.es/">
+  <meta property="og:image" content="https://kivaneli.es/assets/images/cod/espejo/imagen-1-hero.jpg">
   <link rel="canonical" href="https://kivaneli.es/">
-  <meta property="og:site_name" content="KIVANELI Maison Botanique">
-  <meta property="og:title" content="KIVANELI — Ritual Boticario de Cuidado Personal & Piel de Seda">
-  <meta property="og:description" content="Fórmulas botánicas de alta gama para suavidad dérmica, frescor en la mirada y cuidado diario. Pago en mano al recibir en casa.">
-  <meta property="og:image" content="https://kivaneli.es/assets/images/video1_first_frame.jpg">
-  <meta property="og:image:secure_url" content="https://kivaneli.es/assets/images/video1_first_frame.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1080">
-  <meta property="og:image:height" content="1920">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="KIVANELI — Ritual Piel de Seda">
-  <meta name="twitter:description" content="Descubre la suavidad satinada para tu piel. Pago contra-reembolso en 24/48h.">
-  <meta name="twitter:image" content="https://kivaneli.es/assets/images/video1_first_frame.jpg">
-
-  <link rel="preload" as="image" href="assets/images/video1_first_frame.jpg" fetchpriority="high">
+  <link rel="icon" type="image/svg+xml" href="/favicon-tienda.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  
-  <!-- Tailwind CSS CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
-
-  <style>
-    :root {
-      --color-ivory: #FAF7F2;
-      --color-obsidian: #181514;
-      --color-rose-silk: #D48B80;
-      --color-rose-deep: #B86B60;
-      --color-rose-light: #F6EAE7;
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--color-ivory);
-      color: var(--color-obsidian);
-      overflow-x: hidden;
-      margin: 0;
-      text-rendering: optimizeLegibility;
-      -webkit-font-smoothing: antialiased;
-    }
-    .font-serif-luxury { font-family: 'Cinzel', Georgia, serif; }
-    .font-serif-editorial { font-family: 'Playfair Display', Georgia, serif; }
-    
-    .text-rose-gradient {
-      background: linear-gradient(135deg, #a8584c 0%, #d48b80 45%, #e8a598 80%, #f6eae7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .bg-rose-gradient { background: linear-gradient(135deg, #d48b80 0%, #b86b60 100%); }
-
-    .glass-panel {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(212, 139, 128, 0.2);
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(212, 139, 128, 0.22);
-      box-shadow: 0 10px 30px -5px rgba(24, 21, 20, 0.04);
-    }
-    .glass-floating-nav {
-      background: rgba(250, 247, 242, 0.94);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(212, 139, 128, 0.25);
-      box-shadow: 0 20px 40px -15px rgba(24, 21, 20, 0.08);
-    }
-    .glass-ticker-pill {
-      background: rgba(246, 234, 231, 0.95);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(212, 139, 128, 0.25);
-    }
-
-    .btn-shimmer {
-      position: relative;
-      overflow: hidden;
-    }
-    .btn-shimmer::after {
-      content: '';
-      position: absolute;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: linear-gradient(60deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
-      transform: rotate(30deg);
-      animation: shimmer-sweep 4s infinite linear;
-    }
-    @keyframes shimmer-sweep {
-      0% { transform: translate(-100%, -100%) rotate(30deg); }
-      100% { transform: translate(100%, 100%) rotate(30deg); }
-    }
-
-    .marquee-wrapper {
-      display: flex;
-      overflow: hidden;
-      user-select: none;
-      white-space: nowrap;
-    }
-    .marquee-content {
-      display: flex;
-      flex-shrink: 0;
-      min-width: 100%;
-      animation: marquee-scroll 35s linear infinite;
-    }
-    .marquee-wrapper:hover .marquee-content {
-      animation-play-state: paused;
-    }
-    @keyframes marquee-scroll {
-      from { transform: translateX(0%); }
-      to { transform: translateX(-50%); }
-    }
-
-    .reveal-on-scroll {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: opacity, transform;
-    }
-    .reveal-on-scroll.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .modal-backdrop {
-      background: rgba(18, 16, 14, 0.75);
-      backdrop-filter: blur(10px);
-    }
-  </style>
+  <link rel="stylesheet" href="/assets/css/kivaneli-store.css">
 </head>
-<body class="selection:bg-[#D48B80] selection:text-white">
+<body class="antialiased">
 
-  <!-- 🌟 FLOATING ISLAND HEADER & SUBTLE MARQUEE -->
-  <div class="fixed top-4 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
-    <div class="max-w-4xl mx-auto space-y-2 pointer-events-auto">
-      
-      <!-- 👑 Main Floating Island Navbar -->
-      <header class="glass-floating-nav rounded-full px-5 sm:px-7 py-3 flex items-center justify-between transition-all duration-300 shadow-xl border border-[#D48B80]/25 bg-white/90 backdrop-blur-md">
-        
-        <a href="index.html" class="flex items-center gap-2.5 group">
-          <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-rose-gradient flex items-center justify-center text-white font-serif-luxury font-bold text-xs sm:text-sm shadow-xs group-hover:scale-105 transition duration-300">
-            K
-          </div>
-          <span class="font-serif-luxury text-base sm:text-lg font-black tracking-[0.2em] text-[#181514] leading-none">
-            KIVANELI<span class="text-[#D48B80]">.</span>
+  <!-- Unified Sticky Wrapper: Delivery Ticker + Brand Bar accompany scroll together -->
+  <header class="sticky top-0 z-30 shadow-sm">
+    <div class="kiv-ticker-bar px-3 py-1.5 flex items-center justify-center text-center">
+      <span id="kivStickyTickerText" class="kiv-ticker-msg text-[11px] font-semibold tracking-wide">
+        🚚 Envío 24h Península incluido · 48–72h Baleares · Almacén en España
+      </span>
+    </div>
+    <div class="bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <a href="/" class="inline-flex items-center gap-2.5" aria-label="KIVANELI Tienda">
+          <span class="w-8 h-8 rounded-lg bg-[#0E1116] text-white font-display font-extrabold text-sm flex items-center justify-center relative shrink-0 shadow-sm">
+            K<span class="w-1.5 h-1.5 rounded-full bg-[#EA580C] absolute top-1.5 right-1.5"></span>
           </span>
+          <span class="font-display font-extrabold text-base tracking-[0.16em] text-[#0E1116]">KIVANELI<span class="text-[#EA580C]">.</span></span>
         </a>
-
-        <!-- Desktop Navigation (Clean, Elegant & Centered) -->
-        <nav class="hidden md:flex items-center gap-6 lg:gap-8 text-[11px] font-bold tracking-[0.16em] text-stone-700 uppercase">
-          <a href="catalogo.html" class="hover:text-[#D48B80] transition text-[#B86B60] font-black flex items-center gap-1">
-            <i data-lucide="grid" class="w-3.5 h-3.5 text-[#B86B60]"></i>
-            Catálogo
+        <div class="flex items-center gap-2">
+          <a href="/seguimiento.html?from=/" class="text-xs font-bold text-slate-700 hover:text-[#0E1116] bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-full transition">
+            Seguir pedido
           </a>
-          <a href="#formula" class="hover:text-[#D48B80] transition">El Ritual</a>
-          <a href="#garantias" class="hover:text-[#D48B80] transition">Garantías</a>
-          <a href="#amigas" class="hover:text-[#D48B80] transition text-purple-800 font-extrabold flex items-center gap-1">
-            <i data-lucide="gift" class="w-3.5 h-3.5 text-purple-600"></i>
-            Club Amigas
-          </a>
-          <a href="blog.html" class="hover:text-[#D48B80] transition">Biblioteca</a>
-        </nav>
-
-        <div class="flex items-center gap-2.5">
-          <!-- Cart Trigger -->
-          <button onclick="window.kivaneliCart.openDrawer()" class="relative bg-[#181514] text-white px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold hover:bg-[#D48B80] transition flex items-center gap-1.5 shadow-xs">
-            <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-amber-300"></i>
-            <span class="hidden sm:inline">Cesta</span>
-            <span class="cart-badge-count absolute -top-1 -right-1 bg-[#D48B80] text-white text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center border border-white hidden">0</span>
-          </button>
-
-          <!-- Mobile Hamburger Toggle Button -->
-          <button onclick="toggleMobileMenu()" id="mobileMenuBtn" aria-label="Abrir Menú" class="md:hidden w-8 h-8 rounded-full bg-stone-100/90 border border-stone-200 flex items-center justify-center text-stone-700 hover:text-[#B86B60] hover:bg-white transition shadow-xs">
-            <i data-lucide="menu" id="hamburgerIcon" class="w-4 h-4"></i>
-            <i data-lucide="x" id="closeMenuIcon" class="w-4 h-4 hidden"></i>
+          <button type="button" data-open-support="chat" class="text-xs font-bold text-white bg-[#0E1116] hover:bg-slate-800 px-3.5 py-2 rounded-full transition">
+            Ayuda
           </button>
         </div>
-
-      </header>
-
-      <!-- 📱 MOBILE LUXURY GLASS DRAWER -->
-      <div id="mobileDrawer" class="hidden md:hidden glass-floating-nav rounded-3xl p-5 shadow-2xl border border-[#D48B80]/30 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300 mt-2">
-        
-        <div class="flex items-center justify-between pb-2.5 border-b border-stone-200/80">
-          <div class="flex items-center gap-2">
-            <div class="w-6 h-6 rounded-full bg-rose-gradient text-white flex items-center justify-center font-serif-luxury font-bold text-xs">K</div>
-            <span class="font-serif-luxury font-bold text-xs text-[#181514] tracking-wider">MENÚ PRINCIPAL</span>
-          </div>
-          <button onclick="toggleMobileMenu()" class="w-6 h-6 rounded-full bg-stone-200/60 flex items-center justify-center text-stone-500 hover:bg-stone-200">
-            <i data-lucide="x" class="w-3 h-3"></i>
-          </button>
-        </div>
-
-        <nav class="grid grid-cols-1 gap-2 text-xs font-bold uppercase tracking-wider text-stone-700">
-          <a href="catalogo.html" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#F6EAE7] text-[#B86B60] font-black">
-            <i data-lucide="grid" class="w-4 h-4 text-[#B86B60]"></i>
-            <span>Catálogo Completo & Colecciones</span>
-          </a>
-          <a href="#formula" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">
-            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
-            <span>El Ritual de Belleza</span>
-          </a>
-          <a href="#garantias" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">
-            <i data-lucide="shield-check" class="w-4 h-4 text-amber-500"></i>
-            <span>Garantías KIVANELI</span>
-          </a>
-          <a href="#amigas" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-purple-50 text-purple-800 font-extrabold">
-            <i data-lucide="gift" class="w-4 h-4 text-purple-600"></i>
-            <span>Club Amigas (Doble Regalo)</span>
-          </a>
-          <a href="blog.html" onclick="toggleMobileMenu()" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-white hover:text-[#B86B60] transition">
-            <i data-lucide="book-open" class="w-4 h-4 text-blue-600"></i>
-            <span>Biblioteca Boticaria</span>
-          </a>
-        </nav>
-
-        <div class="pt-1">
-          <button onclick="toggleMobileMenu(); window.kivaneliCart.openDrawer();" class="btn-shimmer w-full bg-[#181514] text-white py-3 rounded-xl font-bold text-xs tracking-wider uppercase text-center flex items-center justify-center gap-2 shadow-md">
-            <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-400"></i>
-            <span>VER MI CESTA DE COMPRA</span>
-          </button>
-        </div>
-
-      </div>
-
-      <!-- 🌸 Attached Subtle Ticker -->
-      <div class="glass-ticker-pill rounded-full py-1.5 px-4 shadow-xs overflow-hidden text-xs text-[#B86B60] max-w-4xl mx-auto border border-[#D48B80]/20">
-        <div class="marquee-wrapper">
-          <div class="marquee-content flex items-center gap-8 font-medium text-[11px] tracking-wider">
-            <span class="flex items-center gap-2"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#D48B80]"></i> Elaboración Botánica en Lotes Reducidos</span>
-            <span class="text-stone-400">•</span>
-            <span class="flex items-center gap-2"><i data-lucide="truck" class="w-3.5 h-3.5 text-emerald-600"></i> Envío Asegurado 24/48h directo a tu puerta</span>
-            <span class="text-stone-400">•</span>
-            <span class="flex items-center gap-2"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> Abona cómodamente en efectivo al recibir</span>
-            <span class="text-stone-400">•</span>
-            <span class="flex items-center gap-2"><i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i> Piel de Seda y Tacto Aterciopelado</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- 🌟 HERO SECTION -->
-  <section class="relative min-h-[92vh] flex items-center justify-center pt-40 sm:pt-48 pb-16 px-4 sm:px-6 overflow-hidden">
-    <div class="max-w-5xl mx-auto text-center space-y-6 relative z-10">
-      
-      <!-- High Converting Badge -->
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-[#B86B60] text-xs font-bold uppercase tracking-widest border border-[#D48B80]/30 shadow-md">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-        <span>Maison Botanique de Cuidado Personal</span>
-      </div>
-
-      <!-- Main Headline -->
-      <h1 class="font-serif-luxury text-3xl sm:text-5xl md:text-6xl font-black text-[#181514] leading-[1.15] tracking-tight">
-        El Secreto Boticario para una <br class="hidden sm:inline">
-        <span class="text-rose-gradient">Piel de Seda & Tacto Aterciopelado</span>
-      </h1>
-
-      <!-- Subtitle -->
-      <p class="text-stone-600 text-sm sm:text-base md:text-lg max-w-2xl mx-auto font-medium leading-relaxed">
-        Formulaciones de autor para suavizar asperezas corporales, descansar la mirada y revitalizar el tono natural de la piel.
-      </p>
-
-      <!-- CTA Row -->
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2">
-        <a href="#packs" class="btn-shimmer w-full sm:w-auto bg-rose-gradient text-white px-8 py-4 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl shadow-[#D48B80]/30 hover:scale-105 transition flex items-center justify-center gap-2">
-          <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-300"></i>
-          <span>EXPLORAR PRODUCTOS DESTACADOS</span>
-        </a>
-        <a href="catalogo.html" class="w-full sm:w-auto bg-white text-stone-800 px-6 py-4 rounded-2xl font-bold text-xs uppercase tracking-wider border border-stone-300 hover:border-[#D48B80] transition flex items-center justify-center gap-2 shadow-xs">
-          <i data-lucide="grid" class="w-4 h-4 text-[#B86B60]"></i>
-          <span>VER CATÁLOGO COMPLETO</span>
-        </a>
-      </div>
-
-      <!-- Trust Row -->
-      <div class="pt-6 flex flex-wrap items-center justify-center gap-5 text-xs text-stone-500 font-semibold">
-        <span class="flex items-center gap-1.5"><i data-lucide="truck" class="w-4 h-4 text-emerald-600"></i> Envíos 24/48h GLS</span>
-        <span class="flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Pago Contra-reembolso</span>
-        <span class="flex items-center gap-1.5"><i data-lucide="rotate-ccw" class="w-4 h-4 text-amber-500"></i> 14 Días de Devolución</span>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 🛍️ 1. SECCIÓN PRINCIPAL DE PRODUCTOS (LAS 4 FICHAS) -->
-  <section id="packs" class="py-16 bg-[#F6EAE7]/40 border-t border-[#D48B80]/15 relative">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-      
-      <div class="text-center space-y-2 max-w-2xl mx-auto">
-        <span class="text-[10px] font-extrabold uppercase tracking-[0.25em] text-[#B86B60] bg-white px-3.5 py-1 rounded-full border border-[#D48B80]/30 shadow-xs inline-block">
-          SELECCIÓN OFICIAL DE PRODUCTOS
-        </span>
-        <h2 class="font-serif-luxury text-2xl sm:text-4xl font-black text-[#181514]">
-          Tu Ritual de Cuidado Diario
-        </h2>
-        <p class="text-xs sm:text-sm text-stone-600">
-          Descubre nuestras fórmulas botánicas disponibles ahora con envío urgente 24/48h desde Madrid.
-        </p>
-      </div>
-
-      <!-- Showcase Cards Grid (sincronizada en vivo desde /api/products) -->
-      <div id="homeFeaturedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        
-        <!-- Ficha 1: ADEUS Cream -->
-        <div class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
-          <div class="space-y-4">
-            <div class="relative rounded-2xl overflow-hidden bg-stone-100 aspect-square">
-              <span class="absolute top-3 left-3 z-10 text-[9px] font-black uppercase tracking-wider bg-[#B86B60] text-white px-2.5 py-1 rounded-full shadow-md">
-                MÁS VENDIDO · 300 G
-              </span>
-              <img src="assets/images/adeus_jar_botanicals.jpg" alt="ADEUS Crema Corporal" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" decoding="async">
-            </div>
-
-            <div class="space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">Cuidado Corporal & Masaje</span>
-              <h3 class="font-serif-luxury font-bold text-base text-[#181514] line-clamp-2">
-                ADEUS™ Crema Corporal Masaje & Seda (300 g)
-              </h3>
-              <p class="text-xs text-stone-600 line-clamp-2">
-                Tarro generoso con tapa de rosca. Suavidad continua, pulido boticario suave e hidratación profunda.
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] text-stone-400 line-through whitespace-nowrap">39,90&nbsp;€</span>
-              <div class="font-serif-luxury font-black text-lg text-[#181514] whitespace-nowrap">29,90&nbsp;€</div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <a href="producto.html?slug=adeus-crema-corporal" class="bg-stone-100 text-stone-700 px-3 py-2 rounded-xl text-xs font-bold hover:bg-stone-200 transition">
-                Ficha
-              </a>
-              <button onclick="window.kivaneliCart.addItem('adeus-crema-corporal', 1)" class="bg-[#181514] text-white px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#D48B80] transition flex items-center gap-1 shadow-xs">
-                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
-                <span>Añadir</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ficha 2: Crema Corporal Colágeno 200 ml -->
-        <div class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
-          <div class="space-y-4">
-            <div class="relative rounded-2xl overflow-hidden bg-stone-50 aspect-square">
-              <span class="absolute top-3 left-3 z-10 text-[9px] font-black uppercase tracking-wider bg-[#B86B60] text-white px-2.5 py-1 rounded-full shadow-md">
-                Colágeno · 200 ML
-              </span>
-              <img src="https://bbat0wycatf2x7t7.public.blob.vercel-storage.com/products/images/1789069255826-Gemini_Generated_Image_vxm98rvxm98rvxm9-D85pjf1pON4YAaFHIZh6npPzcT6krl.jpeg" alt="Crema Corporal Colágeno" class="w-full h-full object-contain bg-white group-hover:scale-105 transition duration-500" loading="lazy" decoding="async">
-            </div>
-
-            <div class="space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">Cuidado Corporal</span>
-              <h3 class="font-serif-luxury font-bold text-base text-[#181514] line-clamp-2">
-                Crema Corporal Colágeno
-              </h3>
-              <p class="text-xs text-stone-600 line-clamp-2">
-                Loción corporal reafirmante de 200 ml con colágeno y bomba dosificadora para hidratación diaria y firmeza.
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] text-stone-400 line-through whitespace-nowrap">35,00&nbsp;€</span>
-              <div class="font-serif-luxury font-black text-lg text-[#181514] whitespace-nowrap">23,50&nbsp;€</div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <a href="producto.html?slug=crema-corporal-colageno" class="bg-stone-100 text-stone-700 px-3 py-2 rounded-xl text-xs font-bold hover:bg-stone-200 transition">
-                Ficha
-              </a>
-              <button onclick="window.kivaneliCart.addItem('crema-corporal-colageno', 1)" class="bg-[#181514] text-white px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#D48B80] transition flex items-center gap-1 shadow-xs">
-                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
-                <span>Añadir</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ficha 3: Sérum Facial de Colágeno Efecto Tensor -->
-        <div class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
-          <div class="space-y-4">
-            <div class="relative rounded-2xl overflow-hidden bg-purple-50 aspect-square">
-              <span class="absolute top-3 left-3 z-10 text-[9px] font-black uppercase tracking-wider bg-purple-700 text-white px-2.5 py-1 rounded-full shadow-md">
-                EFECTO TENSOR · 30 ML
-              </span>
-              <img src="https://bbat0wycatf2x7t7.public.blob.vercel-storage.com/products/images/1789069182303-Gemini_Generated_Image_2iyyby2iyyby2iyy-6P9UBZmTzk8LsZWkHRwFe9cPB9RoMW.jpeg" alt="Sérum Facial de Colágeno Efecto Tensor" class="w-full h-full object-contain bg-white group-hover:scale-105 transition duration-500" loading="lazy" decoding="async">
-            </div>
-
-            <div class="space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-purple-700">Cuidado Facial</span>
-              <h3 class="font-serif-luxury font-bold text-base text-[#181514] line-clamp-2">
-                Sérum Facial de Colágeno Efecto Tensor
-              </h3>
-              <p class="text-xs text-stone-600 line-clamp-2">
-                Fórmula ligera de 30 ml con colágeno para aportar firmeza, hidratación y un acabado lifting cosmético diario.
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] text-stone-400 line-through whitespace-nowrap">29,90&nbsp;€</span>
-              <div class="font-serif-luxury font-black text-lg text-[#181514] whitespace-nowrap">19,90&nbsp;€</div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <a href="producto.html?slug=serum-facial-colageno-botox" class="bg-stone-100 text-stone-700 px-3 py-2 rounded-xl text-xs font-bold hover:bg-stone-200 transition">
-                Ficha
-              </a>
-              <button onclick="window.kivaneliCart.addItem('serum-facial-colageno-botox', 1)" class="bg-[#181514] text-white px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#D48B80] transition flex items-center gap-1 shadow-xs">
-                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
-                <span>Añadir</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 🎁 PACKS ESPECIALES — sección 100% dinámica: cualquier producto con bundle_items
-       (creado desde "Crear Pack Nuevo" en el admin) sale aquí automáticamente, con su
-       propia ficha ampliada. Independiente de "Nuevas Incorporaciones" para darle a los
-       packs más protagonismo que a un producto suelto. -->
-  <section id="packsEspeciales" class="hidden py-16 sm:py-20 bg-white border-t border-[#D48B80]/15">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-      <div class="text-center space-y-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#B86B60]">Combos & Rituales</span>
-        <h2 class="font-serif-luxury font-black text-2xl sm:text-3xl text-[#181514]">Packs Especiales</h2>
-      </div>
-      <div id="packsEspecialesGrid" class="space-y-6"></div>
-    </div>
-  </section>
-
-  <!-- 🆕 NUEVAS INCORPORACIONES — sección 100% dinámica desde /api/products, justo debajo
-       de las 4 fichas fijas (que la clienta no puede editar) para que un producto nuevo se
-       vea desde el principio de la home, no al final de la página. Cualquier producto que
-       se añada en el admin aparece aquí automáticamente, sin tocar este archivo. -->
-  <section id="nuevasIncorporaciones" class="hidden py-16 sm:py-20 bg-[#FAF7F2] border-t border-b border-[#D48B80]/15">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-      <div class="text-center space-y-2">
-        <span class="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#B86B60]">Recién Llegados</span>
-        <h2 class="font-serif-luxury font-black text-2xl sm:text-3xl text-[#181514]">Nuevas Incorporaciones</h2>
-      </div>
-      <div id="nuevasIncorporacionesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-      <div class="text-center">
-        <a href="catalogo.html" class="inline-block text-xs font-bold text-[#B86B60] hover:underline">Ver catálogo completo →</a>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- 🔍 2. ANTES Y DESPUÉS (LA TRANSFORMACIÓN EN TU PIEL) -->
-  <section id="transformacion" class="py-20 bg-white border-y border-[#D48B80]/15 relative reveal-on-scroll">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="text-center space-y-3 mb-14">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-widest">
-          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
-          Evidencia Visual Demostrada
-        </div>
-        <h2 class="font-serif-luxury text-3xl md:text-5xl font-black text-[#181514]">
-          La Transformación en tu Piel
-        </h2>
-        <p class="text-stone-600 text-sm md:text-base max-w-xl mx-auto">
-          Comprueba la evolución desde la textura inicial con asperezas hasta el tacto aterciopelado y uniforme.
-        </p>
-      </div>
+  <main class="hero-canvas">
+    <div class="max-w-6xl mx-auto px-4 pt-6 pb-16 space-y-8">
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-        <div class="glass-panel rounded-3xl overflow-hidden shadow-xl border-2 border-rose-200/80 flex flex-col justify-between">
-          <div class="relative aspect-[4/3] bg-[#F6EAE7] overflow-hidden">
-            <img src="assets/images/ugc_before_texture.jpg" alt="Antes: Textura Áspera" class="w-full h-full object-cover" loading="lazy" decoding="async">
-            <div class="absolute top-4 left-4 bg-rose-950/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-rose-400/40 text-white text-xs font-bold uppercase tracking-wider">
-              🔴 ANTES: Textura Irregular y Seca
+      <!-- High-Impact Compact Hero + Trust Strip -->
+      <section class="kiv-card rounded-3xl p-5 sm:p-8 space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-3">
+            <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold px-3 py-1 rounded-full">
+              <span class="pulse-dot"></span>
+              <span>Stock en España · Compra directa sin registro</span>
             </div>
-          </div>
-          <div class="p-6 md:p-8 space-y-3">
-            <h4 class="font-serif-luxury font-bold text-xl text-[#181514]">Tacto Áspero & Piel Deshidratada</h4>
-            <p class="text-xs md:text-sm text-stone-600 leading-relaxed">
-              La falta de hidratación y el roce diario generan asperezas y sequedad en piernas, brazos y codos.
+            <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-[#0E1116] leading-[1.06]">
+              Soluciones prácticas para hogar, mascotas y belleza con <span class="text-[#C2410C]">envío 24h incluido</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+              Elige tu artículo en un toque y decide al confirmar: <strong>contra reembolso (0 € hoy, pagas al recibir)</strong> o <strong>pago con tarjeta ahorrando 2,00 €</strong>.
             </p>
           </div>
-        </div>
 
-        <div class="glass-panel rounded-3xl overflow-hidden shadow-2xl border-2 border-emerald-300/80 flex flex-col justify-between bg-white">
-          <div class="relative aspect-[4/3] bg-[#F6EAE7] overflow-hidden">
-            <img src="assets/images/ugc_after_texture.jpg" alt="Después: Piel de Seda" class="w-full h-full object-cover" loading="lazy" decoding="async">
-            <div class="absolute top-4 left-4 bg-emerald-950/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-emerald-400/40 text-white text-xs font-bold uppercase tracking-wider">
-              ✨ DESPUÉS: Acabado Satinado de Seda
-            </div>
-          </div>
-          <div class="p-6 md:p-8 space-y-3">
-            <h4 class="font-serif-luxury font-bold text-xl text-[#181514]">Piel 100% Lisa & Luminosa</h4>
-            <p class="text-xs md:text-sm text-stone-600 leading-relaxed">
-              El masaje con ADEUS™ aporta nutrición botánica duradera devolviendo la tersura y el brillo natural.
-            </p>
-            <div class="pt-2 flex flex-wrap items-center gap-3 text-xs font-bold text-emerald-700">
-              <span class="flex items-center gap-1"><i data-lucide="check" class="w-4 h-4"></i> +98% Suavidad al Tacto</span>
-              <span class="flex items-center gap-1"><i data-lucide="check" class="w-4 h-4"></i> Hidratación Profunda</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 🌿 3. LOS 3 SECRETOS DEL CUIDADO DIARIO KIVANELI -->
-  <section id="formula" class="py-20 bg-[#FAF7F2] relative reveal-on-scroll">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <div class="text-center max-w-2xl mx-auto space-y-3 mb-16">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F6EAE7] text-[#B86B60] text-xs font-bold uppercase tracking-widest">
-          Autocuidado & Bienestar Unisex
-        </div>
-        <h2 class="font-serif-luxury text-3xl md:text-5xl font-black text-[#181514]">
-          Los 3 Secretos de tu Cuidado Diario
-        </h2>
-        <p class="text-stone-600 text-sm md:text-base">
-          Una combinación armónica de productos formulados para suavizar la piel, descansar la mirada y disfrutar de una luminosidad natural todos los días.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        
-        <!-- Secreto 1: Crema ADEUS 300g -->
-        <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-4 hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/20 group flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="w-14 h-14 rounded-2xl bg-rose-50 flex items-center justify-center text-[#B86B60] shadow-inner group-hover:scale-110 transition duration-300">
-              <i data-lucide="sparkles" class="w-7 h-7"></i>
-            </div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#B86B60] bg-[#F6EAE7] px-2.5 py-0.5 rounded-full">1. Cuidado Corporal</span>
-            <h3 class="font-serif-luxury text-xl font-bold text-[#181514]">Masaje & Suavidad Corporal</h3>
-            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">
-              La <strong>Crema ADEUS™ (300 g)</strong> alisa asperezas y brinda una nutrición profunda y duradera en piernas, brazos y espalda sin dejar sensación grasa.
-            </p>
-            <div class="pt-1 flex items-center gap-2 text-xs font-semibold text-emerald-700">
-              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
-              <span>Tacto sedoso desde el primer uso</span>
-            </div>
-          </div>
-          <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
-            <span class="font-serif-luxury font-bold text-sm text-[#181514] whitespace-nowrap">29,90&nbsp;€</span>
-            <button onclick="window.kivaneliCart.addItem('adeus-crema-corporal', 1)" class="bg-[#181514] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#D48B80] transition">
-              Añadir Cesta
-            </button>
-          </div>
-        </div>
-
-        <!-- Secreto 2: Sérum Facial Tensor -->
-        <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-4 hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-purple-200 group flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="w-14 h-14 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-700 shadow-inner group-hover:scale-110 transition duration-300">
-              <i data-lucide="sparkle" class="w-7 h-7"></i>
-            </div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">2. Firmeza Facial</span>
-            <h3 class="font-serif-luxury text-xl font-bold text-[#181514]">Efecto Tensor & Lifting Cosmético</h3>
-            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">
-              El <strong>Sérum Facial de Colágeno Efecto Tensor (30 ml)</strong> hidrata, suaviza y aporta un aspecto más firme en tu rutina diaria.
-            </p>
-            <div class="pt-1 flex items-center gap-2 text-xs font-semibold text-purple-800">
-              <i data-lucide="check-circle" class="w-4 h-4 text-purple-600 flex-shrink-0"></i>
-              <span>Piel tersa y luminosa</span>
-            </div>
-          </div>
-          <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
-            <span class="font-serif-luxury font-bold text-sm text-[#181514] whitespace-nowrap">19,90&nbsp;€</span>
-            <button onclick="window.kivaneliCart.addItem('serum-facial-colageno-botox', 1)" class="bg-[#181514] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-purple-700 transition">
-              Añadir Cesta
-            </button>
-          </div>
-        </div>
-
-        <!-- Secreto 3: Crema Corporal Colágeno 200 ml -->
-        <div class="glass-panel p-6 sm:p-8 rounded-3xl space-y-4 hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-amber-200 group flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-700 shadow-inner group-hover:scale-110 transition duration-300">
-              <i data-lucide="droplets" class="w-7 h-7"></i>
-            </div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">3. Elasticidad & Colágeno</span>
-            <h3 class="font-serif-luxury text-xl font-bold text-[#181514]">Hidratación Corporal Reafirmante</h3>
-            <p class="text-stone-600 text-xs sm:text-sm leading-relaxed">
-              La <strong>Crema Corporal Colágeno (200 ml)</strong> con bomba dosificadora nutre, aporta elasticidad visual y suaviza el cuerpo sin residuo graso.
-            </p>
-            <div class="pt-1 flex items-center gap-2 text-xs font-semibold text-amber-800">
-              <i data-lucide="check-circle" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
-              <span>Dosificador práctico diario</span>
-            </div>
-          </div>
-          <div class="pt-4 border-t border-stone-100 flex items-center justify-between">
-            <span class="font-serif-luxury font-bold text-sm text-[#181514] whitespace-nowrap">23,50&nbsp;€</span>
-            <button onclick="window.kivaneliCart.addItem('crema-corporal-colageno', 1)" class="bg-[#181514] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-amber-700 transition">
-              Añadir Cesta
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Scroll CTA Bar -->
-      <div class="mt-12 pt-8 border-t border-[#D48B80]/20 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-stone-200">
-        <div class="flex items-center gap-3.5">
-          <div class="w-10 h-10 rounded-2xl bg-rose-100 text-[#B86B60] flex items-center justify-center flex-shrink-0 shadow-inner">
-            <i data-lucide="sparkles" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <div class="font-serif-luxury font-bold text-sm text-[#181514]">Consulta Todo el Catálogo Actualizado</div>
-            <div class="text-[11px] text-stone-500">Stock real en almacén Madrid · Envío urgente 24/48h · Pago en puerta o tarjeta</div>
-          </div>
-        </div>
-        <a href="catalogo.html" class="btn-shimmer bg-rose-gradient text-white px-7 py-3 rounded-xl font-bold text-xs uppercase tracking-wider shadow-md hover:scale-105 transition flex items-center gap-2 whitespace-nowrap">
-          <i data-lucide="grid" class="w-4 h-4"></i>
-          <span>Explorar catálogo completo →</span>
-        </a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 🎬 4. EL RITUAL EN 3 PASOS EN VIDEO -->
-  <section id="ritual-escalones" class="py-24 bg-white border-y border-[#D48B80]/15 relative reveal-on-scroll">
-    <div class="max-w-7xl mx-auto px-6 space-y-24">
-      
-      <div class="text-center max-w-2xl mx-auto space-y-3">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-100 text-[#B86B60] text-xs font-bold uppercase tracking-widest">
-          Demostraciones en Video
-        </div>
-        <h2 class="font-serif-luxury text-3xl md:text-5xl font-black text-[#181514]">
-          El Ritual Kivaneli en 3 Pasos
-        </h2>
-        <p class="text-stone-600 text-sm md:text-base">
-          Cuidado integral para cuerpo, mirada y luminosidad del tono dérmico.
-        </p>
-      </div>
-
-      <!-- Paso 1 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-5">
-          <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white aspect-[9/16] max-w-[320px] mx-auto bg-[#F6EAE7]">
-            <video class="w-full h-full object-cover lazy-video" muted loop playsinline preload="none" poster="assets/images/video1_first_frame.jpg" data-src="assets/videos/adeus_tratamiento.mp4">
-            </video>
-            <div class="absolute top-3 left-3 bg-[#181514]/80 backdrop-blur-md px-3 py-1 rounded-full text-amber-300 text-[10px] font-extrabold tracking-wider">
-              ⭐ PASO 1: CUERPO
-            </div>
-          </div>
-        </div>
-        <div class="lg:col-span-7 space-y-5">
-          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#B86B60]">
-            <span class="w-6 h-6 rounded-full bg-[#F6EAE7] flex items-center justify-center text-xs font-bold">1</span>
-            Masaje & Suavidad Corporal
-          </div>
-          <h3 class="font-serif-luxury text-3xl md:text-4xl font-bold text-[#181514]">
-            ADEUS™ — Crema Corporal Masaje & Seda (300 g)
-          </h3>
-          <p class="text-stone-600 text-sm md:text-base leading-relaxed">
-            Aplicar sobre la piel limpia realizando masajes circulares ascendentes. Su textura emoliente se funde suavemente nutriendo la piel sin dejar sensación pegajosa.
-          </p>
-          <div class="pt-4 flex items-center gap-4 flex-wrap">
-            <button onclick="window.kivaneliCart.addItem('adeus-crema-corporal', 1)" class="btn-shimmer bg-rose-gradient text-white px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg hover:scale-105 transition flex items-center gap-2">
-              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-              <span>Añadir a la Cesta (29,90&nbsp;€)</span>
-            </button>
-            <a href="producto.html?slug=adeus-crema-corporal" class="text-xs font-serif-luxury font-bold text-[#181514] underline">Ver Ficha Completa</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Paso 2 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-7 space-y-5 order-2 lg:order-1">
-          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-purple-800">
-            <span class="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center text-xs font-bold text-purple-700">2</span>
-            Mirada Iluminada & Descanso Exprés
-          </div>
-          <h3 class="font-serif-luxury text-3xl md:text-4xl font-bold text-[#181514]">
-            KÖRMESIC™ — Parches de Colágeno & Hidrogel (60 uds)
-            <span class="align-middle ml-2 text-[10px] font-black uppercase tracking-wider bg-stone-700 text-white px-2.5 py-1 rounded-full">Agotado</span>
-          </h3>
-          <p class="text-stone-600 text-sm md:text-base leading-relaxed">
-            Colocar los parches de hidrogel bajo los ojos durante 15 minutos. El suero enriquecido y el efecto crioterapia aportan un descanso inmediato a la mirada.
-          </p>
-          <p class="text-purple-800 text-xs sm:text-sm font-semibold bg-purple-50 border border-purple-200 rounded-xl px-4 py-3">
-            Temporalmente agotados en almacén. Mientras reponemos stock, prueba el <a href="producto.html?slug=serum-facial-colageno-botox" class="underline font-bold">Sérum Facial Efecto Tensor</a>, nuestra alternativa de cuidado facial del ritual.
-          </p>
-          <div class="pt-4 flex items-center gap-4 flex-wrap">
-            <button disabled class="bg-stone-300 text-stone-500 px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider cursor-not-allowed flex items-center gap-2">
-              <i data-lucide="ban" class="w-4 h-4"></i>
-              <span>Agotado Temporalmente</span>
-            </button>
-            <a href="producto.html?slug=kormesic-parches-colageno" class="text-xs font-serif-luxury font-bold text-purple-900 underline">Ver Ficha Completa</a>
-          </div>
-        </div>
-        <div class="lg:col-span-5 order-1 lg:order-2">
-          <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-purple-200 aspect-[9/16] max-w-[320px] mx-auto bg-purple-50">
-            <video class="w-full h-full object-cover lazy-video grayscale opacity-70" muted loop playsinline preload="none" poster="assets/images/video2_first_frame.jpg" data-src="assets/videos/kormesic_patches.mp4">
-            </video>
-            <div class="absolute top-3 left-3 bg-purple-950/85 backdrop-blur-md px-3 py-1 rounded-full text-purple-200 text-[10px] font-extrabold tracking-wider">
-              💜 PASO 2: MIRADA
-            </div>
-            <div class="absolute top-3 right-3 bg-stone-900/90 backdrop-blur-md px-3 py-1 rounded-full text-white text-[10px] font-extrabold tracking-wider">
-              AGOTADO
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Paso 3 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-5">
-          <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-amber-200 aspect-[9/16] max-w-[320px] mx-auto bg-amber-50">
-            <video class="w-full h-full object-cover lazy-video" muted loop playsinline preload="none" poster="assets/images/video3_first_frame.jpg" data-src="assets/videos/kojic_soap.mp4">
-            </video>
-            <div class="absolute top-3 left-3 bg-amber-950/85 backdrop-blur-md px-3 py-1 rounded-full text-amber-200 text-[10px] font-extrabold tracking-wider">
-              🧡 PASO 3: LUMINOSIDAD
-            </div>
-          </div>
-        </div>
-        <div class="lg:col-span-7 space-y-5">
-          <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-800">
-            <span class="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center text-xs font-bold text-amber-700">3</span>
-            Limpieza Clarificante & Tono
-          </div>
-          <h3 class="font-serif-luxury text-3xl md:text-4xl font-bold text-[#181514]">
-            KOJIC ACID™ — Jabón Ácido Kójico + Hialurónico (100 g)
-            <span class="align-middle ml-2 text-[10px] font-black uppercase tracking-wider bg-stone-700 text-white px-2.5 py-1 rounded-full">Agotado</span>
-          </h3>
-          <p class="text-stone-600 text-sm md:text-base leading-relaxed">
-            Limpiador clarificante en pastilla de 100g para aportar frescor y luminosidad a zonas concretas del cuerpo. Actualmente sin existencias en almacén; descubre mientras tanto nuestra <a href="producto.html?slug=crema-corporal-colageno" class="underline font-bold text-[#B86B60]">Crema Corporal Colágeno (200 ml)</a>.
-          </p>
-          <div class="pt-4 flex items-center gap-4 flex-wrap">
-            <button disabled class="bg-stone-300 text-stone-500 px-7 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider cursor-not-allowed flex items-center gap-2">
-              <i data-lucide="ban" class="w-4 h-4"></i>
-              <span>Agotado Temporalmente</span>
-            </button>
-            <a href="catalogo.html" class="text-xs font-serif-luxury font-bold text-amber-900 underline">Ver Productos Disponibles →</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 🛡️ 5. GARANTÍAS REALES KIVANELI -->
-  <section id="garantias" class="py-20 md:py-24 bg-white border-t border-[#D48B80]/15 relative reveal-on-scroll">
-    <span id="testimonios" class="sr-only"></span>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-12">
-
-      <div class="text-center max-w-2xl mx-auto space-y-3">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-bold uppercase tracking-widest border border-emerald-200">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-          <span>COMPROMISO OFICIAL DE COMPRA SEGURA</span>
-        </div>
-        <h2 class="font-serif-luxury text-3xl sm:text-4xl md:text-5xl font-black text-[#181514]">
-          Tus 4 Garantías en KIVANELI
-        </h2>
-        <p class="text-stone-600 text-xs sm:text-sm md:text-base">
-          Transparencia total desde que realizas el pedido hasta que lo recibes en tu puerta.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-        <div class="glass-panel rounded-3xl p-6 space-y-3 border border-stone-200/90 shadow-sm flex flex-col justify-between bg-white">
-          <div class="space-y-3">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <i data-lucide="truck" class="w-5 h-5"></i>
-            </div>
-            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Envío 24/48h desde Madrid</h3>
-            <p class="text-xs text-stone-600 leading-relaxed">
-              Preparamos tu pedido directamente en nuestro centro logístico de Madrid con transporte urgente GLS y seguimiento en vivo.
-            </p>
-          </div>
-          <a href="seguimiento.html" class="text-xs font-bold text-[#B86B60] hover:underline inline-flex items-center gap-1 pt-2">
-            <span>Seguir mi envío →</span>
-          </a>
-        </div>
-
-        <div class="glass-panel rounded-3xl p-6 space-y-3 border border-stone-200/90 shadow-sm flex flex-col justify-between bg-white">
-          <div class="space-y-3">
-            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center">
-              <i data-lucide="wallet" class="w-5 h-5"></i>
-            </div>
-            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Pago en Puerta o Tarjeta</h3>
-            <p class="text-xs text-stone-600 leading-relaxed">
-              Elige abonar en efectivo al repartidor contra reembolso al recibir tu paquete, o paga online de forma encriptada mediante Stripe SSL 256-bit.
-            </p>
-          </div>
-          <a href="checkout.html" class="text-xs font-bold text-[#B86B60] hover:underline inline-flex items-center gap-1 pt-2">
-            <span>Ir a finalizar compra →</span>
-          </a>
-        </div>
-
-        <div class="glass-panel rounded-3xl p-6 space-y-3 border border-stone-200/90 shadow-sm flex flex-col justify-between bg-white">
-          <div class="space-y-3">
-            <div class="w-11 h-11 rounded-2xl bg-[#F6EAE7] text-[#B86B60] flex items-center justify-center">
-              <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
-            </div>
-            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">14 Días de Devolución</h3>
-            <p class="text-xs text-stone-600 leading-relaxed">
-              Dispones de 14 días naturales desde la entrega para ejercer tu derecho de desistimiento conforme a la normativa española y europea.
-            </p>
-          </div>
-          <a href="politica-devoluciones.html" class="text-xs font-bold text-[#B86B60] hover:underline inline-flex items-center gap-1 pt-2">
-            <span>Ver política de devoluciones →</span>
-          </a>
-        </div>
-
-        <div class="glass-panel rounded-3xl p-6 space-y-3 border border-stone-200/90 shadow-sm flex flex-col justify-between bg-white">
-          <div class="space-y-3">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <i data-lucide="message-circle" class="w-5 h-5"></i>
-            </div>
-            <h3 class="font-serif-luxury font-bold text-base text-[#181514]">Atención Directa sin Bots</h3>
-            <p class="text-xs text-stone-600 leading-relaxed">
-              Resolvemos dudas sobre tu pedido o rutina por WhatsApp (+34 623 550 119) y correo oficial beauty@kivaneli.es de lunes a viernes.
-            </p>
-          </div>
-          <a href="https://wa.me/34623550119" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-700 hover:underline inline-flex items-center gap-1 pt-2">
-            <span>Escribir por WhatsApp →</span>
-          </a>
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 👯 6. CLUB AMIGAS -->
-  <section id="amigas" class="py-20 bg-gradient-to-b from-[#FAF7F2] to-white relative overflow-hidden reveal-on-scroll">
-    <div class="max-w-5xl mx-auto px-6">
-      <div class="glass-panel rounded-[2.5rem] p-8 md:p-14 border-2 border-[#D48B80]/40 shadow-2xl relative overflow-hidden">
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-widest">
-              <i data-lucide="gift" class="w-3.5 h-3.5 text-purple-600"></i>
-              Club Kivaneli & Amigas · Doble Regalo
-            </div>
-
-            <h2 class="font-serif-luxury text-3xl md:text-4xl font-black text-[#181514] leading-tight">
-              Comparte el Secreto de la Piel de Seda
-            </h2>
-
-            <p class="text-stone-600 text-sm leading-relaxed">
-              Genera tu enlace único: tu amiga recibirá un regalo con su primer pedido y tú un vale de 15€ para el tuyo.
-            </p>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div class="bg-white p-4 rounded-2xl border border-purple-200 shadow-sm space-y-1.5">
-                <div class="flex items-center gap-2 text-purple-700 text-xs font-bold">
-                  <i data-lucide="sparkles" class="w-4 h-4"></i>
-                  <span>Para tu Amiga</span>
-                </div>
-                <div class="font-serif-luxury font-bold text-sm text-[#181514]">Cupón de Bienvenida 10%</div>
-                <p class="text-[11px] text-stone-500 leading-tight">Código SEDA10 activado automáticamente en su primer pedido.</p>
+          <div class="lg:col-span-5 grid grid-cols-3 lg:grid-cols-1 gap-2.5 text-center lg:text-left">
+            <div class="bg-[#F6F5F1] rounded-2xl p-3 border border-slate-200/80 flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-3">
+              <span class="text-lg">🚚</span>
+              <div>
+                <div class="text-[11px] sm:text-xs font-extrabold text-[#0E1116]">24h Península</div>
+                <div class="text-[10px] sm:text-[11px] text-slate-500">48–72h Baleares · GLS</div>
               </div>
-
-              <div class="bg-white p-4 rounded-2xl border border-[#D48B80]/40 shadow-sm space-y-1.5">
-                <div class="flex items-center gap-2 text-[#B86B60] text-xs font-bold">
-                  <i data-lucide="wallet" class="w-4 h-4"></i>
-                  <span>Para Ti</span>
-                </div>
-                <div class="font-serif-luxury font-bold text-sm text-[#181514]">Vale Regalo de 15 €</div>
-                <p class="text-[11px] text-stone-500 leading-tight">Descuento directo para tu siguiente pedido.</p>
+            </div>
+            <div class="bg-[#F6F5F1] rounded-2xl p-3 border border-slate-200/80 flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-3">
+              <span class="text-lg">💶</span>
+              <div>
+                <div class="text-[11px] sm:text-xs font-extrabold text-[#0E1116]">0 € hoy COD</div>
+                <div class="text-[10px] sm:text-[11px] text-emerald-700 font-semibold">o -2 € pagando con tarjeta</div>
+              </div>
+            </div>
+            <div class="bg-[#F6F5F1] rounded-2xl p-3 border border-slate-200/80 flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-3">
+              <span class="text-lg">🛡️</span>
+              <div>
+                <div class="text-[11px] sm:text-xs font-extrabold text-[#0E1116]">14 días / 2 años</div>
+                <div class="text-[10px] sm:text-[11px] text-slate-500">Devolución y garantía legal</div>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="lg:col-span-5 bg-white/95 backdrop-blur-md p-6 rounded-3xl border border-stone-200 shadow-xl space-y-4">
-            <div class="text-center space-y-1">
-              <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mx-auto shadow-sm">
-                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
-              </div>
-              <h4 class="font-serif-luxury font-bold text-base text-[#181514]">Activa tu Pase de Embajadora</h4>
-            </div>
+      <!-- Scalable Category Filter + Direct-Sales Grid -->
+      <section id="catalogo-directo" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="tiendaCategoryPills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+          <div id="tiendaCountLabel" class="text-xs font-bold text-slate-500"></div>
+        </div>
 
-            <form onsubmit="handleAmigaGenerate(event)" class="space-y-3">
-              <input type="text" id="amigaName" required placeholder="Tu Nombre" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
-              <input type="email" id="amigaEmail" required placeholder="Tu Correo Electrónico" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
-              <input type="tel" id="amigaPhone" required placeholder="Tu Teléfono Móvil" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
-              <button type="submit" id="amigaSubmitBtn" class="btn-shimmer w-full bg-purple-700 text-white py-3 px-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-purple-800 transition">
-                GENERAR MI ENLACE
-              </button>
-            </form>
-            <div id="amigaLinkBox" class="hidden p-3 bg-purple-50 rounded-xl border border-purple-200 text-xs text-purple-900 font-mono break-all text-center select-all">
-            </div>
+        <div id="tiendaProductsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- 3-Step Dark Editorial Strip -->
+      <section class="kiv-card-dark rounded-3xl p-6 sm:p-8 text-white reveal">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-1.5">
+            <span class="inline-flex w-7 h-7 rounded-xl bg-[#EA580C] text-white font-display font-black text-xs items-center justify-center">01</span>
+            <h2 class="font-display font-bold text-base text-white">Pide en 1 minuto sin cuenta</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">Eliges tu pack, introduces tu dirección y decides si pagar al recibir o con tarjeta ahorrando 2 €.</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-1.5">
+            <span class="inline-flex w-7 h-7 rounded-xl bg-[#EA580C] text-white font-display font-black text-xs items-center justify-center">02</span>
+            <h2 class="font-display font-bold text-base text-white">Seguimiento al instante</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">Nada más confirmar tu pedido accedes directamente a tu página de seguimiento con envío GLS desde España.</p>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-1.5">
+            <span class="inline-flex w-7 h-7 rounded-xl bg-[#EA580C] text-white font-display font-black text-xs items-center justify-center">03</span>
+            <h2 class="font-display font-bold text-base text-white">Compra tranquila y garantizada</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">14 días naturales de desistimiento, 2 años de garantía legal y chat de ayuda integrado para cualquier duda.</p>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 🛍️ 7. SELECCIONA TU RITUAL DE CUIDADO PERSONAL -->
-  <section id="seleccion-rapida" class="py-20 md:py-24 bg-[#FAF7F2] relative reveal-on-scroll border-t border-[#D48B80]/15">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 space-y-12">
-      
-      <div class="text-center max-w-2xl mx-auto space-y-3">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-rose-100 text-[#B86B60] text-xs font-bold uppercase tracking-widest border border-rose-200">
-          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-          DESPACHO URGENTE 24/48H · ALMACÉN MADRID
-        </div>
-        <h2 class="font-serif-luxury text-3xl sm:text-4xl md:text-5xl font-black text-[#181514]">
-          Selecciona tu Ritual de Cuidado
-        </h2>
-        <p class="text-stone-600 text-xs sm:text-sm md:text-base">
-          Compra directamente cualquiera de nuestras fórmulas activas con envío urgente 24/48h y opción de pago al recibir.
-        </p>
-      </div>
-
-      <!-- Selection Cards (sincronizada en vivo desde /api/products) -->
-      <div id="homeQuickSelectGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-        
-        <!-- Option 1: ADEUS -->
-        <div class="glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between border border-stone-200 bg-white shadow-md hover:border-[#D48B80] transition">
-          <div class="space-y-3">
-            <span class="text-[10px] font-bold uppercase text-[#B86B60]">Tarro Individual 300g</span>
-            <h3 class="font-serif-luxury font-bold text-lg text-[#181514]">ADEUS™ Crema Masaje & Seda</h3>
-            <div class="flex items-baseline gap-2">
-              <span class="font-serif-luxury text-2xl font-black text-[#181514]">29,90&nbsp;€</span>
-              <span class="text-xs text-stone-400 line-through">39,90&nbsp;€</span>
-            </div>
-            <p class="text-xs text-stone-500 leading-relaxed">Formato generoso para uso diario corporal.</p>
-          </div>
-          <button onclick="window.kivaneliCart.addItem('adeus-crema-corporal', 1)" class="w-full bg-[#181514] text-white py-3 rounded-xl font-bold text-xs uppercase hover:bg-[#D48B80] transition">
-            Añadir a la Cesta
-          </button>
-        </div>
-
-        <!-- Option 2: Crema Corporal Colágeno -->
-        <div class="glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between border border-stone-200 bg-white shadow-md hover:border-[#D48B80] transition">
-          <div class="space-y-3">
-            <span class="text-[10px] font-bold uppercase text-[#B86B60]">Colágeno · 200 ml</span>
-            <h3 class="font-serif-luxury font-bold text-lg text-[#181514]">Crema Corporal Colágeno</h3>
-            <div class="flex items-baseline gap-2">
-              <span class="font-serif-luxury text-2xl font-black text-[#181514]">23,50&nbsp;€</span>
-              <span class="text-xs text-stone-400 line-through">35,00&nbsp;€</span>
-            </div>
-            <p class="text-xs text-stone-500 leading-relaxed">Loción reafirmante corporal con bomba dosificadora.</p>
-          </div>
-          <button onclick="window.kivaneliCart.addItem('crema-corporal-colageno', 1)" class="w-full bg-[#181514] text-white py-3 rounded-xl font-bold text-xs uppercase hover:bg-[#D48B80] transition">
-            Añadir a la Cesta
-          </button>
-        </div>
-
-        <!-- Option 3: Sérum Facial Tensor -->
-        <div class="glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between border border-stone-200 bg-white shadow-md hover:border-purple-300 transition">
-          <div class="space-y-3">
-            <span class="text-[10px] font-bold uppercase text-purple-700">Efecto Tensor · 30 ml</span>
-            <h3 class="font-serif-luxury font-bold text-lg text-[#181514]">Sérum Facial de Colágeno</h3>
-            <div class="flex items-baseline gap-2">
-              <span class="font-serif-luxury text-2xl font-black text-[#181514]">19,90&nbsp;€</span>
-              <span class="text-xs text-stone-400 line-through">29,90&nbsp;€</span>
-            </div>
-            <p class="text-xs text-stone-500 leading-relaxed">Firmeza, hidratación y efecto tensor cosmético diario.</p>
-          </div>
-          <button onclick="window.kivaneliCart.addItem('serum-facial-colageno-botox', 1)" class="w-full bg-[#181514] text-white py-3 rounded-xl font-bold text-xs uppercase hover:bg-purple-700 transition">
-            Añadir a la Cesta
-          </button>
-        </div>
-
-      </div>
-
-      <!-- Quick Checkout Direct Callout -->
-      <div class="text-center pt-6">
-        <a href="checkout.html" class="inline-flex items-center gap-2 text-xs font-bold text-stone-600 hover:text-[#B86B60] uppercase tracking-wider underline">
-          <i data-lucide="truck" class="w-4 h-4 text-emerald-600"></i>
-          <span>O tramitar directamente tu pedido con pago contra-reembolso</span>
-        </a>
-      </div>
+      </section>
 
     </div>
-  </section>
+  </main>
 
-  <!-- ❓ 8. FAQ ACCORDION -->
-  <section class="py-16 bg-white border-t border-[#D48B80]/15 reveal-on-scroll">
-    <div class="max-w-4xl mx-auto px-6">
-      <div class="text-center space-y-3 mb-12">
-        <h2 class="font-serif-luxury text-3xl md:text-4xl font-black text-[#181514]">
-          Preguntas Frecuentes
-        </h2>
-        <p class="text-stone-600 text-sm">
-          Todo lo que necesitas saber antes de recibir tu pedido en casa.
-        </p>
-      </div>
-
-      <div class="space-y-4">
-        <details class="glass-panel p-5 rounded-2xl border border-stone-200 group">
-          <summary class="font-serif-luxury font-bold text-sm text-[#181514] cursor-pointer flex items-center justify-between list-none">
-            <span>¿Cómo y cuándo pago mi pedido?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 group-open:rotate-180 transition"></i>
-          </summary>
-          <p class="text-xs text-stone-600 pt-3 leading-relaxed border-t border-stone-100 mt-3">
-            Abonas cómodamente en efectivo cuando el repartidor de GLS llegue a tu domicilio. También dispones de pago inmediato y seguro con tarjeta mediante Stripe SSL en el checkout.
-          </p>
-        </details>
-
-        <details class="glass-panel p-5 rounded-2xl border border-stone-200 group">
-          <summary class="font-serif-luxury font-bold text-sm text-[#181514] cursor-pointer flex items-center justify-between list-none">
-            <span>¿Es apto para uso diario en hombres y mujeres?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 group-open:rotate-180 transition"></i>
-          </summary>
-          <p class="text-xs text-stone-600 pt-3 leading-relaxed border-t border-stone-100 mt-3">
-            Sí. Las formulaciones de KIVANELI están pensadas como rituales unisex de autocuidado y belleza diaria, aptos para todo tipo de pieles.
-          </p>
-        </details>
-
-        <details class="glass-panel p-5 rounded-2xl border border-stone-200 group">
-          <summary class="font-serif-luxury font-bold text-sm text-[#181514] cursor-pointer flex items-center justify-between list-none">
-            <span>¿Cuánto tarda el envío?</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 group-open:rotate-180 transition"></i>
-          </summary>
-          <p class="text-xs text-stone-600 pt-3 leading-relaxed border-t border-stone-100 mt-3">
-            Los pedidos se procesan desde nuestro centro logístico central en Madrid y se entregan mediante mensajería urgente en 24/48 horas laborables en toda la península.
-          </p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- 🏛️ 9. COMPREHENSIVE LUXURY FOOTER -->
-  <footer class="w-full bg-[#181514] text-stone-400 pt-16 pb-12 text-xs border-t border-[#D48B80]/20 relative z-10 block">
-    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-      
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
-        
-        <div class="space-y-4 md:col-span-1">
-          <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-full bg-rose-gradient flex items-center justify-center text-white font-serif-luxury font-bold text-sm">K</div>
-            <span class="font-serif-luxury text-xl font-bold tracking-[0.2em] text-[#FAF7F2]">
-              KIVANELI<span class="text-[#D48B80]">.</span>
-            </span>
-          </div>
-          <p class="text-stone-500 leading-relaxed text-[11px]">
-            Maison Botanique de Cuidado Personal & Belleza de Alta Gama. Fórmulas de autor y despacho logístico urgente en toda España.
-          </p>
-        </div>
-
-        <div class="space-y-3">
-          <h4 class="text-white font-serif-luxury font-bold text-xs uppercase tracking-wider">Navegación</h4>
-          <ul class="space-y-2 text-[11px]">
-            <li><a href="index.html" class="hover:text-[#D48B80] transition">Página Principal</a></li>
-            <li><a href="catalogo.html" class="hover:text-[#D48B80] transition text-[#B86B60] font-bold">Catálogo Completo</a></li>
-            <li><a href="producto.html?slug=adeus-crema-corporal" class="hover:text-[#D48B80] transition">Crema ADEUS™ (300 g)</a></li>
-            <li><a href="producto.html?slug=crema-corporal-colageno" class="hover:text-[#D48B80] transition">Crema Corporal Colágeno (200 ml)</a></li>
-            <li><a href="producto.html?slug=serum-facial-colageno-botox" class="hover:text-[#D48B80] transition">Sérum Facial Efecto Tensor (30 ml)</a></li>
-            <li><a href="blog.html" class="hover:text-[#D48B80] transition">Biblioteca / Blog</a></li>
-          </ul>
-        </div>
-
-        <div class="space-y-3">
-          <h4 class="text-white font-serif-luxury font-bold text-xs uppercase tracking-wider">Garantía & Confianza</h4>
-          <ul class="space-y-2 text-[11px]">
-            <li><span class="text-emerald-400 font-semibold flex items-center gap-1"><i data-lucide="truck" class="w-3 h-3"></i> Envíos 24/48h GLS Express</span></li>
-            <li><span class="text-stone-400">Pago Contra-reembolso en Puerta</span></li>
-            <li><span class="text-stone-400">Stock Oficial Almacén Madrid</span></li>
-            <li><span class="text-stone-400">14 Días de Devolución</span></li>
-            <li><a href="https://wa.me/34623550119" target="_blank" rel="noopener noreferrer" class="text-emerald-400 font-semibold hover:underline flex items-center gap-1">WhatsApp: +34 623 550 119</a></li>
-            <li><a href="seguimiento.html" class="text-[#D48B80] font-semibold hover:underline flex items-center gap-1">📦 Seguimiento de Pedido</a></li>
-          </ul>
-        </div>
-
-        <div class="space-y-3">
-          <h4 class="text-white font-serif-luxury font-bold text-xs uppercase tracking-wider">Club Privado Kivaneli</h4>
-          <p class="text-stone-500 text-[11px]">Suscríbete para recibir un 10% de descuento directo:</p>
-          <form onsubmit="handleNewsletterSubmit(event)" class="space-y-2">
-            <input type="email" id="newsletterEmail" required placeholder="tu-email@ejemplo.com" class="w-full px-3 py-2 rounded-lg bg-stone-900 border border-stone-800 text-xs text-white outline-none focus:border-[#D48B80]">
-            <button type="submit" class="w-full bg-rose-gradient text-white py-2 rounded-lg font-bold text-xs hover:opacity-90 transition">Unirme al Club VIP</button>
-          </form>
-          <div id="newsletterSuccess" class="text-emerald-400 text-[10px] hidden font-semibold">✨ ¡Cupón VIP SEDA10 activado!</div>
-        </div>
-
-      </div>
-
-      <div class="pt-8 border-t border-stone-800/80 flex flex-wrap items-center justify-between gap-4 text-[10px] text-stone-500">
-        <div class="flex flex-wrap items-center gap-4">
-          <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i> Dermatológicamente Testado</span>
-          <span class="flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-400"></i> Devolución 14 Días</span>
-          <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i> Pago Seguro SSL 256-bit</span>
-        </div>
-        <div>
-          © 2026 KIVANELI COSMETICS. Todos los derechos reservados. &nbsp;|&nbsp; <a href="aviso-legal.html" class="hover:text-[#D48B80] underline">Aviso Legal</a> &nbsp;|&nbsp; <a href="politica-privacidad.html" class="hover:text-[#D48B80] underline">Privacidad</a> &nbsp;|&nbsp; <a href="politica-devoluciones.html" class="hover:text-[#D48B80] underline">Devoluciones</a>
+  <!-- Unified Legal Footer (passes ?from=/ so Back returns here) -->
+  <footer class="bg-[#0E1116] text-slate-300 py-8 px-4 text-xs">
+    <div class="max-w-6xl mx-auto space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="font-display font-extrabold tracking-[0.16em] text-white">KIVANELI<span class="text-[#EA580C]">.</span></div>
+        <div class="flex flex-wrap gap-4 text-[11px]">
+          <a href="/aviso-legal?from=/" class="hover:text-white underline">Aviso Legal</a>
+          <a href="/privacidad?from=/" class="hover:text-white underline">Privacidad</a>
+          <a href="/cookies?from=/" class="hover:text-white underline">Cookies</a>
+          <a href="/terminos?from=/" class="hover:text-white underline">Condiciones, Devoluciones y Garantía</a>
+          <a href="/seguimiento.html?from=/" class="hover:text-white underline">Seguimiento</a>
         </div>
       </div>
-
+      <p class="text-[11px] text-slate-400">Soporte al cliente: beauty@kivaneli.es · Chat de ayuda integrado en la página · Envíos España Península y Baleares.</p>
     </div>
   </footer>
 
-  <script src="assets/js/kivaneli-consent.js"></script>
-  <script src="assets/js/kivaneli-pixels.js"></script>
-  <script src="assets/js/kivaneli-cart.js?v=2"></script>
-  <script>
-    function toggleMobileMenu() {
-      const drawer = document.getElementById('mobileDrawer');
-      const hamburger = document.getElementById('hamburgerIcon');
-      const close = document.getElementById('closeMenuIcon');
-      if (drawer.classList.contains('hidden')) {
-        drawer.classList.remove('hidden');
-        hamburger.classList.add('hidden');
-        close.classList.remove('hidden');
-      } else {
-        drawer.classList.add('hidden');
-        hamburger.classList.remove('hidden');
-        close.classList.add('hidden');
-      }
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function toggleAudio(videoId, iconId) {
-      const vid = document.getElementById(videoId);
-      const icon = document.getElementById(iconId);
-      if (vid.muted) {
-        vid.muted = false;
-        icon.setAttribute('data-lucide', 'volume-2');
-      } else {
-        vid.muted = true;
-        icon.setAttribute('data-lucide', 'volume-x');
-      }
-      if (window.lucide) lucide.createIcons();
-    }
-
-    async function handleAmigaGenerate(e) {
-      e.preventDefault();
-      const btn = document.getElementById('amigaSubmitBtn');
-      const name = document.getElementById('amigaName').value.trim();
-      const email = document.getElementById('amigaEmail').value.trim();
-      const phone = document.getElementById('amigaPhone').value.trim();
-      btn.disabled = true;
-
-      try {
-        const res = await fetch('/api/customer-actions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'generate_referral', name, email, phone })
-        });
-        const data = await res.json();
-        if (!data.success) throw new Error(data.error || 'No se pudo generar tu enlace');
-
-        const box = document.getElementById('amigaLinkBox');
-        box.textContent = data.referral_link;
-        box.classList.remove('hidden');
-        if (window.confetti) confetti({ particleCount: 60 });
-      } catch (err) {
-        alert('No se pudo generar tu enlace: ' + err.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function handleNewsletterSubmit(e) {
-      e.preventDefault();
-      const email = document.getElementById('newsletterEmail').value.trim();
-
-      try {
-        const res = await fetch('/api/customer-actions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'newsletter_signup', email })
-        });
-        const data = await res.json();
-        if (!data.success) throw new Error(data.error || 'No se pudo completar el registro');
-        document.getElementById('newsletterSuccess').classList.remove('hidden');
-      } catch (err) {
-        alert('No se pudo completar el registro: ' + err.message);
-      }
-    }
-
-    // Scroll Reveal Observer & Lazy Video Loader
-    document.addEventListener('DOMContentLoaded', () => {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            const lazyVideos = entry.target.querySelectorAll('.lazy-video');
-            lazyVideos.forEach(v => {
-              if (v.dataset.src && !v.src) {
-                v.src = v.dataset.src;
-                v.play().catch(() => {});
-              }
-            });
-          }
-        });
-      }, { threshold: 0.15 });
-
-      document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
-    });
-
-    // Sincronización dinámica completa de las tarjetas de la home desde /api/products (Neon)
-    function moneyHome(n) {
-      return parseFloat(n).toFixed(2).replace('.', ',') + '&nbsp;€';
-    }
-
-    function plainSnippet(html, len) {
-      return (html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, len);
-    }
-
-    function homeFeaturedCard(p) {
-      const hasDiscount = p.regular_price && parseFloat(p.regular_price) > parseFloat(p.price);
-      const isExternal = p.image_url && !p.image_url.startsWith('assets/');
-      return `
-        <div class="glass-panel rounded-3xl overflow-hidden p-5 flex flex-col justify-between hover:shadow-2xl hover:-translate-y-1.5 transition duration-300 border border-[#D48B80]/30 group bg-white">
-          <div class="space-y-4">
-            <div class="relative rounded-2xl overflow-hidden ${isExternal ? 'bg-white' : 'bg-stone-100'} aspect-square">
-              ${p.badge ? `<span class="absolute top-3 left-3 z-10 text-[9px] font-black uppercase tracking-wider bg-[#B86B60] text-white px-2.5 py-1 rounded-full shadow-md">${p.badge}</span>` : ''}
-              <img src="${p.image_url || ''}" alt="${p.name}" class="w-full h-full ${isExternal ? 'object-contain' : 'object-cover'} group-hover:scale-105 transition duration-500" loading="lazy" decoding="async">
-            </div>
-            <div class="space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">${p.category || 'Colección KIVANELI'}</span>
-              <h3 class="font-serif-luxury font-bold text-base text-[#181514] line-clamp-2">${p.name}</h3>
-              <p class="text-xs text-stone-600 line-clamp-2">${plainSnippet(p.description_html, 130)}</p>
-            </div>
-          </div>
-          <div class="pt-4 mt-4 border-t border-stone-100 flex items-center justify-between gap-2">
-            <div>
-              ${hasDiscount ? `<span class="text-[10px] text-stone-400 line-through whitespace-nowrap">${moneyHome(p.regular_price)}</span>` : ''}
-              <div class="font-serif-luxury font-black text-lg text-[#181514] whitespace-nowrap">${moneyHome(p.price)}</div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <a href="producto.html?slug=${p.slug}" class="bg-stone-100 text-stone-700 px-3 py-2 rounded-xl text-xs font-bold hover:bg-stone-200 transition">Ficha</a>
-              <button onclick="window.kivaneliCart.addItem('${p.slug}', 1)" class="bg-[#181514] text-white px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-[#D48B80] transition flex items-center gap-1 shadow-xs">
-                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
-                <span>Añadir</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function homeQuickSelectCard(p) {
-      const hasDiscount = p.regular_price && parseFloat(p.regular_price) > parseFloat(p.price);
-      return `
-        <div class="glass-panel rounded-3xl p-6 space-y-5 flex flex-col justify-between border border-stone-200 bg-white shadow-md hover:border-[#D48B80] transition">
-          <div class="space-y-3">
-            <span class="text-[10px] font-bold uppercase text-[#B86B60]">${p.badge || p.category || 'KIVANELI'}</span>
-            <h3 class="font-serif-luxury font-bold text-lg text-[#181514]">${p.short_name || p.name}</h3>
-            <div class="flex items-baseline gap-2">
-              <span class="font-serif-luxury text-2xl font-black text-[#181514] whitespace-nowrap">${moneyHome(p.price)}</span>
-              ${hasDiscount ? `<span class="text-xs text-stone-400 line-through whitespace-nowrap">${moneyHome(p.regular_price)}</span>` : ''}
-            </div>
-            <p class="text-xs text-stone-500 leading-relaxed line-clamp-2">${plainSnippet(p.description_html, 120)}</p>
-          </div>
-          <button onclick="window.kivaneliCart.addItem('${p.slug}', 1)" class="w-full bg-[#181514] text-white py-3 rounded-xl font-bold text-xs uppercase hover:bg-[#D48B80] transition">
-            Añadir a la Cesta
-          </button>
-        </div>
-      `;
-    }
-
-    function nuevoProductCard(p) {
-      const outOfStock = p.in_stock === false;
-      return `
-        <div class="glass-card rounded-[2rem] overflow-hidden border border-stone-200 hover:border-[#D48B80] transition duration-300 shadow-sm flex flex-col justify-between">
-          <div class="relative overflow-hidden bg-stone-50">
-            ${outOfStock
-              ? `<span class="absolute top-4 left-4 z-10 text-[9px] font-extrabold uppercase tracking-wider bg-stone-700 text-white px-3 py-1 rounded-full shadow-md">AGOTADO</span>`
-              : (p.badge ? `<span class="absolute top-4 left-4 z-10 text-[9px] font-extrabold uppercase tracking-wider bg-[#B86B60] text-white px-3 py-1 rounded-full shadow-md">${p.badge}</span>` : `<span class="absolute top-4 left-4 z-10 text-[9px] font-extrabold uppercase tracking-wider bg-emerald-600 text-white px-3 py-1 rounded-full shadow-md">NUEVO</span>`)}
-            <img src="${p.image_url || ''}" alt="${p.name}" class="w-full aspect-square object-contain bg-white hover:scale-105 transition duration-500 ${outOfStock ? 'grayscale opacity-60' : ''}" loading="lazy" decoding="async">
-          </div>
-          <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
-            <div class="space-y-1.5">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">${p.category || ''}</span>
-              <h3 class="font-serif-luxury font-bold text-sm text-[#181514]">${p.name}</h3>
-              <p class="text-[11.5px] text-stone-500 leading-relaxed line-clamp-2">${plainSnippet(p.description_html, 130)}</p>
-            </div>
-            <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-              <div class="font-serif-luxury font-black text-lg text-[#181514] whitespace-nowrap">${moneyHome(p.price)}</div>
-              <div class="flex items-center gap-1.5">
-                <a href="producto.html?slug=${p.slug}" class="bg-stone-100 text-stone-700 px-3 py-2 rounded-xl font-bold text-[11px] hover:bg-stone-200 transition">Ficha</a>
-                ${outOfStock
-                  ? `<button disabled class="bg-stone-200 text-stone-500 px-3 py-2 rounded-xl font-bold text-[11px] cursor-not-allowed">Agotado</button>`
-                  : `<button onclick="window.kivaneliCart.addItem('${p.slug}', 1)" class="bg-[#181514] text-white px-3 py-2 rounded-xl font-bold text-[11px] hover:bg-[#D48B80] transition">Añadir</button>`}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function packCard(p) {
-      const outOfStock = p.in_stock === false;
-      const savings = p.regular_price ? (parseFloat(p.regular_price) - parseFloat(p.price)) : 0;
-      return `
-        <div class="glass-card rounded-[2rem] overflow-hidden border-2 border-[#B86B60] shadow-md flex flex-col md:flex-row relative bg-gradient-to-b from-[#FDF9F8] to-white">
-          ${outOfStock ? '' : `<span class="absolute top-4 right-4 z-10 text-[10px] font-black uppercase tracking-wider bg-rose-gradient text-white px-3.5 py-1 rounded-full shadow-md">${p.badge || (savings ? `AHORRAS ${moneyHome(savings)}` : 'PACK ESPECIAL')}</span>`}
-          <div class="w-full md:w-2/5 bg-white flex items-center justify-center p-6">
-            <img src="${p.image_url || ''}" alt="${p.name}" class="w-full h-56 object-contain ${outOfStock ? 'grayscale opacity-60' : ''}" loading="lazy" decoding="async">
-          </div>
-          <div class="p-6 sm:p-8 flex-1 flex flex-col justify-between gap-4">
-            <div class="space-y-2">
-              <span class="text-xs font-bold uppercase tracking-widest text-[#B86B60]">${p.category || 'Pack'}</span>
-              <h3 class="font-serif-luxury font-black text-xl text-[#181514]">${p.name}</h3>
-              <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${plainSnippet(p.description_html, 220)}</p>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                ${p.regular_price ? `<div class="text-xs text-stone-400 line-through">${moneyHome(p.regular_price)}</div>` : ''}
-                <div class="font-serif-luxury font-black text-2xl text-[#B86B60]">${moneyHome(p.price)}</div>
-              </div>
-              <div class="flex items-center gap-2">
-                <a href="producto.html?slug=${p.slug}" class="bg-stone-100 text-stone-700 px-4 py-2.5 rounded-xl font-bold text-xs hover:bg-stone-200 transition">Ver Ficha</a>
-                ${outOfStock
-                  ? `<button disabled class="bg-stone-200 text-stone-500 px-4 py-2.5 rounded-xl font-black text-xs uppercase cursor-not-allowed">Agotado</button>`
-                  : `<button onclick="window.kivaneliCart.addItem('${p.slug}', 1)" class="btn-shimmer bg-rose-gradient text-white px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider shadow-md hover:scale-105 transition">Añadir Pack</button>`}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    async function renderDynamicHomeProducts() {
-      try {
-        const res = await fetch('/api/products');
-        const data = await res.json();
-        if (!data.success) return;
-
-        const active = (data.products || []).filter(p => p.is_active !== false && p.show_in_home !== false);
-        const activeSingles = active.filter(p => !p.bundle_items && p.in_stock !== false);
-        const packs = active.filter(p => p.bundle_items);
-
-        const featuredGrid = document.getElementById('homeFeaturedGrid');
-        if (featuredGrid && activeSingles.length) {
-          featuredGrid.innerHTML = activeSingles.map(homeFeaturedCard).join('');
-        }
-
-        const quickSelectGrid = document.getElementById('homeQuickSelectGrid');
-        if (quickSelectGrid && activeSingles.length) {
-          quickSelectGrid.innerHTML = activeSingles.map(homeQuickSelectCard).join('');
-        }
-
-        if (packs.length) {
-          document.getElementById('packsEspecialesGrid').innerHTML = packs.map(packCard).join('');
-          document.getElementById('packsEspeciales').classList.remove('hidden');
-        }
-        document.getElementById('nuevasIncorporaciones').classList.add('hidden');
-        if (window.lucide) lucide.createIcons();
-      } catch (e) {
-        console.log('Dynamic home products render note:', e.message);
-      }
-    }
-    document.addEventListener('kivaneli:cart-ready', renderDynamicHomeProducts);
-  </script>
+  <script src="/assets/js/kivaneli-consent.js"></script>
+  <script src="/assets/js/kivaneli-pixels.js"></script>
+  <script src="/assets/js/kivaneli-motion.js"></script>
+  <script src="/assets/js/tienda-catalog.js"></script>
+  <script src="/assets/js/kivaneli-support.js" data-support-product="tienda"></script>
 </body>
 </html>
