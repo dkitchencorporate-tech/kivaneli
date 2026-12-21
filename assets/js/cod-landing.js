@@ -126,7 +126,7 @@
     let clean = digits;
     if (clean.startsWith('0034')) clean = clean.slice(4);
     else if (clean.startsWith('34') && clean.length === 11) clean = clean.slice(2);
-    if (/^[6789]\d{8}$/.test(clean)) return '+34' + clean;
+    if (/^[67]\d{8}$/.test(clean)) return '+34' + clean;
     return null;
   }
 
@@ -202,12 +202,18 @@
       }).join('');
       const block = document.createElement('div');
       block.id = 'kivCrossSellBlock';
-      block.className = 'mt-5 space-y-2.5';
+      block.className = 'mt-5 space-y-2.5 scroll-mt-24';
+      block.style.scrollMarginTop = '88px';
       block.innerHTML = `
         <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Completa tu pedido</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cardsHtml}</div>
       `;
       tierContainer.insertAdjacentElement('afterend', block);
+
+      const pedidoAnchor = document.getElementById('pedido-cod');
+      if (pedidoAnchor) pedidoAnchor.style.scrollMarginTop = '88px';
+      const footerEl = document.querySelector('footer');
+      if (footerEl) footerEl.classList.add('pb-28', 'md:pb-12');
     })();
 
     // 2. Mount unchecked Bump Checkbox inside checkout form before total bar
@@ -294,7 +300,11 @@
         card.setAttribute('aria-pressed', active ? 'true' : 'false');
         card.classList.toggle('tier-active', active);
         const radio = card.querySelector('.tier-radio-dot');
-        if (radio) radio.classList.toggle('opacity-100', active);
+        if (radio) {
+          radio.classList.toggle('opacity-100', active);
+          radio.classList.toggle('opacity-0', !active);
+          radio.style.opacity = active ? '1' : '0';
+        }
       });
 
       document.querySelectorAll('[data-payment-method]').forEach((card) => {
@@ -303,7 +313,11 @@
         card.setAttribute('aria-pressed', active ? 'true' : 'false');
         card.classList.toggle('tier-active', active);
         const radio = card.querySelector('.pay-radio-dot');
-        if (radio) radio.classList.toggle('opacity-100', active);
+        if (radio) {
+          radio.classList.toggle('opacity-100', active);
+          radio.classList.toggle('opacity-0', !active);
+          radio.style.opacity = active ? '1' : '0';
+        }
       });
 
       const codOptionPrice = document.getElementById('codOptionPrice');
@@ -352,7 +366,13 @@
           ? `PAGAR CON TARJETA (AHORRAS 2 €) · <span id="codSubmitTotal">${formatEur(activeTotal)}</span>`
           : `PEDIR CONTRA REEMBOLSO · <span id="codSubmitTotal">${formatEur(activeTotal)}</span>`;
       }
-      if (stickyTotal) stickyTotal.textContent = formatEur(codPrice);
+      if (stickyTotal) {
+        stickyTotal.textContent = formatEur(activeTotal);
+        const stickySub = stickyTotal.previousElementSibling;
+        if (stickySub) {
+          stickySub.textContent = selectedPayment === 'CARD' ? 'Tarjeta (-2 €) · total' : '0 € hoy · al recibir';
+        }
+      }
     }
 
     document.querySelectorAll('[data-tier-qty]').forEach((card) => {
@@ -606,10 +626,79 @@
 
     const form = document.getElementById('codOrderForm');
     if (form) {
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const touched = new Set();
+
+      function setInlineFieldError(inputId, msg) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        let errEl = document.getElementById(inputId + '_inlineErr');
+        if (!errEl) {
+          errEl = document.createElement('p');
+          errEl.id = inputId + '_inlineErr';
+          errEl.className = 'text-[11px] font-semibold text-rose-600 mt-1 hidden';
+          input.insertAdjacentElement('afterend', errEl);
+        }
+        const show = !!(msg && touched.has(inputId));
+        errEl.textContent = msg || '';
+        errEl.classList.toggle('hidden', !show);
+        input.classList.toggle('border-rose-500', show);
+      }
+
+      function validateLiveFields(forceTouchAll = false) {
+        const ids = ['codName', 'codPhone', 'codEmail', 'codAddress', 'codZip', 'codCity', 'codProvince'];
+        if (forceTouchAll) ids.forEach(id => touched.add(id));
+
+        const name = (document.getElementById('codName')?.value || '').trim();
+        const phoneRaw = (document.getElementById('codPhone')?.value || '').trim();
+        const email = (document.getElementById('codEmail')?.value || '').trim().toLowerCase();
+        const address = (document.getElementById('codAddress')?.value || '').trim();
+        const city = (document.getElementById('codCity')?.value || '').trim();
+        const province = (document.getElementById('codProvince')?.value || '').trim();
+        const zipInfo = updateZipFeedback();
+
+        const eName = name.length < 3 ? 'Escribe tu nombre y apellidos (mín. 3 caracteres).' : '';
+        const ePhone = !normalizeSpanishPhone(phoneRaw) ? 'Teléfono móvil español de 9 dígitos empezando por 6 o 7.' : '';
+        const eEmail = (email && !EMAIL_RE.test(email)) ? 'Introduce un correo electrónico válido o déjalo vacío.' : '';
+        const eAddr = address.length < 5 ? 'Introduce tu dirección completa (calle, número, piso).' : '';
+        const eZip = (zipInfo.state !== 'ok' && zipInfo.state !== 'baleares') ? (zipInfo.message || 'Código postal español inválido (5 dígitos).') : '';
+        const eCity = city.length < 2 ? 'Introduce tu ciudad o localidad.' : '';
+        const eProv = province.length < 2 ? 'Selecciona tu provincia.' : '';
+
+        setInlineFieldError('codName', eName);
+        setInlineFieldError('codPhone', ePhone);
+        setInlineFieldError('codEmail', eEmail);
+        setInlineFieldError('codAddress', eAddr);
+        setInlineFieldError('codZip', eZip);
+        setInlineFieldError('codCity', eCity);
+        setInlineFieldError('codProvince', eProv);
+
+        const allValid = !(eName || ePhone || eEmail || eAddr || eZip || eCity || eProv);
+        const btn = document.getElementById('codSubmitBtn');
+        if (btn && !isSubmitting) {
+          btn.disabled = !allValid;
+          btn.classList.toggle('opacity-55', !allValid);
+          btn.classList.toggle('cursor-not-allowed', !allValid);
+        }
+        return allValid;
+      }
+
+      ['codName', 'codPhone', 'codEmail', 'codAddress', 'codZip', 'codCity', 'codProvince'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('blur', () => { touched.add(id); validateLiveFields(false); });
+        el.addEventListener('input', () => { if (touched.has(id) || id === 'codPhone' || id === 'codEmail' || id === 'codZip') { touched.add(id); } validateLiveFields(false); });
+        el.addEventListener('change', () => { touched.add(id); validateLiveFields(false); });
+      });
+      validateLiveFields(false);
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (isSubmitting) return;
         clearFormError();
+        if (!validateLiveFields(true)) {
+          return showFormError('Revisa los campos marcados en rojo antes de confirmar tu pedido.');
+        }
 
         const name = (document.getElementById('codName')?.value || '').trim();
         const phoneRaw = (document.getElementById('codPhone')?.value || '').trim();
@@ -619,21 +708,7 @@
         const city = (document.getElementById('codCity')?.value || '').trim();
         const province = (document.getElementById('codProvince')?.value || '').trim();
         const website = (document.getElementById('codWebsite')?.value || '').trim();
-
-        if (name.length < 3) return showFormError('Por favor, escribe tu nombre y apellidos.');
         const normalizedPhone = normalizeSpanishPhone(phoneRaw);
-        if (!normalizedPhone) {
-          return showFormError('Introduce un teléfono móvil español válido de 9 dígitos (por ejemplo, 612 345 678).');
-        }
-        if (address.length < 5) {
-          return showFormError('Introduce tu dirección completa (calle, número, piso y puerta).');
-        }
-        const zipInfo = updateZipFeedback();
-        if (zipInfo.state !== 'ok' && zipInfo.state !== 'baleares') {
-          return showFormError(zipInfo.message || 'Introduce un código postal válido de Península o Baleares (5 dígitos).');
-        }
-        if (city.length < 2) return showFormError('Introduce tu ciudad o localidad.');
-        if (province.length < 2) return showFormError('Selecciona tu provincia.');
 
         const tier = getTier(selectedQty);
         const effectiveTotal = getEffectiveTotal(tier, selectedPayment);
@@ -684,6 +759,7 @@
             pack_selected: finalPackLabel,
             return_path: window.location.pathname,
             bump_origin: crossSellOrigin,
+            marketing_consent: !!(window.kivaneliConsent && window.kivaneliConsent.hasMarketingConsent()),
             utm,
             items: orderItemsPayload
           };
@@ -736,6 +812,7 @@
           pack_selected: codPackLabel,
           payment_method: 'COD',
           bump_origin: crossSellOrigin,
+          marketing_consent: !!(window.kivaneliConsent && window.kivaneliConsent.hasMarketingConsent()),
           utm,
           items: codItemsPayload
         };

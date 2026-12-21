@@ -194,28 +194,32 @@
         #kivWhatsappBtn:hover { background: #15803D; transform: translateY(-1px); }
         #kivSupportBtn {
           position: fixed;
-          right: 16px;
-          bottom: 78px;
+          right: 12px;
+          bottom: 84px;
           z-index: 45;
           display: inline-flex;
           align-items: center;
-          gap: 8px;
+          gap: 7px;
           background: #111827;
           color: #ffffff;
           border: 1px solid rgba(255,255,255,0.14);
           border-radius: 999px;
-          padding: 11px 16px;
+          padding: 9px 13px;
           font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-          font-size: 12.5px;
+          font-size: 11.5px;
           font-weight: 700;
           box-shadow: 0 12px 28px rgba(17,24,39,0.24);
           cursor: pointer;
-          transition: transform .15s ease, background .15s ease;
+          transition: transform .15s ease, background .15s ease, opacity .15s ease;
         }
         #kivSupportBtn:hover { background: #1F2937; transform: translateY(-1px); }
+        #kivWhatsappBtn.kiv-obstructed, #kivSupportBtn.kiv-obstructed {
+          opacity: 0;
+          pointer-events: none;
+        }
         @media (min-width: 768px) {
-          #kivWhatsappBtn { bottom: 72px; right: 22px; }
-          #kivSupportBtn { bottom: 22px; right: 22px; }
+          #kivWhatsappBtn { bottom: 72px; right: 22px; left: auto; }
+          #kivSupportBtn { bottom: 22px; right: 22px; padding: 11px 16px; font-size: 12.5px; }
         }
         #kivSupportPanel {
           position: fixed;
@@ -327,6 +331,25 @@
       else openSupport(false);
     });
     closeBtn.addEventListener('click', closeSupport);
+
+    // Hide floating buttons when CTA button or footer is visible on screen so they never overlap
+    if ('IntersectionObserver' in window) {
+      const waBtn = document.getElementById('kivWhatsappBtn');
+      const obsTargets = [document.getElementById('codSubmitBtn'), document.querySelector('footer')].filter(Boolean);
+      if (obsTargets.length) {
+        const visibleSet = new Set();
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (en.isIntersecting) visibleSet.add(en.target);
+            else visibleSet.delete(en.target);
+          });
+          const hide = visibleSet.size > 0 && !panel.classList.contains('open');
+          if (btn) btn.classList.toggle('kiv-obstructed', hide);
+          if (waBtn) waBtn.classList.toggle('kiv-obstructed', hide);
+        }, { threshold: 0.05 });
+        obsTargets.forEach(t => obs.observe(t));
+      }
+    }
 
     toggleFormBtn.addEventListener('click', () => {
       const showing = formWrap.style.display === 'block';
