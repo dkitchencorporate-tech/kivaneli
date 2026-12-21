@@ -370,12 +370,12 @@
             document.getElementById('thanksAddressVal').textContent = stored.addressText;
             document.getElementById('thanksAddressRow').classList.remove('hidden');
           }
-          renderThanksCrossSellOrRaffle(null, stored);
           if (stored.phoneText) {
             document.getElementById('thanksPhoneVal').textContent = stored.phoneText;
             document.getElementById('thanksPhoneRow').classList.remove('hidden');
           }
         }
+        renderThanksCrossSellOrRaffle(null, stored);
       }
 
       function hydrateThanksFromApi(data) {
@@ -393,12 +393,12 @@
       }
 
       var THANKS_PAIRS = {
-        'bolsas-vacio-pack-2': { cat: 'Hogar y Cocina', comp: { slug: 'perchas-ventosa-pack-2', route: '/perchas', name: 'Perchas Ventosa (Pack 2)', price: '29,99 €', img: '/assets/images/perchas_01_hero.webp' } },
-        'perchas-ventosa-pack-2': { cat: 'Hogar y Cocina', comp: { slug: 'bolsas-vacio-pack-2', route: '/bolsas', name: 'Bolsas al Vacío (Pack 2)', price: '29,99 €', img: '/assets/images/bolsas_01_hero.webp' } },
-        'cepillo-vapor-mascotas': { cat: 'Mascotas', comp: { slug: 'bolsas-vacio-pack-2', route: '/bolsas', name: 'Bolsas al Vacío (Pack 2)', price: '29,99 €', img: '/assets/images/bolsas_01_hero.webp' } },
-        'espejo-led-recargable': { cat: 'Belleza', comp: { slug: 'organizador-maquillaje-2-cajones', route: '/organizador', name: 'Organizador Maquillaje 2 Cajones', price: '34,99 €', img: '/assets/images/organizador_01_hero.webp' } },
-        'organizador-maquillaje-2-cajones': { cat: 'Belleza', comp: { slug: 'espejo-led-recargable', route: '/espejo', name: 'Espejo LED Recargable', price: '29,99 €', img: '/assets/images/espejo_01_hero.webp' } },
-        'limpiador-facial-poros-recargable': { cat: 'Belleza', comp: { slug: 'organizador-maquillaje-2-cajones', route: '/organizador', name: 'Organizador Maquillaje 2 Cajones', price: '34,99 €', img: '/assets/images/organizador_01_hero.webp' } }
+        'bolsas-vacio-pack-2': { cat: 'Hogar y Cocina', comp: { slug: 'perchas-ventosa-pack-2', route: '/perchas', name: 'Perchas Ventosa (Pack 2)', price: '29,99 €', img: '/assets/images/cod/perchas/imagen-1-sin-taladro.webp' } },
+        'perchas-ventosa-pack-2': { cat: 'Hogar y Cocina', comp: { slug: 'bolsas-vacio-pack-2', route: '/bolsas', name: 'Bolsas al Vacío (Pack 2)', price: '29,99 €', img: '/assets/images/cod/bolsas/imagen-2-doble-espacio.webp' } },
+        'cepillo-vapor-mascotas': { cat: 'Mascotas', comp: { slug: 'bolsas-vacio-pack-2', route: '/bolsas', name: 'Bolsas al Vacío (Pack 2)', price: '29,99 €', img: '/assets/images/cod/bolsas/imagen-2-doble-espacio.webp' } },
+        'espejo-led-recargable': { cat: 'Belleza', comp: { slug: 'organizador-maquillaje-2-cajones', route: '/organizador', name: 'Organizador Maquillaje 2 Cajones', price: '34,99 €', img: '/assets/images/cod/organizador/imagen-0-portada-comercial.webp' } },
+        'organizador-maquillaje-2-cajones': { cat: 'Belleza', comp: { slug: 'espejo-led-recargable', route: '/espejo', name: 'Espejo LED Recargable', price: '29,99 €', img: '/assets/images/cod/espejo/imagen-0-portada-comercial.webp' } },
+        'limpiador-facial-poros-recargable': { cat: 'Belleza', comp: { slug: 'organizador-maquillaje-2-cajones', route: '/organizador', name: 'Organizador Maquillaje 2 Cajones', price: '34,99 €', img: '/assets/images/cod/organizador/imagen-0-portada-comercial.webp' } }
       };
 
       function inferSlugFromOrder(apiData, stored) {

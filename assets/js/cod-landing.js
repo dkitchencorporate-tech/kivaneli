@@ -32,7 +32,7 @@
       benefit6: 'Ahorra espacio en armarios sin bomba',
       codPrice: 29.99,
       sameSupplier36: true,
-      img: '/assets/images/bolsas_01_hero.webp',
+      img: '/assets/images/cod/bolsas/imagen-2-doble-espacio.webp',
       pairs: ['perchas-ventosa-pack-2', 'cepillo-vapor-mascotas']
     },
     'perchas-ventosa-pack-2': {
@@ -42,7 +42,7 @@
       benefit6: 'Soporta 5 kg sin hacer taladros',
       codPrice: 29.99,
       sameSupplier36: true,
-      img: '/assets/images/perchas_01_hero.webp',
+      img: '/assets/images/cod/perchas/imagen-1-sin-taladro.webp',
       pairs: ['bolsas-vacio-pack-2', 'cepillo-vapor-mascotas']
     },
     'cepillo-vapor-mascotas': {
@@ -52,7 +52,7 @@
       benefit6: 'Retira pelo suelto con vapor suave',
       codPrice: 24.99,
       sameSupplier36: true,
-      img: '/assets/images/cepillo_01_hero.webp',
+      img: '/assets/images/cod/cepillo/imagen-1-adios-pelos.webp',
       pairs: ['bolsas-vacio-pack-2', 'perchas-ventosa-pack-2']
     },
     'espejo-led-recargable': {
@@ -62,7 +62,7 @@
       benefit6: 'Luz natural regulable en tres tonos',
       codPrice: 29.99,
       sameSupplier36: false,
-      img: '/assets/images/espejo_01_hero.webp',
+      img: '/assets/images/cod/espejo/imagen-0-portada-comercial.webp',
       pairs: ['organizador-maquillaje-2-cajones', 'limpiador-facial-poros-recargable']
     },
     'organizador-maquillaje-2-cajones': {
@@ -72,7 +72,7 @@
       benefit6: 'Ordena tu tocador en un instante',
       codPrice: 34.99,
       sameSupplier36: false,
-      img: '/assets/images/organizador_01_hero.webp',
+      img: '/assets/images/cod/organizador/imagen-0-portada-comercial.webp',
       pairs: ['espejo-led-recargable', 'limpiador-facial-poros-recargable']
     },
     'limpiador-facial-poros-recargable': {
@@ -82,7 +82,7 @@
       benefit6: 'Rutina facial cómoda y suave diaria',
       codPrice: 29.99,
       sameSupplier36: false,
-      img: '/assets/images/limpiador_01_hero.webp',
+      img: '/assets/images/cod/limpiador/imagen-0-portada-comercial.webp',
       pairs: ['organizador-maquillaje-2-cajones', 'espejo-led-recargable']
     }
   };
@@ -217,8 +217,8 @@
       if (!totalBar || !primaryBumpItem || document.getElementById('codBumpCheckbox')) return;
       const sameShip = !!(currentCatalogEntry && currentCatalogEntry.sameSupplier36 && primaryBumpItem.sameSupplier36);
       const shipNote = sameShip
-        ? 'mismo envío con 20 % dto.'
-        : '20 % dto. (envío separado sin coste extra)';
+        ? 'Mismo envío con 20 % dto. sobre su precio COD.'
+        : 'Viaja como segundo pedido vinculado porque sale de otro almacén (20 % dto., sin coste extra).';
       const box = document.createElement('label');
       box.setAttribute('for', 'codBumpCheckbox');
       box.className = 'block rounded-2xl border-2 border-dashed border-[#D48B80]/70 bg-[#FAF7F2] p-3.5 cursor-pointer hover:border-[#B86B60] transition select-none mb-3';
@@ -227,7 +227,8 @@
           <input type="checkbox" id="codBumpCheckbox" class="mt-1 w-4 h-4 accent-[#111827] rounded shrink-0 cursor-pointer">
           <div class="min-w-0 flex-1 text-xs">
             <div class="font-extrabold text-slate-900">Añade ${primaryBumpItem.name} por ${formatEur(bumpUnitPrice)} más</div>
-            <div class="text-[11px] text-slate-600 mt-0.5">${shipNote} (antes ${formatEur(primaryBumpItem.codPrice)} COD).</div>
+            <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">${shipNote} (antes ${formatEur(primaryBumpItem.codPrice)} COD).</div>
+            <div id="codBumpBreakdown" class="hidden mt-1.5 text-[11px] font-bold text-slate-800 bg-white/90 border border-slate-200 rounded-lg px-2.5 py-1.5"></div>
           </div>
         </div>
       `;
@@ -321,10 +322,29 @@
           : 'Total exacto a pagar al repartidor';
       }
       if (summaryLabel) {
-        const bumpLabel = (selectedBump && primaryBumpItem) ? ` + ${primaryBumpItem.name} (20 % dto.)` : '';
+        const sameShip = !!(currentCatalogEntry && currentCatalogEntry.sameSupplier36 && primaryBumpItem && primaryBumpItem.sameSupplier36);
+        const bumpLabel = (selectedBump && primaryBumpItem)
+          ? (sameShip
+              ? ` + ${primaryBumpItem.name} (20 % dto.)`
+              : ` + ${primaryBumpItem.name} (2.º pedido vinculado)`)
+          : '';
         summaryLabel.textContent = selectedPayment === 'CARD'
-          ? `${tier.summaryLabel}${bumpLabel} · Descuento tarjeta aplicado`
-          : `${tier.summaryLabel}${bumpLabel}`;
+          ? `${tier.summaryLabel}${bumpLabel} · Cargo único tarjeta (-2,00 €)`
+          : (selectedBump && !sameShip
+              ? `Entrega 1: ${formatEur(tier.price)} + Entrega 2: ${formatEur(bumpUnitPrice)}`
+              : `${tier.summaryLabel}${bumpLabel}`);
+      }
+      const breakdownEl = document.getElementById('codBumpBreakdown');
+      if (breakdownEl) {
+        const sameShip = !!(currentCatalogEntry && currentCatalogEntry.sameSupplier36 && primaryBumpItem && primaryBumpItem.sameSupplier36);
+        if (selectedBump && primaryBumpItem && !sameShip) {
+          breakdownEl.classList.remove('hidden');
+          breakdownEl.textContent = selectedPayment === 'CARD'
+            ? `Un solo cargo con tarjeta: ${formatEur(cardPrice)} (-2,00 € sobre el total).`
+            : `Desglose COD por entrega: ${formatEur(tier.price)} (entrega 1) + ${formatEur(bumpUnitPrice)} (entrega 2) = ${formatEur(codPrice)} total.`;
+        } else {
+          breakdownEl.classList.add('hidden');
+        }
       }
       if (summaryTotal) summaryTotal.textContent = formatEur(activeTotal);
       if (submitBtnLabel && !isSubmitting) {
