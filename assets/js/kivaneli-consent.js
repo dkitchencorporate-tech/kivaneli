@@ -117,13 +117,31 @@
     });
   }
 
+  function injectFooterLink() {
+    if (document.getElementById('kvConsentReopenBtn')) return;
+    const footer = document.querySelector('footer') || document.querySelector('.max-w-3xl');
+    if (!footer) return;
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin-top:12px;text-align:center;';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'kvConsentReopenBtn';
+    btn.textContent = 'Configurar cookies';
+    btn.style.cssText = 'background:transparent;border:0;color:inherit;opacity:0.8;text-decoration:underline;font-size:11.5px;font-weight:600;cursor:pointer;padding:4px 8px;';
+    btn.addEventListener('click', openSettingsModal);
+    wrap.appendChild(btn);
+    footer.appendChild(wrap);
+  }
+
   const existing = readConsent();
-  if (!existing) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', injectBanner);
-    } else {
-      injectBanner();
-    }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      injectFooterLink();
+      if (!existing) injectBanner();
+    });
+  } else {
+    injectFooterLink();
+    if (!existing) injectBanner();
   }
 
   window.kivaneliConsent = {

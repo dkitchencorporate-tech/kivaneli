@@ -373,6 +373,10 @@
           stickySub.textContent = selectedPayment === 'CARD' ? 'Tarjeta (-2 €) · total' : '0 € hoy · al recibir';
         }
       }
+      const headerPedirCta = document.querySelector('header a[href="#pedido-cod"]');
+      if (headerPedirCta) {
+        headerPedirCta.textContent = 'Pedir · ' + formatEur(activeTotal);
+      }
     }
 
     document.querySelectorAll('[data-tier-qty]').forEach((card) => {
