@@ -142,7 +142,14 @@ async function auditPixelNetworkConsent(browser) {
     step3_clean_before_accept: [],
     step3_after_accept_requests: [],
     step3_fbevents_status: null,
-    step3_tr_events: []
+    step3_signals_status: null,
+    step3_tr_events: [],
+    step3_tr_raw: [],
+    step3_console_errors: [],
+    step3_csp_violations: [],
+    step3_request_failed: [],
+    step3_fbq_info: null,
+    step3_manual_reload_tr_events: []
   };
 
   // Context A: Clean -> wait -> Reject -> reload
@@ -170,17 +177,50 @@ async function auditPixelNetworkConsent(browser) {
   // Context B: Brand-new clean -> verify 0 -> click Accept -> check fbevents.js + PageView + ViewContent
   const ctxB = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const pageB = await ctxB.newPage();
+  await pageB.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (e) => {
+      window.__cspViolations.push({ directive: e.violatedDirective, blockedURI: e.blockedURI, sourceFile: e.sourceFile });
+    });
+  });
+
   let phaseB = 'before_accept';
+  pageB.on('console', msg => {
+    if (msg.type() === 'error' || msg.type() === 'warning') {
+      const t = msg.text();
+      if (/fbq|pixel|facebook|csp|security|consent|cors|blocked|refused|network/i.test(t) || msg.type() === 'error') {
+        result.step3_console_errors.push(`[${msg.type()}] ${t.slice(0, 300)}`);
+      }
+    }
+  });
+  pageB.on('requestfailed', req => {
+    result.step3_request_failed.push({ url: req.url().slice(0, 200), err: req.failure() && req.failure().errorText });
+  });
   pageB.on('request', req => {
     const url = req.url();
     if (TRACK_RE.test(url)) {
       if (phaseB === 'before_accept') result.step3_clean_before_accept.push(url);
-      else {
-        result.step3_after_accept_requests.push(url);
+      else if (phaseB === 'after_accept') {
+        result.step3_after_accept_requests.push(`${req.method()} ${url.slice(0, 220)}`);
+        if (url.includes('facebook.com/tr')) {
+          const pd = req.postData() || '';
+          result.step3_tr_raw.push({ method: req.method(), url: url.slice(0, 260), postData: pd.slice(0, 260) });
+          try {
+            const u = new URL(url);
+            const id = u.searchParams.get('id');
+            const ev = u.searchParams.get('ev');
+            if (id || ev) result.step3_tr_events.push({ id, ev });
+            else if (pd) {
+              const p = new URLSearchParams(pd);
+              result.step3_tr_events.push({ id: p.get('id'), ev: p.get('ev') });
+            }
+          } catch (_) {}
+        }
+      } else if (phaseB === 'after_reload') {
         if (url.includes('facebook.com/tr')) {
           try {
             const u = new URL(url);
-            result.step3_tr_events.push({ id: u.searchParams.get('id'), ev: u.searchParams.get('ev') });
+            result.step3_manual_reload_tr_events.push({ id: u.searchParams.get('id'), ev: u.searchParams.get('ev') });
           } catch (_) {}
         }
       }
@@ -190,13 +230,29 @@ async function auditPixelNetworkConsent(browser) {
     if (res.url().includes('connect.facebook.net') && res.url().includes('fbevents.js')) {
       result.step3_fbevents_status = res.status();
     }
+    if (res.url().includes('connect.facebook.net/signals/config')) {
+      result.step3_signals_status = res.status();
+    }
   });
 
   await pageB.goto(`${BASE_URL}/bolsas`, { waitUntil: 'networkidle', timeout: 45000 });
   await pageB.waitForTimeout(2500);
   phaseB = 'after_accept';
   await pageB.click('#kvConsentAccept');
-  await pageB.waitForTimeout(5500);
+  await pageB.waitForTimeout(8000);
+  result.step3_csp_violations = await pageB.evaluate(() => window.__cspViolations || []);
+  result.step3_fbq_info = await pageB.evaluate(() => ({
+    hasFbq: typeof window.fbq,
+    fbqLoaded: !!(window.fbq && window.fbq.loaded),
+    queueLen: window.fbq && Array.isArray(window.fbq.queue) ? window.fbq.queue.length : null,
+    consent: window.kivaneliConsent ? window.kivaneliConsent.get() : null,
+    cookieNames: document.cookie ? document.cookie.split(';').map(c => c.split('=')[0].trim()) : []
+  }));
+
+  // Also test reload with marketing=true persisted
+  phaseB = 'after_reload';
+  await pageB.reload({ waitUntil: 'networkidle', timeout: 45000 });
+  await pageB.waitForTimeout(4500);
   await ctxB.close();
 
   return result;
