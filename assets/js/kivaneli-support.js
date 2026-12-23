@@ -217,6 +217,12 @@
           opacity: 0;
           pointer-events: none;
         }
+        body[data-kiv-consent-open="1"] #kivWhatsappBtn,
+        body[data-kiv-consent-open="1"] #kivSupportBtn {
+          opacity: 0;
+          pointer-events: none;
+          transform: translateY(8px);
+        }
         @media (max-width: 767px) {
           #kivSupportBtn {
             bottom: calc(max(var(--kiv-sticky-cta-h, 0px), env(safe-area-inset-bottom, 0px)) + var(--kiv-consent-offset, 0px) + 10px);

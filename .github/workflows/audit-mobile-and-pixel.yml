@@ -22,7 +22,8 @@ jobs:
             HTML=$(curl -fsSL "$BASE/bolsas?_cb=$TS" || true)
             CONSENT=$(curl -fsSL "$BASE/assets/js/kivaneli-consent.js?_cb=$TS" || true)
             PIXELS=$(curl -fsSL "$BASE/assets/js/kivaneli-pixels.js?_cb=$TS" || true)
-            if echo "$HTML" | grep -q "viewport-fit=cover" && echo "$CONSENT" | grep -q "kiv-consent-offset" && echo "$PIXELS" | grep -q "__kivPixelLog"; then
+            COD=$(curl -fsSL "$BASE/assets/js/cod-landing.js?_cb=$TS" || true)
+            if echo "$HTML" | grep -q "viewport-fit=cover" && echo "$CONSENT" | grep -q "kiv-consent-offset" && echo "$PIXELS" | grep -q "__kivPixelLog" && echo "$COD" | grep -q "viewFired"; then
               echo "Preview is serving updated mobile fixes (attempt $i)."
               break
             fi

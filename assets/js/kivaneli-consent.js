@@ -66,6 +66,11 @@
 
   function syncMobileConsentLayout() {
     const root = document.documentElement;
+    const banner = document.getElementById('kvConsentBanner');
+    if (document.body) {
+      if (banner) document.body.setAttribute('data-kiv-consent-open', '1');
+      else document.body.removeAttribute('data-kiv-consent-open');
+    }
     if (window.innerWidth >= 768) {
       root.style.setProperty('--kiv-sticky-cta-h', '0px');
       root.style.setProperty('--kiv-consent-offset', '0px');
@@ -81,14 +86,11 @@
     }
     root.style.setProperty('--kiv-sticky-cta-h', stickyH + 'px');
 
-    const banner = document.getElementById('kvConsentBanner');
     if (banner) {
       const bH = Math.ceil(banner.getBoundingClientRect().height || banner.offsetHeight || 0);
       root.style.setProperty('--kiv-consent-offset', (bH + 8) + 'px');
-      if (document.body) document.body.setAttribute('data-kiv-consent-open', '1');
     } else {
       root.style.setProperty('--kiv-consent-offset', '0px');
-      if (document.body) document.body.removeAttribute('data-kiv-consent-open');
     }
   }
 

@@ -891,15 +891,18 @@
 
     renderSelection();
 
-    // Fire ViewContent once pixels are ready
+    // Fire ViewContent once per page view (queued pre-decision or fired once consented)
+    let viewFired = false;
     const fireView = () => {
-      if (window.kivaneliTrack) {
-        window.kivaneliTrack.viewContent({
-          id: config.slug,
-          name: config.shortName,
-          price: getTier(1).price
-        });
-      }
+      if (viewFired || !window.kivaneliTrack) return;
+      const c = window.kivaneliConsent && window.kivaneliConsent.get && window.kivaneliConsent.get();
+      if (c && c.ts && !c.marketing && !c.analytics) return;
+      viewFired = true;
+      window.kivaneliTrack.viewContent({
+        id: config.slug,
+        name: config.shortName,
+        price: getTier(1).price
+      });
     };
     setTimeout(fireView, 600);
     document.addEventListener('kivaneli:consent-updated', fireView);

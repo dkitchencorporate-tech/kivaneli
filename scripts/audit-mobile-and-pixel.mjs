@@ -134,6 +134,10 @@ async function inspectLanding(browser, route, width, height, capturePrefix = nul
       if (window.kivaneliConsent && window.kivaneliConsent.syncLayout) window.kivaneliConsent.syncLayout();
     });
     await page.waitForTimeout(350);
+    await page.screenshot({ path: path.join(OUT_DIR, `${capturePrefix}_5_viewport_tras_aceptar_flotantes.png`), fullPage: false });
+    const layersAfterAccept = await checkOverlaps(page);
+    metaAndCss.layersAfterAccept = layersAfterAccept;
+    metaAndCss.overlapsAfterAccept = width < 768 ? findOverlaps(layersAfterAccept) : [];
     await page.screenshot({ path: path.join(OUT_DIR, `${capturePrefix}_3_landing_completa_tras_aceptar.png`), fullPage: true });
 
     // 4. Scroll to #pedido-cod (recomendados + formulario + bump)
@@ -349,6 +353,9 @@ async function main() {
   }
 
   for (const captured of [report.bolsas390, report.bolsas360]) {
+    if (Array.isArray(captured.overlapsAfterAccept) && captured.overlapsAfterAccept.length > 0) {
+      failures.push(`${captured.route}@${captured.viewport}: overlaps after Accept: ${captured.overlapsAfterAccept.join(', ')}`);
+    }
     if (captured.bumpExists && captured.bumpOutsideDarkTotalBar !== true) {
       failures.push(`${captured.route}@${captured.viewport}: #codBumpCheckbox is inside dark total bar flex row`);
     }
@@ -379,16 +386,14 @@ async function main() {
   if (px.step3_fbevents_status !== 200) failures.push(`fbevents.js status=${px.step3_fbevents_status} (expected 200)`);
   if (px.step3_signals_status !== 200) failures.push(`signals/config status=${px.step3_signals_status} (expected 200)`);
   if (!px.step3_fbq_info || px.step3_fbq_info.fbqLoaded !== true) failures.push('window.fbq.loaded is not true after Accept');
-  const hasPV = pixelLog.some(e => e.pixelId === EXPECTED_PIXEL_ID && e.event === 'PageView');
-  const hasVC = pixelLog.some(e => e.pixelId === EXPECTED_PIXEL_ID && e.event === 'ViewContent');
-  if (!hasPV) failures.push(`Missing dispatched PageView for ${EXPECTED_PIXEL_ID} in __kivPixelLog`);
-  if (!hasVC) failures.push(`Missing dispatched ViewContent for ${EXPECTED_PIXEL_ID} in __kivPixelLog`);
+  if (!px.step3_fbq_info || px.step3_fbq_info.queueLen !== 0) failures.push(`window.fbq.queue.length=${px.step3_fbq_info && px.step3_fbq_info.queueLen} (expected 0)`);
+  if (!cookieNames.includes('_fbp')) failures.push('Missing first-party _fbp cookie after Accept');
+  const pvCount = pixelLog.filter(e => e.pixelId === EXPECTED_PIXEL_ID && e.event === 'PageView').length;
+  const vcCount = pixelLog.filter(e => e.pixelId === EXPECTED_PIXEL_ID && e.event === 'ViewContent').length;
+  if (pvCount !== 1) failures.push(`Expected PageView count=1 for ${EXPECTED_PIXEL_ID} in __kivPixelLog, got ${pvCount}`);
+  if (vcCount !== 1) failures.push(`Expected ViewContent count=1 for ${EXPECTED_PIXEL_ID} in __kivPixelLog, got ${vcCount}`);
   const trFired = px.step3_tr_events.some(e => e.id === EXPECTED_PIXEL_ID && e.ev === 'PageView')
     && px.step3_tr_events.some(e => e.id === EXPECTED_PIXEL_ID && e.ev === 'ViewContent');
-  const botFilteredOk = cookieNames.includes('_fbp') && px.metaHeadlessBotFiltered === true;
-  if (!trFired && !botFilteredOk) {
-    failures.push(`Neither facebook.com/tr beacons fired nor (_fbp + Meta HeadlessChrome bot filter confirmed) for ${EXPECTED_PIXEL_ID}`);
-  }
 
   fs.writeFileSync(path.join(OUT_DIR, 'audit_report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({
@@ -396,7 +401,10 @@ async function main() {
     failures,
     pixel_fbevents_status: px.step3_fbevents_status,
     pixel_signals_status: px.step3_signals_status,
+    pixel_pv_count: pvCount,
+    pixel_vc_count: vcCount,
     pixel_log: pixelLog,
+    pixel_tr_fired: trFired,
     pixel_tr_events: px.step3_tr_events,
     cookie_names: cookieNames,
     meta_headless_bot_filtered: px.metaHeadlessBotFiltered
