@@ -396,6 +396,74 @@
               </table>
             </div>
           </div>
+
+          <!-- Daily Funnel Panel (Cookie-free, last 14 days) -->
+          <div class="panel-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-gray-900">Embudo Diario por Landing y Origen (Sin cookies)</h3>
+                <p class="text-xs text-gray-500">Visitas → ViewContent → Inicio formulario → Lead COD / Purchase tarjeta (últimos 14 días, sin bots).</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <select id="filterFunnelOrigin" onchange="renderFunnelAndAttempts()" class="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 outline-none">
+                  <option value="ALL">Todos los orígenes</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="directo">Directo</option>
+                  <option value="cross_sell">Venta cruzada</option>
+                </select>
+                <select id="filterFunnelDay" onchange="renderFunnelAndAttempts()" class="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 outline-none">
+                  <option value="ALL">Últimos 14 días</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider border-b border-gray-200">
+                  <tr>
+                    <th class="py-2.5 px-4">Día</th>
+                    <th class="py-2.5 px-4">Landing</th>
+                    <th class="py-2.5 px-4">Origen</th>
+                    <th class="py-2.5 px-4 text-right">Visitas</th>
+                    <th class="py-2.5 px-4 text-right">ViewContent</th>
+                    <th class="py-2.5 px-4 text-right">Inicio Form</th>
+                    <th class="py-2.5 px-4 text-right">Lead COD</th>
+                    <th class="py-2.5 px-4 text-right">Purchase</th>
+                    <th class="py-2.5 px-4 text-right">Errores</th>
+                    <th class="py-2.5 px-4 text-right">% Conv.</th>
+                  </tr>
+                </thead>
+                <tbody id="funnelDailyBody" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Checkout Attempts & Errors Log (Zero PII) -->
+          <div class="panel-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-gray-900">Registro de Intentos y Errores de Checkout</h3>
+                <p class="text-xs text-gray-500">Últimos 80 inicios de formulario (sin datos personales) y errores de checkout/Stripe/Dropea con hora y UTM.</p>
+              </div>
+              <span id="attemptsCountBadge" class="text-[11px] font-semibold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg">0 eventos</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider border-b border-gray-200">
+                  <tr>
+                    <th class="py-2.5 px-4">Hora</th>
+                    <th class="py-2.5 px-4">Landing</th>
+                    <th class="py-2.5 px-4">Evento</th>
+                    <th class="py-2.5 px-4">Método</th>
+                    <th class="py-2.5 px-4">Detalle / Error</th>
+                    <th class="py-2.5 px-4">Pedido</th>
+                    <th class="py-2.5 px-4">Origen / UTM</th>
+                  </tr>
+                </thead>
+                <tbody id="checkoutAttemptsBody" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <!-- VIEW 2: PEDIDOS & LOGÍSTICA DROPEA -->
@@ -993,6 +1061,8 @@
     let cardLandingsConfig = { enabled: true };
     let walletTracker = { estimated_balance: 0, total_withdrawn: 0 };
     let whatsappAlertsConfig = {};
+    let allFunnelDaily = [];
+    let allCheckoutAttempts = [];
     let integrationsHealth = {};
     let dropeaStockMap = new Map();
 
@@ -1358,9 +1428,12 @@
         cardLandingsConfig = data.cardLandingsConfig || { enabled: true };
         walletTracker = data.walletTracker || { estimated_balance: 0, total_withdrawn: 0 };
         whatsappAlertsConfig = data.whatsappAlertsConfig || {};
+        allFunnelDaily = data.funnelDaily || [];
+        allCheckoutAttempts = data.checkoutAttempts || [];
         integrationsHealth = data.integrationsHealth || {};
 
         renderOverviewAndAlerts();
+        renderFunnelAndAttempts();
         renderOrders();
         renderWalletPanel();
         renderCatalog();
@@ -1522,6 +1595,78 @@
           </tr>
         `;
       }).join('');
+    }
+
+    function renderFunnelAndAttempts() {
+      const originSel = document.getElementById('filterFunnelOrigin');
+      const daySel = document.getElementById('filterFunnelDay');
+      const funnelBody = document.getElementById('funnelDailyBody');
+      const attemptsBody = document.getElementById('checkoutAttemptsBody');
+      const countBadge = document.getElementById('attemptsCountBadge');
+      if (!funnelBody || !attemptsBody) return;
+
+      const uniqueDays = [...new Set(allFunnelDaily.map(r => String(r.day || '').slice(0, 10)).filter(Boolean))].sort().reverse();
+      if (daySel && daySel.dataset.loaded !== uniqueDays.join(',')) {
+        const prevVal = daySel.value;
+        daySel.innerHTML = '<option value="ALL">Últimos 14 días</option>' + uniqueDays.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join('');
+        daySel.value = uniqueDays.includes(prevVal) ? prevVal : 'ALL';
+        daySel.dataset.loaded = uniqueDays.join(',');
+      }
+
+      const fOrigin = originSel ? originSel.value : 'ALL';
+      const fDay = daySel ? daySel.value : 'ALL';
+      const filteredFunnel = allFunnelDaily.filter(r => {
+        const dStr = String(r.day || '').slice(0, 10);
+        if (fDay !== 'ALL' && dStr !== fDay) return false;
+        if (fOrigin !== 'ALL' && String(r.origin_source || '').toLowerCase() !== fOrigin) return false;
+        return true;
+      });
+
+      funnelBody.innerHTML = filteredFunnel.length
+        ? filteredFunnel.map(r => {
+            const v = Number(r.visits || 0);
+            const leads = Number(r.leads_cod || 0);
+            const purch = Number(r.purchases_card || 0);
+            const conv = v > 0 ? (((leads + purch) / v) * 100).toFixed(1) + '%' : '—';
+            const dStr = String(r.day || '').slice(0, 10);
+            return `
+              <tr class="hover:bg-gray-50">
+                <td class="py-2.5 px-4 font-mono text-[11px] text-gray-600">${escHtml(dStr)}</td>
+                <td class="py-2.5 px-4 font-semibold text-gray-900">${escHtml(r.landing_path)}</td>
+                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700">${escHtml(r.origin_source || 'directo')}</span></td>
+                <td class="py-2.5 px-4 text-right font-bold text-gray-900">${v}</td>
+                <td class="py-2.5 px-4 text-right text-gray-700">${Number(r.view_content || 0)}</td>
+                <td class="py-2.5 px-4 text-right text-gray-700">${Number(r.form_starts || 0)}</td>
+                <td class="py-2.5 px-4 text-right font-semibold text-amber-700">${leads}</td>
+                <td class="py-2.5 px-4 text-right font-semibold text-emerald-700">${purch}</td>
+                <td class="py-2.5 px-4 text-right font-semibold ${Number(r.checkout_errors || 0) > 0 ? 'text-rose-600' : 'text-gray-400'}">${Number(r.checkout_errors || 0)}</td>
+                <td class="py-2.5 px-4 text-right font-bold text-gray-900">${conv}</td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="10" class="p-6 text-center text-gray-400">Sin tráfico registrado todavía para este filtro. Se llenará automáticamente al recibir visitas.</td></tr>';
+
+      if (countBadge) countBadge.textContent = `${allCheckoutAttempts.length} eventos`;
+      attemptsBody.innerHTML = allCheckoutAttempts.length
+        ? allCheckoutAttempts.map(a => {
+            const ev = String(a.event_type || '');
+            const badgeCls = ev === 'FORM_START'
+              ? 'bg-sky-100 text-sky-800'
+              : (ev === 'STRIPE_FAILED' || ev === 'DROPEA_REJECTED' || ev === 'CHECKOUT_API_ERR' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+            const utmObj = a.utm && typeof a.utm === 'object' ? Object.entries(a.utm).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join(' · ') : '';
+            return `
+              <tr class="hover:bg-gray-50">
+                <td class="py-2.5 px-4 text-[11px] text-gray-500 whitespace-nowrap">${a.created_at ? new Date(a.created_at).toLocaleString('es-ES') : '-'}</td>
+                <td class="py-2.5 px-4 font-mono font-semibold text-gray-900">${escHtml(a.landing_path || '-')}</td>
+                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${escHtml(ev)}</span></td>
+                <td class="py-2.5 px-4 text-gray-700">${escHtml(a.payment_method || '—')}</td>
+                <td class="py-2.5 px-4 text-gray-700 max-w-xs">${escHtml(a.error_message || a.error_code || 'Inicio de formulario (sin PII)')}</td>
+                <td class="py-2.5 px-4 font-mono text-[11px] text-gray-600">${escHtml(a.order_number || '—')}</td>
+                <td class="py-2.5 px-4 text-[11px] text-gray-500">${escHtml(a.origin_source || 'directo')}${utmObj ? '<br>' + escHtml(utmObj) : ''}</td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="7" class="p-6 text-center text-gray-400">Sin intentos ni errores de checkout registrados aún.</td></tr>';
     }
 
     function filterByLandingChannel(channel, status) {

@@ -609,9 +609,34 @@
       return;
     }
 
+    // Cookie-free lightweight funnel beacon (zero PII; never blocks UI or checkout)
+    function sendFunnelBeacon(step, extra) {
+      try {
+        const payload = JSON.stringify({
+          action: 'track_funnel',
+          step,
+          landing_path: window.location.pathname || ('/' + String(config.slug || '').split('-')[0]),
+          utm,
+          referer: document.referrer || '',
+          ...(extra || {})
+        });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon('/api/customer-actions', new Blob([payload], { type: 'application/json' }));
+        } else {
+          fetch('/api/customer-actions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
     if (urlParams.get('stripe_cancelled') === '1') {
       const draft = readDraft();
       restoreDraftToForm(draft);
+      sendFunnelBeacon('checkout_err', {
+        payment_method: 'CARD',
+        error_code: 'STRIPE_USER_CANCELLED',
+        error_message: 'Cliente canceló el pago en Stripe Checkout',
+        order_number: urlParams.get('order') || null
+      });
       showFormError('Has cancelado el pago con tarjeta y no se ha realizado ningún cargo. Tus datos siguen guardados: puedes intentarlo de nuevo o pedir ahora contra reembolso (0 € hoy, pagas al recibir).');
     }
 
@@ -687,11 +712,21 @@
         return allValid;
       }
 
+      let formStartLogged = false;
+      try { formStartLogged = sessionStorage.getItem('kiv_form_start_' + config.slug) === '1'; } catch (_) {}
+      const markFormStarted = () => {
+        if (formStartLogged) return;
+        formStartLogged = true;
+        try { sessionStorage.setItem('kiv_form_start_' + config.slug, '1'); } catch (_) {}
+        sendFunnelBeacon('form_start', { payment_method: selectedPayment });
+      };
+
       ['codName', 'codPhone', 'codEmail', 'codAddress', 'codZip', 'codCity', 'codProvince'].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
+        el.addEventListener('focus', markFormStarted, { once: true });
         el.addEventListener('blur', () => { touched.add(id); validateLiveFields(false); });
-        el.addEventListener('input', () => { if (touched.has(id) || id === 'codPhone' || id === 'codEmail' || id === 'codZip') { touched.add(id); } validateLiveFields(false); });
+        el.addEventListener('input', () => { markFormStarted(); if (touched.has(id) || id === 'codPhone' || id === 'codEmail' || id === 'codZip') { touched.add(id); } validateLiveFields(false); });
         el.addEventListener('change', () => { touched.add(id); validateLiveFields(false); });
       });
       validateLiveFields(false);
@@ -701,6 +736,11 @@
         if (isSubmitting) return;
         clearFormError();
         if (!validateLiveFields(true)) {
+          sendFunnelBeacon('checkout_err', {
+            payment_method: selectedPayment,
+            error_code: 'CLIENT_VALIDATION',
+            error_message: 'Intento de envío con campos incompletos o inválidos'
+          });
           return showFormError('Revisa los campos marcados en rojo antes de confirmar tu pedido.');
         }
 
@@ -906,5 +946,19 @@
     };
     setTimeout(fireView, 600);
     document.addEventListener('kivaneli:consent-updated', fireView);
+
+    // Cookie-free funnel visit + view_content (deduplicated per tab session)
+    const visitKey = 'kiv_visit_' + config.slug;
+    let visitDone = false;
+    try { visitDone = sessionStorage.getItem(visitKey) === '1'; } catch (_) {}
+    if (!visitDone) {
+      const fireFunnelVisit = () => {
+        try { sessionStorage.setItem(visitKey, '1'); } catch (_) {}
+        sendFunnelBeacon('visit');
+        setTimeout(() => sendFunnelBeacon('view_content'), 1500);
+      };
+      if ('requestIdleCallback' in window) requestIdleCallback(fireFunnelVisit, { timeout: 1800 });
+      else setTimeout(fireFunnelVisit, 900);
+    }
   };
 })();

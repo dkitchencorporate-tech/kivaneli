@@ -1192,6 +1192,17 @@
         });
       }, { threshold: 0.15 });
       document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+      try {
+        if (sessionStorage.getItem('kiv_visit_belleza') !== '1') {
+          sessionStorage.setItem('kiv_visit_belleza', '1');
+          const qs = new URLSearchParams(location.search);
+          const utm = {};
+          ['source','medium','campaign','content','term'].forEach(k => { const v = qs.get('utm_' + k); if (v) utm[k] = v.slice(0,120); });
+          const body = JSON.stringify({ action: 'track_funnel', step: 'visit', landing_path: '/belleza', utm: Object.keys(utm).length ? utm : null, referer: document.referrer || '' });
+          if (navigator.sendBeacon) navigator.sendBeacon('/api/customer-actions', new Blob([body], { type: 'application/json' }));
+          else fetch('/api/customer-actions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+        }
+      } catch (_) {}
     });
   </script>
 </body>
