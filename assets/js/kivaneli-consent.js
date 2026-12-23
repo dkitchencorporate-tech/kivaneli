@@ -26,6 +26,99 @@
     return record;
   }
 
+  function injectStyles() {
+    if (document.getElementById('kvConsentStyles')) return;
+    const style = document.createElement('style');
+    style.id = 'kvConsentStyles';
+    style.textContent = `
+      @media (max-width: 767px) {
+        #kvConsentBanner {
+          left: 8px !important;
+          right: 8px !important;
+          bottom: calc(max(var(--kiv-sticky-cta-h, 0px), env(safe-area-inset-bottom, 0px)) + 8px) !important;
+          border-radius: 16px !important;
+          padding: 11px 12px !important;
+        }
+        #kvConsentBanner .kv-consent-inner {
+          gap: 8px !important;
+        }
+        #kvConsentBanner .kv-consent-text {
+          font-size: 11.5px !important;
+          line-height: 1.38 !important;
+          flex: 1 1 100% !important;
+        }
+        #kvConsentBanner .kv-consent-actions {
+          width: 100% !important;
+          display: grid !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 6px !important;
+        }
+        #kvConsentBanner .kv-consent-actions button {
+          padding: 8px 6px !important;
+          font-size: 11.5px !important;
+          text-align: center !important;
+          white-space: nowrap !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function syncMobileConsentLayout() {
+    const root = document.documentElement;
+    if (window.innerWidth >= 768) {
+      root.style.setProperty('--kiv-sticky-cta-h', '0px');
+      root.style.setProperty('--kiv-consent-offset', '0px');
+      return;
+    }
+    const stickyBar = document.getElementById('stickyMobileBar');
+    let stickyH = 0;
+    if (stickyBar && !stickyBar.classList.contains('hidden') && !stickyBar.classList.contains('translate-y-full')) {
+      const style = window.getComputedStyle(stickyBar);
+      if (style.display !== 'none' && style.visibility !== 'hidden') {
+        stickyH = Math.ceil(stickyBar.getBoundingClientRect().height || stickyBar.offsetHeight || 0);
+      }
+    }
+    root.style.setProperty('--kiv-sticky-cta-h', stickyH + 'px');
+
+    const banner = document.getElementById('kvConsentBanner');
+    if (banner) {
+      const bH = Math.ceil(banner.getBoundingClientRect().height || banner.offsetHeight || 0);
+      root.style.setProperty('--kiv-consent-offset', (bH + 8) + 'px');
+      if (document.body) document.body.setAttribute('data-kiv-consent-open', '1');
+    } else {
+      root.style.setProperty('--kiv-consent-offset', '0px');
+      if (document.body) document.body.removeAttribute('data-kiv-consent-open');
+    }
+  }
+
+  let layoutWatchersAttached = false;
+  function attachLayoutWatchers() {
+    if (layoutWatchersAttached) return;
+    layoutWatchersAttached = true;
+    window.addEventListener('resize', syncMobileConsentLayout, { passive: true });
+    window.addEventListener('scroll', syncMobileConsentLayout, { passive: true });
+    window.addEventListener('load', syncMobileConsentLayout, { passive: true });
+    const stickyBar = document.getElementById('stickyMobileBar');
+    if (stickyBar && 'MutationObserver' in window) {
+      const mo = new MutationObserver(syncMobileConsentLayout);
+      mo.observe(stickyBar, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(syncMobileConsentLayout);
+      if (stickyBar) ro.observe(stickyBar);
+      const banner = document.getElementById('kvConsentBanner');
+      if (banner) ro.observe(banner);
+      window._kivConsentRO = ro;
+    }
+  }
+
+  function removeBanner() {
+    const b = document.getElementById('kvConsentBanner');
+    if (b) b.remove();
+    syncMobileConsentLayout();
+  }
+
   function openSettingsModal() {
     if (document.getElementById('kvConsentModal')) return;
     const current = readConsent() || { analytics: false, marketing: false };
@@ -67,8 +160,7 @@
     document.body.appendChild(modal);
     const closeAll = () => {
       modal.remove();
-      const b = document.getElementById('kvConsentBanner');
-      if (b) b.remove();
+      removeBanner();
     };
     document.getElementById('kvCfgClose').addEventListener('click', () => modal.remove());
     document.getElementById('kvCfgReject').addEventListener('click', () => {
@@ -86,19 +178,20 @@
 
   function injectBanner() {
     if (document.getElementById('kvConsentBanner')) return;
+    injectStyles();
     const el = document.createElement('div');
     el.id = 'kvConsentBanner';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Preferencias de cookies');
     el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#181514;color:#fff;padding:16px 18px;font-family:Arial,sans-serif;box-shadow:0 -6px 24px rgba(0,0,0,.28);';
     el.innerHTML = `
-      <div style="max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
-        <p style="margin:0;font-size:12.5px;line-height:1.5;flex:1 1 320px;color:#e8e4e1;">
+      <div class="kv-consent-inner" style="max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+        <p class="kv-consent-text" style="margin:0;font-size:12.5px;line-height:1.5;flex:1 1 320px;color:#e8e4e1;">
           Usamos cookies propias y de terceros para analítica y publicidad. Puedes aceptar, rechazar o configurar tus preferencias en nuestra
           <a href="/cookies" style="color:#f2b8b5;text-decoration:underline;">Política de Cookies</a> y
           <a href="/privacidad" style="color:#f2b8b5;text-decoration:underline;">Privacidad</a>.
         </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div class="kv-consent-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="kvConsentConfig" style="background:transparent;color:#e5e7eb;border:1px solid #6b6764;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">Configurar</button>
           <button type="button" id="kvConsentReject" style="background:transparent;color:#fff;border:1px solid #9ca3af;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">Rechazar</button>
           <button type="button" id="kvConsentAccept" style="background:#c9184a;color:#fff;border:none;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">Aceptar</button>
@@ -106,14 +199,17 @@
       </div>
     `;
     document.body.appendChild(el);
+    if (window._kivConsentRO) window._kivConsentRO.observe(el);
+    syncMobileConsentLayout();
+    requestAnimationFrame(syncMobileConsentLayout);
     document.getElementById('kvConsentConfig').addEventListener('click', openSettingsModal);
     document.getElementById('kvConsentAccept').addEventListener('click', () => {
       writeConsent({ analytics: true, marketing: true });
-      el.remove();
+      removeBanner();
     });
     document.getElementById('kvConsentReject').addEventListener('click', () => {
       writeConsent({ analytics: false, marketing: false });
-      el.remove();
+      removeBanner();
     });
   }
 
@@ -136,12 +232,18 @@
   const existing = readConsent();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
+      injectStyles();
       injectFooterLink();
       if (!existing) injectBanner();
+      attachLayoutWatchers();
+      syncMobileConsentLayout();
     });
   } else {
+    injectStyles();
     injectFooterLink();
     if (!existing) injectBanner();
+    attachLayoutWatchers();
+    syncMobileConsentLayout();
   }
 
   window.kivaneliConsent = {
@@ -149,6 +251,7 @@
     hasMarketingConsent: () => !!(readConsent() || {}).marketing,
     hasAnalyticsConsent: () => !!(readConsent() || {}).analytics,
     openSettings: openSettingsModal,
+    syncLayout: syncMobileConsentLayout,
     reset: () => { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
   };
 })();

@@ -738,6 +738,51 @@
             </div>
           </div>
 
+          <!-- WhatsApp Cloud API Secondary Sender Config -->
+          <div class="panel-card rounded-2xl p-6 space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-gray-900">Avisos Automáticos WhatsApp Cloud API (Emisor Secundario)</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Número secundario exclusivo para alertas internas de pedidos. El WhatsApp público de soporte sigue siendo el de Elisabet (+34 623 550 119).</p>
+              </div>
+              <span id="waConfigBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Pendiente alta Meta</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Phone Number ID (Meta WhatsApp Cloud API)</label>
+                <input type="text" id="waPhoneNumberId" placeholder="Ej. 123456789012345" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-mono outline-none focus:border-gray-900">
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Token Permanente (System User)</label>
+                <div class="relative">
+                  <input type="password" id="waCloudToken" placeholder="Pega token Meta Cloud API (vacío para conservar el actual)" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-300 font-mono outline-none focus:border-gray-900">
+                  <button type="button" onclick="togglePasswordVisibility('waCloudToken', this)" aria-label="Mostrar token WhatsApp" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-800 p-1">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Teléfonos destino (CSV con prefijo 34)</label>
+                <input type="text" id="waAlertPhones" placeholder="34623550119, 34..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-mono outline-none focus:border-gray-900">
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Plantilla Utility aprobada (opcional)</label>
+                <input type="text" id="waTemplateName" placeholder="Ej. kivaneli_alerta_pedido" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-mono outline-none focus:border-gray-900">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="handleSaveWhatsappConfig()" class="px-5 py-2.5 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-semibold inline-flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i><span>Guardar WhatsApp Cloud API</span>
+              </button>
+              <button onclick="handleTestWhatsappAlert()" class="px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs font-semibold inline-flex items-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i><span>Enviar prueba</span>
+              </button>
+              <span id="waConfigStatus" class="text-xs font-semibold text-emerald-700"></span>
+            </div>
+          </div>
+
           <!-- Live Infrastructure Health -->
           <div class="panel-card rounded-2xl p-6 space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-3">
@@ -947,6 +992,7 @@
     let allSupportInquiries = [];
     let cardLandingsConfig = { enabled: true };
     let walletTracker = { estimated_balance: 0, total_withdrawn: 0 };
+    let whatsappAlertsConfig = {};
     let integrationsHealth = {};
     let dropeaStockMap = new Map();
 
@@ -1311,6 +1357,7 @@
         allSupportInquiries = data.supportInquiries || [];
         cardLandingsConfig = data.cardLandingsConfig || { enabled: true };
         walletTracker = data.walletTracker || { estimated_balance: 0, total_withdrawn: 0 };
+        whatsappAlertsConfig = data.whatsappAlertsConfig || {};
         integrationsHealth = data.integrationsHealth || {};
 
         renderOverviewAndAlerts();
@@ -1321,6 +1368,7 @@
         renderCustomers();
         renderCoupons();
         renderEmails();
+        renderWhatsappAlertsConfig();
         renderIntegrationsHealth();
         if (notify) showToast('Datos actualizados correctamente', 'success');
       } catch (err) {
@@ -2092,9 +2140,76 @@
       }
     }
 
+    function renderWhatsappAlertsConfig() {
+      const cfg = whatsappAlertsConfig || {};
+      const phoneEl = document.getElementById('waPhoneNumberId');
+      const alertEl = document.getElementById('waAlertPhones');
+      const tplEl = document.getElementById('waTemplateName');
+      const badge = document.getElementById('waConfigBadge');
+      if (phoneEl) phoneEl.value = cfg.phone_number_id || '';
+      if (alertEl) alertEl.value = cfg.alert_phones || '34623550119';
+      if (tplEl) tplEl.value = cfg.template_name || '';
+      if (badge) {
+        if (cfg.phone_number_id && cfg.token_configured) {
+          badge.textContent = 'WhatsApp Cloud API activo';
+          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          badge.textContent = 'Pendiente alta Meta';
+          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+        }
+      }
+    }
+
+    async function handleSaveWhatsappConfig() {
+      const statusEl = document.getElementById('waConfigStatus');
+      statusEl.textContent = 'Guardando...';
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'save_whatsapp_config',
+            phone_number_id: document.getElementById('waPhoneNumberId').value.trim(),
+            cloud_token: document.getElementById('waCloudToken').value.trim(),
+            alert_phones: document.getElementById('waAlertPhones').value.trim(),
+            template_name: document.getElementById('waTemplateName').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Error guardando configuración WhatsApp');
+        document.getElementById('waCloudToken').value = '';
+        whatsappAlertsConfig = data.whatsappAlertsConfig || {};
+        integrationsHealth.whatsapp_configured = !!(whatsappAlertsConfig.phone_number_id && whatsappAlertsConfig.token_configured);
+        renderWhatsappAlertsConfig();
+        renderIntegrationsHealth();
+        statusEl.textContent = 'Guardado correctamente.';
+        showToast('Configuración WhatsApp Cloud API guardada', 'success');
+      } catch (err) {
+        statusEl.textContent = '';
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handleTestWhatsappAlert() {
+      const statusEl = document.getElementById('waConfigStatus');
+      statusEl.textContent = 'Enviando prueba...';
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'test_whatsapp_alert' })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'No se pudo enviar la prueba');
+        statusEl.textContent = `Prueba enviada (${data.sent_ok || 0} OK).`;
+        showToast('Alerta de prueba enviada por WhatsApp Cloud API', 'success');
+      } catch (err) {
+        statusEl.textContent = '';
+        showToast(err.message, 'error');
+      }
+    }
+
     function renderIntegrationsHealth() {
       const items = [
-        ['Correo Arsys SMTP', integrationsHealth.smtp_configured, integrationsHealth.smtp_host + ' · ' + (integrationsHealth.smtp_user || '-')],
+        ['Correo Arsys SMTP', integrationsHealth.smtp_configured, integrationsHealth.smtp_host + ' · ' + (integrationsHealth.smtp_user || '-') + ' (+ karc.0194@gmail.com)'],
         ['Dropea API', integrationsHealth.dropea_configured, 'Sincronización de pedidos y stock'],
         ['Stripe LIVE', integrationsHealth.stripe_configured && integrationsHealth.stripe_webhook_configured, 'Pasarela tarjeta + Webhook'],
         ['WhatsApp Cloud API', integrationsHealth.whatsapp_configured, integrationsHealth.whatsapp_configured ? 'Avisos instantáneos activos' : 'Pendiente token Meta WhatsApp']

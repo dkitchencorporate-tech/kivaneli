@@ -170,3 +170,20 @@ body {
     transition: none !important;
   }
 }
+
+/* Mobile-first fixes (Muse audit 21-23/12): scroll margin, safe-area CTA bar, 16px inputs (zero iOS zoom) */
+#pedido-cod {
+  scroll-margin-top: 96px;
+}
+
+#stickyMobileBar {
+  padding-bottom: calc(0.625rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

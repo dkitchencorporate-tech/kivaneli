@@ -217,6 +217,22 @@
           opacity: 0;
           pointer-events: none;
         }
+        @media (max-width: 767px) {
+          #kivSupportBtn {
+            bottom: calc(max(var(--kiv-sticky-cta-h, 0px), env(safe-area-inset-bottom, 0px)) + var(--kiv-consent-offset, 0px) + 10px);
+          }
+          #kivWhatsappBtn {
+            bottom: calc(max(var(--kiv-sticky-cta-h, 0px), env(safe-area-inset-bottom, 0px)) + var(--kiv-consent-offset, 0px) + 56px);
+          }
+          #kivSupportPanel {
+            bottom: calc(max(var(--kiv-sticky-cta-h, 0px), env(safe-area-inset-bottom, 0px)) + var(--kiv-consent-offset, 0px) + 10px);
+            max-height: calc(100vh - max(var(--kiv-sticky-cta-h, 0px), env(safe-area-inset-bottom, 0px)) - var(--kiv-consent-offset, 0px) - 24px);
+          }
+          #kivSupportForm input:not([type="checkbox"]):not([type="radio"]),
+          #kivSupportForm textarea {
+            font-size: 16px !important;
+          }
+        }
         @media (min-width: 768px) {
           #kivWhatsappBtn { bottom: 72px; right: 22px; left: auto; }
           #kivSupportBtn { bottom: 22px; right: 22px; padding: 11px 16px; font-size: 12.5px; }

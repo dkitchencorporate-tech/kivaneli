@@ -4,7 +4,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" href="/favicon.svg">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>KIVANELI Belleza — Colección de Tocador, Luz &amp; Rutina Diaria</title>
   <meta name="description" content="Colección KIVANELI Belleza: Espejo LED recargable USB-C, Organizador de maquillaje 2 cajones y Limpiador facial recargable. Envío 24h GLS, pago contra reembolso o -2 € con tarjeta, Club Amigas y Bolsa de Sorteos.">
 
@@ -816,9 +816,9 @@
             </div>
 
             <form onsubmit="handleAmigaGenerate(event)" class="space-y-3">
-              <input type="text" id="amigaName" required placeholder="Tu Nombre" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
-              <input type="email" id="amigaEmail" required placeholder="Tu Correo Electrónico" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
-              <input type="tel" id="amigaPhone" required placeholder="Tu Teléfono Móvil" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
+              <input type="text" id="amigaName" required placeholder="Tu Nombre" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-purple-500 bg-stone-50">
+              <input type="email" id="amigaEmail" required placeholder="Tu Correo Electrónico" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-purple-500 bg-stone-50">
+              <input type="tel" id="amigaPhone" required placeholder="Tu Teléfono Móvil" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-purple-500 bg-stone-50">
               <button type="submit" id="amigaSubmitBtn" class="btn-shimmer w-full bg-purple-700 text-white py-3 px-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-purple-800 transition">
                 GENERAR MI ENLACE
               </button>
@@ -862,9 +862,9 @@
             </div>
             <form id="raffleForm" onsubmit="handleRaffleEntry(event)" class="space-y-3">
               <input type="text" id="raffleWebsite" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
-              <input type="text" id="raffleName" required placeholder="Tu Nombre y Apellidos *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#B86B60] bg-white">
-              <input type="email" id="raffleEmail" required placeholder="Tu Correo Electrónico *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#B86B60] bg-white">
-              <input type="tel" id="rafflePhone" placeholder="Tu Móvil (opcional, para avisar si ganas)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#B86B60] bg-white">
+              <input type="text" id="raffleName" required placeholder="Tu Nombre y Apellidos *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-[#B86B60] bg-white">
+              <input type="email" id="raffleEmail" required placeholder="Tu Correo Electrónico *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-[#B86B60] bg-white">
+              <input type="tel" id="rafflePhone" placeholder="Tu Móvil (opcional, para avisar si ganas)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-[#B86B60] bg-white">
               <label class="flex items-start gap-2 text-[11px] text-stone-600 cursor-pointer">
                 <input type="checkbox" id="raffleConsent" required class="mt-0.5 accent-[#B86B60]">
                 <span>Acepto participar en la bolsa de sorteos y la <a href="/privacidad?from=/belleza" class="underline text-[#B86B60]">Política de Privacidad</a>.</span>
@@ -1018,7 +1018,7 @@
           <h4 class="text-white font-serif-luxury font-bold text-xs uppercase tracking-wider">Club Privado Kivaneli</h4>
           <p class="text-stone-500 text-[11px]">Suscríbete para recibir un 10% de descuento directo:</p>
           <form onsubmit="handleNewsletterSubmit(event)" class="space-y-2">
-            <input type="email" id="newsletterEmail" required placeholder="tu-email@ejemplo.com" class="w-full px-3 py-2 rounded-lg bg-stone-900 border border-stone-800 text-xs text-white outline-none focus:border-[#D48B80]">
+            <input type="email" id="newsletterEmail" required placeholder="tu-email@ejemplo.com" class="w-full px-3 py-2 rounded-lg bg-stone-900 border border-stone-800 text-base md:text-xs text-white outline-none focus:border-[#D48B80]">
             <button type="submit" class="w-full bg-rose-gradient text-white py-2 rounded-lg font-bold text-xs hover:opacity-90 transition">Unirme al Club VIP</button>
           </form>
           <div id="newsletterSuccess" class="text-emerald-400 text-[10px] hidden font-semibold">✨ ¡Cupón VIP SEDA10 activado!</div>

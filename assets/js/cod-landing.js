@@ -211,7 +211,7 @@
       tierContainer.insertAdjacentElement('afterend', block);
 
       const pedidoAnchor = document.getElementById('pedido-cod');
-      if (pedidoAnchor) pedidoAnchor.style.scrollMarginTop = '88px';
+      if (pedidoAnchor) pedidoAnchor.style.scrollMarginTop = '96px';
       const footerEl = document.querySelector('footer');
       if (footerEl) footerEl.classList.add('pb-28', 'md:pb-12');
     })();
