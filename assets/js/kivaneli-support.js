@@ -351,7 +351,7 @@
     // Hide floating buttons when CTA button or footer is visible on screen so they never overlap
     if ('IntersectionObserver' in window) {
       const waBtn = document.getElementById('kivWhatsappBtn');
-      const obsTargets = [document.getElementById('codSubmitBtn'), document.querySelector('footer')].filter(Boolean);
+      const obsTargets = [document.getElementById('pedido-cod'), document.getElementById('codSubmitBtn'), document.querySelector('footer')].filter(Boolean);
       if (obsTargets.length) {
         const visibleSet = new Set();
         const obs = new IntersectionObserver((entries) => {

@@ -21,7 +21,8 @@ jobs:
             TS=$(date +%s%N)
             HTML=$(curl -fsSL "$BASE/bolsas?_cb=$TS" || true)
             CONSENT=$(curl -fsSL "$BASE/assets/js/kivaneli-consent.js?_cb=$TS" || true)
-            if echo "$HTML" | grep -q "viewport-fit=cover" && echo "$CONSENT" | grep -q "kiv-consent-offset"; then
+            PIXELS=$(curl -fsSL "$BASE/assets/js/kivaneli-pixels.js?_cb=$TS" || true)
+            if echo "$HTML" | grep -q "viewport-fit=cover" && echo "$CONSENT" | grep -q "kiv-consent-offset" && echo "$PIXELS" | grep -q "__kivPixelLog"; then
               echo "Preview is serving updated mobile fixes (attempt $i)."
               break
             fi

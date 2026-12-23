@@ -219,7 +219,7 @@
     // 2. Mount unchecked Bump Checkbox inside checkout form before total bar
     (function mountBumpCheckbox() {
       const totalTitle = document.getElementById('codTotalBarTitle');
-      const totalBar = totalTitle ? totalTitle.parentElement : null;
+      const totalBar = (totalTitle && totalTitle.parentElement) ? totalTitle.parentElement.parentElement : null;
       if (!totalBar || !primaryBumpItem || document.getElementById('codBumpCheckbox')) return;
       const sameShip = !!(currentCatalogEntry && currentCatalogEntry.sameSupplier36 && primaryBumpItem.sameSupplier36);
       const shipNote = sameShip

@@ -54,6 +54,23 @@ function findOverlaps(layerInfo) {
   return overlaps;
 }
 
+async function triggerRevealSections(page) {
+  await page.evaluate(async () => {
+    const step = 420;
+    const total = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    for (let y = 0; y <= total; y += step) {
+      window.scrollTo(0, y);
+      await new Promise(r => setTimeout(r, 80));
+    }
+    window.scrollTo(0, total);
+    await new Promise(r => setTimeout(r, 150));
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.kivaneliConsent && window.kivaneliConsent.syncLayout && window.kivaneliConsent.syncLayout());
+  await page.waitForTimeout(300);
+}
+
 async function inspectLanding(browser, route, width, height, capturePrefix = null) {
   const context = await browser.newContext({
     viewport: { width, height },
@@ -103,6 +120,8 @@ async function inspectLanding(browser, route, width, height, capturePrefix = nul
   if (capturePrefix) {
     // 1. First visit viewport (cabecera, galería, banner cookies, barra CTA, flotantes)
     await page.screenshot({ path: path.join(OUT_DIR, `${capturePrefix}_1_primera_visita_viewport.png`), fullPage: false });
+    // Trigger all .reveal sections before full-page screenshots
+    await triggerRevealSections(page);
     // 2. Full page first visit (before accepting cookies)
     await page.screenshot({ path: path.join(OUT_DIR, `${capturePrefix}_2_landing_completa_primera_visita.png`), fullPage: true });
 
@@ -110,8 +129,11 @@ async function inspectLanding(browser, route, width, height, capturePrefix = nul
     const acceptBtn = await page.$('#kvConsentAccept');
     if (acceptBtn) await acceptBtn.click();
     await page.waitForTimeout(800);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      window.scrollTo(0, 0);
+      if (window.kivaneliConsent && window.kivaneliConsent.syncLayout) window.kivaneliConsent.syncLayout();
+    });
+    await page.waitForTimeout(350);
     await page.screenshot({ path: path.join(OUT_DIR, `${capturePrefix}_3_landing_completa_tras_aceptar.png`), fullPage: true });
 
     // 4. Scroll to #pedido-cod (recomendados + formulario + bump)
@@ -119,15 +141,24 @@ async function inspectLanding(browser, route, width, height, capturePrefix = nul
       const target = document.getElementById('pedido-cod');
       if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
     });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(OUT_DIR, `${capturePrefix}_4_formulario_recomendados_bump.png`), fullPage: false });
 
-    // Also verify anchor #pedido-cod respects scroll-margin-top >= 80px
-    const anchorTopAfterScroll = await page.evaluate(() => {
+    // Verify anchor #pedido-cod, bump box placement outside dark total bar flex row, and auto-hidden floating buttons
+    const formChecks = await page.evaluate(() => {
       const t = document.getElementById('pedido-cod');
-      return t ? Math.round(t.getBoundingClientRect().top) : null;
+      const cb = document.getElementById('codBumpCheckbox');
+      const sup = document.getElementById('kivSupportBtn');
+      const wa = document.getElementById('kivWhatsappBtn');
+      return {
+        anchorTopAfterScroll: t ? Math.round(t.getBoundingClientRect().top) : null,
+        bumpExists: !!cb,
+        bumpOutsideDarkTotalBar: cb ? !cb.closest('.flex.items-center.justify-between') : null,
+        supportHiddenAtForm: sup ? sup.classList.contains('kiv-obstructed') : null,
+        whatsappHiddenAtForm: wa ? wa.classList.contains('kiv-obstructed') : null
+      };
     });
-    metaAndCss.anchorTopAfterScroll = anchorTopAfterScroll;
+    Object.assign(metaAndCss, formChecks);
   }
 
   await context.close();
@@ -137,7 +168,9 @@ async function inspectLanding(browser, route, width, height, capturePrefix = nul
 async function auditPixelNetworkConsent(browser) {
   const result = {
     step1_clean_before_click: [],
+    step1_pixel_log: [],
     step2_after_reject_and_reload: [],
+    step2_pixel_log: [],
     step2_consent_state: null,
     step3_clean_before_accept: [],
     step3_after_accept_requests: [],
@@ -145,6 +178,7 @@ async function auditPixelNetworkConsent(browser) {
     step3_signals_status: null,
     step3_tr_events: [],
     step3_tr_raw: [],
+    metaHeadlessBotFiltered: false,
     step3_console_errors: [],
     step3_csp_violations: [],
     step3_request_failed: [],
@@ -165,12 +199,14 @@ async function auditPixelNetworkConsent(browser) {
   });
   await pageA.goto(`${BASE_URL}/bolsas`, { waitUntil: 'networkidle', timeout: 45000 });
   await pageA.waitForTimeout(3500);
+  result.step1_pixel_log = await pageA.evaluate(() => window.__kivPixelLog || []);
 
   phaseA = 'rejected';
   await pageA.click('#kvConsentReject');
   await pageA.waitForTimeout(2500);
   await pageA.reload({ waitUntil: 'networkidle', timeout: 45000 });
   await pageA.waitForTimeout(2500);
+  result.step2_pixel_log = await pageA.evaluate(() => window.__kivPixelLog || []);
   result.step2_consent_state = await pageA.evaluate(() => window.kivaneliConsent ? window.kivaneliConsent.get() : null);
   await ctxA.close();
 
@@ -201,7 +237,14 @@ async function auditPixelNetworkConsent(browser) {
     if (TRACK_RE.test(url)) {
       if (phaseB === 'before_accept') result.step3_clean_before_accept.push(url);
       else if (phaseB === 'after_accept') {
-        result.step3_after_accept_requests.push(`${req.method()} ${url.slice(0, 220)}`);
+        result.step3_after_accept_requests.push(`${req.method()} ${url.slice(0, 320)}`);
+        if (/connect\.facebook\.net\/+log\/error/i.test(url)) {
+          let decoded = url;
+          try { decoded = decodeURIComponent(url); } catch (_) {}
+          if (decoded.includes('Bot traffic detected and blocked') && decoded.includes(EXPECTED_PIXEL_ID)) {
+            result.metaHeadlessBotFiltered = true;
+          }
+        }
         if (url.includes('facebook.com/tr')) {
           const pd = req.postData() || '';
           result.step3_tr_raw.push({ method: req.method(), url: url.slice(0, 260), postData: pd.slice(0, 260) });
@@ -245,6 +288,7 @@ async function auditPixelNetworkConsent(browser) {
     hasFbq: typeof window.fbq,
     fbqLoaded: !!(window.fbq && window.fbq.loaded),
     queueLen: window.fbq && Array.isArray(window.fbq.queue) ? window.fbq.queue.length : null,
+    kivPixelLog: window.__kivPixelLog || [],
     consent: window.kivaneliConsent ? window.kivaneliConsent.get() : null,
     cookieNames: document.cookie ? document.cookie.split(';').map(c => c.split('=')[0].trim()) : []
   }));
@@ -304,6 +348,18 @@ async function main() {
     }
   }
 
+  for (const captured of [report.bolsas390, report.bolsas360]) {
+    if (captured.bumpExists && captured.bumpOutsideDarkTotalBar !== true) {
+      failures.push(`${captured.route}@${captured.viewport}: #codBumpCheckbox is inside dark total bar flex row`);
+    }
+    if (captured.supportHiddenAtForm === false) {
+      failures.push(`${captured.route}@${captured.viewport}: #kivSupportBtn did not hide at #pedido-cod`);
+    }
+    if (captured.whatsappHiddenAtForm === false) {
+      failures.push(`${captured.route}@${captured.viewport}: #kivWhatsappBtn did not hide at #pedido-cod`);
+    }
+  }
+
   if (report.desktop1440) {
     const deskSticky = report.desktop1440.layersFirstVisit.stickyMobileBar;
     if (deskSticky && deskSticky.visible) failures.push('bolsas@1440x900: #stickyMobileBar should be hidden on desktop');
@@ -312,22 +368,38 @@ async function main() {
   }
 
   const px = report.pixelNetworkAudit;
+  const pixelLog = (px.step3_fbq_info && px.step3_fbq_info.kivPixelLog) || [];
+  const cookieNames = (px.step3_fbq_info && px.step3_fbq_info.cookieNames) || [];
   if (px.step1_clean_before_click.length !== 0) failures.push(`Pixel fired BEFORE consent: ${px.step1_clean_before_click.join(', ')}`);
+  if ((px.step1_pixel_log || []).length !== 0) failures.push(`Pixel log non-empty BEFORE consent: ${JSON.stringify(px.step1_pixel_log)}`);
   if (px.step2_after_reject_and_reload.length !== 0) failures.push(`Pixel fired AFTER Reject: ${px.step2_after_reject_and_reload.join(', ')}`);
+  if ((px.step2_pixel_log || []).length !== 0) failures.push(`Pixel log non-empty AFTER Reject: ${JSON.stringify(px.step2_pixel_log)}`);
   if (!px.step2_consent_state || px.step2_consent_state.marketing !== false) failures.push('Reject did not persist marketing=false');
   if (px.step3_clean_before_accept.length !== 0) failures.push(`Pixel fired in Context B before Accept: ${px.step3_clean_before_accept.join(', ')}`);
   if (px.step3_fbevents_status !== 200) failures.push(`fbevents.js status=${px.step3_fbevents_status} (expected 200)`);
-  const hasPV = px.step3_tr_events.some(e => e.id === EXPECTED_PIXEL_ID && e.ev === 'PageView');
-  const hasVC = px.step3_tr_events.some(e => e.id === EXPECTED_PIXEL_ID && e.ev === 'ViewContent');
-  if (!hasPV) failures.push(`Missing Meta PageView for ${EXPECTED_PIXEL_ID} after Accept`);
-  if (!hasVC) failures.push(`Missing Meta ViewContent for ${EXPECTED_PIXEL_ID} after Accept`);
+  if (px.step3_signals_status !== 200) failures.push(`signals/config status=${px.step3_signals_status} (expected 200)`);
+  if (!px.step3_fbq_info || px.step3_fbq_info.fbqLoaded !== true) failures.push('window.fbq.loaded is not true after Accept');
+  const hasPV = pixelLog.some(e => e.pixelId === EXPECTED_PIXEL_ID && e.event === 'PageView');
+  const hasVC = pixelLog.some(e => e.pixelId === EXPECTED_PIXEL_ID && e.event === 'ViewContent');
+  if (!hasPV) failures.push(`Missing dispatched PageView for ${EXPECTED_PIXEL_ID} in __kivPixelLog`);
+  if (!hasVC) failures.push(`Missing dispatched ViewContent for ${EXPECTED_PIXEL_ID} in __kivPixelLog`);
+  const trFired = px.step3_tr_events.some(e => e.id === EXPECTED_PIXEL_ID && e.ev === 'PageView')
+    && px.step3_tr_events.some(e => e.id === EXPECTED_PIXEL_ID && e.ev === 'ViewContent');
+  const botFilteredOk = cookieNames.includes('_fbp') && px.metaHeadlessBotFiltered === true;
+  if (!trFired && !botFilteredOk) {
+    failures.push(`Neither facebook.com/tr beacons fired nor (_fbp + Meta HeadlessChrome bot filter confirmed) for ${EXPECTED_PIXEL_ID}`);
+  }
 
   fs.writeFileSync(path.join(OUT_DIR, 'audit_report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify({
     failures_count: failures.length,
     failures,
     pixel_fbevents_status: px.step3_fbevents_status,
-    pixel_tr_events: px.step3_tr_events
+    pixel_signals_status: px.step3_signals_status,
+    pixel_log: pixelLog,
+    pixel_tr_events: px.step3_tr_events,
+    cookie_names: cookieNames,
+    meta_headless_bot_filtered: px.metaHeadlessBotFiltered
   }, null, 2));
 
   if (failures.length > 0) {

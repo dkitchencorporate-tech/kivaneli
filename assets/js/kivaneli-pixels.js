@@ -30,6 +30,8 @@
     document,'script','https://connect.facebook.net/en_US/fbevents.js');
     window.fbq('init', cfg.META_PIXEL_ID);
     window.fbq('track', 'PageView');
+    window.__kivPixelLog = window.__kivPixelLog || [];
+    window.__kivPixelLog.push({ provider: 'meta', pixelId: String(cfg.META_PIXEL_ID), event: 'PageView' });
   }
 
   function loadTikTok() {
@@ -76,10 +78,14 @@
         if (eventName.meta) {
           if (metaOpts) window.fbq('track', eventName.meta, params.meta || {}, metaOpts);
           else window.fbq('track', eventName.meta, params.meta || {});
+          window.__kivPixelLog = window.__kivPixelLog || [];
+          window.__kivPixelLog.push({ provider: 'meta', pixelId: String(cfg.META_PIXEL_ID), event: eventName.meta });
         }
         if (eventName.metaCustom) {
           if (metaOpts) window.fbq('trackCustom', eventName.metaCustom, params.meta || {}, metaOpts);
           else window.fbq('trackCustom', eventName.metaCustom, params.meta || {});
+          window.__kivPixelLog = window.__kivPixelLog || [];
+          window.__kivPixelLog.push({ provider: 'meta', pixelId: String(cfg.META_PIXEL_ID), event: eventName.metaCustom });
         }
       }
       if (allowMkt && window.ttq && isConfigured(cfg.TIKTOK_PIXEL_ID)) {
@@ -97,13 +103,21 @@
   }
 
   async function loadAllIfConsented() {
+    const hasMkt = !!(window.kivaneliConsent && window.kivaneliConsent.hasMarketingConsent());
+    const hasAna = !!(window.kivaneliConsent && window.kivaneliConsent.hasAnalyticsConsent());
+    if (!hasMkt && !hasAna) {
+      const c = window.kivaneliConsent && window.kivaneliConsent.get && window.kivaneliConsent.get();
+      if (c && c.ts) pendingQueue.length = 0;
+      return;
+    }
     if (loaded) return;
-    if (!window.kivaneliConsent || !window.kivaneliConsent.hasMarketingConsent()) return;
     await fetchPixelConfig();
     if (loaded) return;
     loaded = true;
-    loadMeta();
-    loadTikTok();
+    if (hasMkt) {
+      loadMeta();
+      loadTikTok();
+    }
     loadGoogle();
     while (pendingQueue.length > 0) {
       const next = pendingQueue.shift();
@@ -117,7 +131,9 @@
 
   function fire(eventName, params) {
     if (!loaded) {
-      if (window.kivaneliConsent && window.kivaneliConsent.hasMarketingConsent() && pendingQueue.length < 15) {
+      const c = window.kivaneliConsent && window.kivaneliConsent.get && window.kivaneliConsent.get();
+      const explicitlyRejected = !!(c && c.ts && !c.marketing && !c.analytics);
+      if (!explicitlyRejected && pendingQueue.length < 15) {
         pendingQueue.push({ eventName, params });
       }
       return;
