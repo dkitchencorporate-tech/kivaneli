@@ -1,0 +1,58 @@
+name: Audit Mobile Renders and Pixel Consent (23/12)
+
+on:
+  push:
+    branches:
+      - feat/auditoria-muse-21dic
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Wait for Vercel Preview alias to serve latest mobile fixes
+        run: |
+          BASE="https://kivaneli-git-feat-auditoria-muse-21dic-architect-project.vercel.app"
+          for i in $(seq 1 36); do
+            TS=$(date +%s%N)
+            HTML=$(curl -fsSL "$BASE/bolsas?_cb=$TS" || true)
+            CONSENT=$(curl -fsSL "$BASE/assets/js/kivaneli-consent.js?_cb=$TS" || true)
+            PIXELS=$(curl -fsSL "$BASE/assets/js/kivaneli-pixels.js?_cb=$TS" || true)
+            COD=$(curl -fsSL "$BASE/assets/js/cod-landing.js?_cb=$TS" || true)
+            if echo "$HTML" | grep -q "viewport-fit=cover" && echo "$CONSENT" | grep -q "kiv-consent-offset" && echo "$PIXELS" | grep -q "__kivPixelLog" && echo "$COD" | grep -q "viewFired"; then
+              echo "Preview is serving updated mobile fixes (attempt $i)."
+              break
+            fi
+            echo "Waiting for Vercel Preview deployment (attempt $i/36)..."
+            sleep 5
+            if [ "$i" -eq 36 ]; then
+              echo "ERROR: Timed out waiting for Vercel Preview to serve updated assets."
+              exit 1
+            fi
+          done
+
+      - name: Setup Node & Playwright Chromium in /tmp/pw-audit
+        run: |
+          mkdir -p /tmp/pw-audit /tmp/audit-out
+          cd /tmp/pw-audit
+          npm init -y > /dev/null
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Run real mobile renders (390x844, 360x800) & Meta Pixel network audit
+        env:
+          AUDIT_BASE_URL: https://kivaneli-git-feat-auditoria-muse-21dic-architect-project.vercel.app
+          AUDIT_OUT_DIR: /tmp/audit-out
+        run: node scripts/audit-mobile-and-pixel.mjs
+
+      - name: Upload mobile renders and audit report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-movil-y-pixel-23dic
+          path: /tmp/audit-out
+          retention-days: 14

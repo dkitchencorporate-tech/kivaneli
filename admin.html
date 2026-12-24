@@ -396,6 +396,74 @@
               </table>
             </div>
           </div>
+
+          <!-- Daily Funnel Panel (Cookie-free, last 14 days) -->
+          <div class="panel-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-gray-900">Embudo Diario por Landing y Origen (Sin cookies)</h3>
+                <p class="text-xs text-gray-500">Visitas → ViewContent → Inicio formulario → Lead COD / Purchase tarjeta (últimos 14 días, sin bots).</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <select id="filterFunnelOrigin" onchange="renderFunnelAndAttempts()" class="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 outline-none">
+                  <option value="ALL">Todos los orígenes</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="instagram">Instagram</option>
+                  <option value="directo">Directo</option>
+                  <option value="cross_sell">Venta cruzada</option>
+                </select>
+                <select id="filterFunnelDay" onchange="renderFunnelAndAttempts()" class="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-semibold text-gray-700 outline-none">
+                  <option value="ALL">Últimos 14 días</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider border-b border-gray-200">
+                  <tr>
+                    <th class="py-2.5 px-4">Día</th>
+                    <th class="py-2.5 px-4">Landing</th>
+                    <th class="py-2.5 px-4">Origen</th>
+                    <th class="py-2.5 px-4 text-right">Visitas</th>
+                    <th class="py-2.5 px-4 text-right">ViewContent</th>
+                    <th class="py-2.5 px-4 text-right">Inicio Form</th>
+                    <th class="py-2.5 px-4 text-right">Lead COD</th>
+                    <th class="py-2.5 px-4 text-right">Purchase</th>
+                    <th class="py-2.5 px-4 text-right">Errores</th>
+                    <th class="py-2.5 px-4 text-right">% Conv.</th>
+                  </tr>
+                </thead>
+                <tbody id="funnelDailyBody" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Checkout Attempts & Errors Log (Zero PII) -->
+          <div class="panel-card rounded-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-gray-900">Registro de Intentos y Errores de Checkout</h3>
+                <p class="text-xs text-gray-500">Últimos 80 inicios de formulario (sin datos personales) y errores de checkout/Stripe/Dropea con hora y UTM.</p>
+              </div>
+              <span id="attemptsCountBadge" class="text-[11px] font-semibold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg">0 eventos</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50 text-gray-500 uppercase text-[10px] font-bold tracking-wider border-b border-gray-200">
+                  <tr>
+                    <th class="py-2.5 px-4">Hora</th>
+                    <th class="py-2.5 px-4">Landing</th>
+                    <th class="py-2.5 px-4">Evento</th>
+                    <th class="py-2.5 px-4">Método</th>
+                    <th class="py-2.5 px-4">Detalle / Error</th>
+                    <th class="py-2.5 px-4">Pedido</th>
+                    <th class="py-2.5 px-4">Origen / UTM</th>
+                  </tr>
+                </thead>
+                <tbody id="checkoutAttemptsBody" class="divide-y divide-gray-100"></tbody>
+              </table>
+            </div>
+          </div>
         </section>
 
         <!-- VIEW 2: PEDIDOS & LOGÍSTICA DROPEA -->
@@ -738,6 +806,51 @@
             </div>
           </div>
 
+          <!-- WhatsApp Cloud API Secondary Sender Config -->
+          <div class="panel-card rounded-2xl p-6 space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-gray-900">Avisos Automáticos WhatsApp Cloud API (Emisor Secundario)</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Número secundario exclusivo para alertas internas de pedidos. El WhatsApp público de soporte sigue siendo el de Elisabet (+34 623 550 119).</p>
+              </div>
+              <span id="waConfigBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Pendiente alta Meta</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Phone Number ID (Meta WhatsApp Cloud API)</label>
+                <input type="text" id="waPhoneNumberId" placeholder="Ej. 123456789012345" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-mono outline-none focus:border-gray-900">
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Token Permanente (System User)</label>
+                <div class="relative">
+                  <input type="password" id="waCloudToken" placeholder="Pega token Meta Cloud API (vacío para conservar el actual)" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl border border-gray-300 font-mono outline-none focus:border-gray-900">
+                  <button type="button" onclick="togglePasswordVisibility('waCloudToken', this)" aria-label="Mostrar token WhatsApp" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-800 p-1">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Teléfonos destino (CSV con prefijo 34)</label>
+                <input type="text" id="waAlertPhones" placeholder="34623550119, 34..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-mono outline-none focus:border-gray-900">
+              </div>
+              <div>
+                <label class="block font-semibold text-gray-700 mb-1">Plantilla Utility aprobada (opcional)</label>
+                <input type="text" id="waTemplateName" placeholder="Ej. kivaneli_alerta_pedido" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-mono outline-none focus:border-gray-900">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="handleSaveWhatsappConfig()" class="px-5 py-2.5 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-semibold inline-flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i><span>Guardar WhatsApp Cloud API</span>
+              </button>
+              <button onclick="handleTestWhatsappAlert()" class="px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs font-semibold inline-flex items-center gap-2">
+                <i data-lucide="send" class="w-4 h-4"></i><span>Enviar prueba</span>
+              </button>
+              <span id="waConfigStatus" class="text-xs font-semibold text-emerald-700"></span>
+            </div>
+          </div>
+
           <!-- Live Infrastructure Health -->
           <div class="panel-card rounded-2xl p-6 space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-3">
@@ -947,6 +1060,9 @@
     let allSupportInquiries = [];
     let cardLandingsConfig = { enabled: true };
     let walletTracker = { estimated_balance: 0, total_withdrawn: 0 };
+    let whatsappAlertsConfig = {};
+    let allFunnelDaily = [];
+    let allCheckoutAttempts = [];
     let integrationsHealth = {};
     let dropeaStockMap = new Map();
 
@@ -1311,9 +1427,13 @@
         allSupportInquiries = data.supportInquiries || [];
         cardLandingsConfig = data.cardLandingsConfig || { enabled: true };
         walletTracker = data.walletTracker || { estimated_balance: 0, total_withdrawn: 0 };
+        whatsappAlertsConfig = data.whatsappAlertsConfig || {};
+        allFunnelDaily = data.funnelDaily || [];
+        allCheckoutAttempts = data.checkoutAttempts || [];
         integrationsHealth = data.integrationsHealth || {};
 
         renderOverviewAndAlerts();
+        renderFunnelAndAttempts();
         renderOrders();
         renderWalletPanel();
         renderCatalog();
@@ -1321,6 +1441,7 @@
         renderCustomers();
         renderCoupons();
         renderEmails();
+        renderWhatsappAlertsConfig();
         renderIntegrationsHealth();
         if (notify) showToast('Datos actualizados correctamente', 'success');
       } catch (err) {
@@ -1474,6 +1595,78 @@
           </tr>
         `;
       }).join('');
+    }
+
+    function renderFunnelAndAttempts() {
+      const originSel = document.getElementById('filterFunnelOrigin');
+      const daySel = document.getElementById('filterFunnelDay');
+      const funnelBody = document.getElementById('funnelDailyBody');
+      const attemptsBody = document.getElementById('checkoutAttemptsBody');
+      const countBadge = document.getElementById('attemptsCountBadge');
+      if (!funnelBody || !attemptsBody) return;
+
+      const uniqueDays = [...new Set(allFunnelDaily.map(r => String(r.day || '').slice(0, 10)).filter(Boolean))].sort().reverse();
+      if (daySel && daySel.dataset.loaded !== uniqueDays.join(',')) {
+        const prevVal = daySel.value;
+        daySel.innerHTML = '<option value="ALL">Últimos 14 días</option>' + uniqueDays.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join('');
+        daySel.value = uniqueDays.includes(prevVal) ? prevVal : 'ALL';
+        daySel.dataset.loaded = uniqueDays.join(',');
+      }
+
+      const fOrigin = originSel ? originSel.value : 'ALL';
+      const fDay = daySel ? daySel.value : 'ALL';
+      const filteredFunnel = allFunnelDaily.filter(r => {
+        const dStr = String(r.day || '').slice(0, 10);
+        if (fDay !== 'ALL' && dStr !== fDay) return false;
+        if (fOrigin !== 'ALL' && String(r.origin_source || '').toLowerCase() !== fOrigin) return false;
+        return true;
+      });
+
+      funnelBody.innerHTML = filteredFunnel.length
+        ? filteredFunnel.map(r => {
+            const v = Number(r.visits || 0);
+            const leads = Number(r.leads_cod || 0);
+            const purch = Number(r.purchases_card || 0);
+            const conv = v > 0 ? (((leads + purch) / v) * 100).toFixed(1) + '%' : '—';
+            const dStr = String(r.day || '').slice(0, 10);
+            return `
+              <tr class="hover:bg-gray-50">
+                <td class="py-2.5 px-4 font-mono text-[11px] text-gray-600">${escHtml(dStr)}</td>
+                <td class="py-2.5 px-4 font-semibold text-gray-900">${escHtml(r.landing_path)}</td>
+                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700">${escHtml(r.origin_source || 'directo')}</span></td>
+                <td class="py-2.5 px-4 text-right font-bold text-gray-900">${v}</td>
+                <td class="py-2.5 px-4 text-right text-gray-700">${Number(r.view_content || 0)}</td>
+                <td class="py-2.5 px-4 text-right text-gray-700">${Number(r.form_starts || 0)}</td>
+                <td class="py-2.5 px-4 text-right font-semibold text-amber-700">${leads}</td>
+                <td class="py-2.5 px-4 text-right font-semibold text-emerald-700">${purch}</td>
+                <td class="py-2.5 px-4 text-right font-semibold ${Number(r.checkout_errors || 0) > 0 ? 'text-rose-600' : 'text-gray-400'}">${Number(r.checkout_errors || 0)}</td>
+                <td class="py-2.5 px-4 text-right font-bold text-gray-900">${conv}</td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="10" class="p-6 text-center text-gray-400">Sin tráfico registrado todavía para este filtro. Se llenará automáticamente al recibir visitas.</td></tr>';
+
+      if (countBadge) countBadge.textContent = `${allCheckoutAttempts.length} eventos`;
+      attemptsBody.innerHTML = allCheckoutAttempts.length
+        ? allCheckoutAttempts.map(a => {
+            const ev = String(a.event_type || '');
+            const badgeCls = ev === 'FORM_START'
+              ? 'bg-sky-100 text-sky-800'
+              : (ev === 'STRIPE_FAILED' || ev === 'DROPEA_REJECTED' || ev === 'CHECKOUT_API_ERR' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+            const utmObj = a.utm && typeof a.utm === 'object' ? Object.entries(a.utm).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join(' · ') : '';
+            return `
+              <tr class="hover:bg-gray-50">
+                <td class="py-2.5 px-4 text-[11px] text-gray-500 whitespace-nowrap">${a.created_at ? new Date(a.created_at).toLocaleString('es-ES') : '-'}</td>
+                <td class="py-2.5 px-4 font-mono font-semibold text-gray-900">${escHtml(a.landing_path || '-')}</td>
+                <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${escHtml(ev)}</span></td>
+                <td class="py-2.5 px-4 text-gray-700">${escHtml(a.payment_method || '—')}</td>
+                <td class="py-2.5 px-4 text-gray-700 max-w-xs">${escHtml(a.error_message || a.error_code || 'Inicio de formulario (sin PII)')}</td>
+                <td class="py-2.5 px-4 font-mono text-[11px] text-gray-600">${escHtml(a.order_number || '—')}</td>
+                <td class="py-2.5 px-4 text-[11px] text-gray-500">${escHtml(a.origin_source || 'directo')}${utmObj ? '<br>' + escHtml(utmObj) : ''}</td>
+              </tr>
+            `;
+          }).join('')
+        : '<tr><td colspan="7" class="p-6 text-center text-gray-400">Sin intentos ni errores de checkout registrados aún.</td></tr>';
     }
 
     function filterByLandingChannel(channel, status) {
@@ -2092,9 +2285,76 @@
       }
     }
 
+    function renderWhatsappAlertsConfig() {
+      const cfg = whatsappAlertsConfig || {};
+      const phoneEl = document.getElementById('waPhoneNumberId');
+      const alertEl = document.getElementById('waAlertPhones');
+      const tplEl = document.getElementById('waTemplateName');
+      const badge = document.getElementById('waConfigBadge');
+      if (phoneEl) phoneEl.value = cfg.phone_number_id || '';
+      if (alertEl) alertEl.value = cfg.alert_phones || '34623550119';
+      if (tplEl) tplEl.value = cfg.template_name || '';
+      if (badge) {
+        if (cfg.phone_number_id && cfg.token_configured) {
+          badge.textContent = 'WhatsApp Cloud API activo';
+          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          badge.textContent = 'Pendiente alta Meta';
+          badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+        }
+      }
+    }
+
+    async function handleSaveWhatsappConfig() {
+      const statusEl = document.getElementById('waConfigStatus');
+      statusEl.textContent = 'Guardando...';
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'save_whatsapp_config',
+            phone_number_id: document.getElementById('waPhoneNumberId').value.trim(),
+            cloud_token: document.getElementById('waCloudToken').value.trim(),
+            alert_phones: document.getElementById('waAlertPhones').value.trim(),
+            template_name: document.getElementById('waTemplateName').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Error guardando configuración WhatsApp');
+        document.getElementById('waCloudToken').value = '';
+        whatsappAlertsConfig = data.whatsappAlertsConfig || {};
+        integrationsHealth.whatsapp_configured = !!(whatsappAlertsConfig.phone_number_id && whatsappAlertsConfig.token_configured);
+        renderWhatsappAlertsConfig();
+        renderIntegrationsHealth();
+        statusEl.textContent = 'Guardado correctamente.';
+        showToast('Configuración WhatsApp Cloud API guardada', 'success');
+      } catch (err) {
+        statusEl.textContent = '';
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function handleTestWhatsappAlert() {
+      const statusEl = document.getElementById('waConfigStatus');
+      statusEl.textContent = 'Enviando prueba...';
+      try {
+        const res = await adminFetch('/api/admin-actions', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'test_whatsapp_alert' })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'No se pudo enviar la prueba');
+        statusEl.textContent = `Prueba enviada (${data.sent_ok || 0} OK).`;
+        showToast('Alerta de prueba enviada por WhatsApp Cloud API', 'success');
+      } catch (err) {
+        statusEl.textContent = '';
+        showToast(err.message, 'error');
+      }
+    }
+
     function renderIntegrationsHealth() {
       const items = [
-        ['Correo Arsys SMTP', integrationsHealth.smtp_configured, integrationsHealth.smtp_host + ' · ' + (integrationsHealth.smtp_user || '-')],
+        ['Correo Arsys SMTP', integrationsHealth.smtp_configured, integrationsHealth.smtp_host + ' · ' + (integrationsHealth.smtp_user || '-') + ' (+ karc.0194@gmail.com)'],
         ['Dropea API', integrationsHealth.dropea_configured, 'Sincronización de pedidos y stock'],
         ['Stripe LIVE', integrationsHealth.stripe_configured && integrationsHealth.stripe_webhook_configured, 'Pasarela tarjeta + Webhook'],
         ['WhatsApp Cloud API', integrationsHealth.whatsapp_configured, integrationsHealth.whatsapp_configured ? 'Avisos instantáneos activos' : 'Pendiente token Meta WhatsApp']

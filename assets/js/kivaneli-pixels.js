@@ -30,6 +30,8 @@
     document,'script','https://connect.facebook.net/en_US/fbevents.js');
     window.fbq('init', cfg.META_PIXEL_ID);
     window.fbq('track', 'PageView');
+    window.__kivPixelLog = window.__kivPixelLog || [];
+    window.__kivPixelLog.push({ provider: 'meta', pixelId: String(cfg.META_PIXEL_ID), event: 'PageView' });
   }
 
   function loadTikTok() {
@@ -69,39 +71,53 @@
 
   function dispatchNow(eventName, params) {
     try {
-      if (window.fbq && isConfigured(cfg.META_PIXEL_ID)) {
+      const allowMkt = !window.kivaneliConsent || window.kivaneliConsent.hasMarketingConsent();
+      const allowAna = !window.kivaneliConsent || window.kivaneliConsent.hasAnalyticsConsent();
+      if (allowMkt && window.fbq && isConfigured(cfg.META_PIXEL_ID)) {
         const metaOpts = params.metaEventId ? { eventID: params.metaEventId } : undefined;
         if (eventName.meta) {
           if (metaOpts) window.fbq('track', eventName.meta, params.meta || {}, metaOpts);
           else window.fbq('track', eventName.meta, params.meta || {});
+          window.__kivPixelLog = window.__kivPixelLog || [];
+          window.__kivPixelLog.push({ provider: 'meta', pixelId: String(cfg.META_PIXEL_ID), event: eventName.meta });
         }
         if (eventName.metaCustom) {
           if (metaOpts) window.fbq('trackCustom', eventName.metaCustom, params.meta || {}, metaOpts);
           else window.fbq('trackCustom', eventName.metaCustom, params.meta || {});
+          window.__kivPixelLog = window.__kivPixelLog || [];
+          window.__kivPixelLog.push({ provider: 'meta', pixelId: String(cfg.META_PIXEL_ID), event: eventName.metaCustom });
         }
       }
-      if (window.ttq && isConfigured(cfg.TIKTOK_PIXEL_ID)) {
+      if (allowMkt && window.ttq && isConfigured(cfg.TIKTOK_PIXEL_ID)) {
         if (eventName.tiktok) window.ttq.track(eventName.tiktok, params.tiktok || {});
         if (eventName.tiktokCustom) window.ttq.track(eventName.tiktokCustom, params.tiktok || {});
       }
-      if (window.gtag && isConfigured(cfg.GA4_MEASUREMENT_ID)) {
+      if (allowAna && window.gtag && isConfigured(cfg.GA4_MEASUREMENT_ID)) {
         if (eventName.ga4) window.gtag('event', eventName.ga4, params.ga4 || {});
         if (eventName.ga4Custom) window.gtag('event', eventName.ga4Custom, params.ga4 || {});
       }
-      if (window.gtag && isConfigured(cfg.GOOGLE_ADS_ID) && eventName.googleAdsConversionLabel) {
+      if (allowMkt && window.gtag && isConfigured(cfg.GOOGLE_ADS_ID) && eventName.googleAdsConversionLabel) {
         window.gtag('event', 'conversion', { send_to: `${cfg.GOOGLE_ADS_ID}/${eventName.googleAdsConversionLabel}`, ...(params.ga4 || {}) });
       }
     } catch (e) { console.warn('Pixel tracking error (non-fatal):', e); }
   }
 
   async function loadAllIfConsented() {
+    const hasMkt = !!(window.kivaneliConsent && window.kivaneliConsent.hasMarketingConsent());
+    const hasAna = !!(window.kivaneliConsent && window.kivaneliConsent.hasAnalyticsConsent());
+    if (!hasMkt && !hasAna) {
+      const c = window.kivaneliConsent && window.kivaneliConsent.get && window.kivaneliConsent.get();
+      if (c && c.ts) pendingQueue.length = 0;
+      return;
+    }
     if (loaded) return;
-    if (!window.kivaneliConsent || !window.kivaneliConsent.hasMarketingConsent()) return;
     await fetchPixelConfig();
     if (loaded) return;
     loaded = true;
-    loadMeta();
-    loadTikTok();
+    if (hasMkt) {
+      loadMeta();
+      loadTikTok();
+    }
     loadGoogle();
     while (pendingQueue.length > 0) {
       const next = pendingQueue.shift();
@@ -115,7 +131,9 @@
 
   function fire(eventName, params) {
     if (!loaded) {
-      if (window.kivaneliConsent && window.kivaneliConsent.hasMarketingConsent() && pendingQueue.length < 15) {
+      const c = window.kivaneliConsent && window.kivaneliConsent.get && window.kivaneliConsent.get();
+      const explicitlyRejected = !!(c && c.ts && !c.marketing && !c.analytics);
+      if (!explicitlyRejected && pendingQueue.length < 15) {
         pendingQueue.push({ eventName, params });
       }
       return;

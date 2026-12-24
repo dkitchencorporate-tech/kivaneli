@@ -150,5 +150,19 @@
   <script src="/assets/js/kivaneli-motion.js"></script>
   <script src="/assets/js/tienda-catalog.js"></script>
   <script src="/assets/js/kivaneli-support.js" data-support-product="tienda"></script>
+  <script>
+    (function () {
+      try {
+        if (sessionStorage.getItem('kiv_visit_tienda') === '1') return;
+        sessionStorage.setItem('kiv_visit_tienda', '1');
+        var qs = new URLSearchParams(location.search);
+        var utm = {};
+        ['source','medium','campaign','content','term'].forEach(function (k) { var v = qs.get('utm_' + k); if (v) utm[k] = v.slice(0,120); });
+        var body = JSON.stringify({ action: 'track_funnel', step: 'visit', landing_path: '/tienda', utm: Object.keys(utm).length ? utm : null, referer: document.referrer || '' });
+        if (navigator.sendBeacon) navigator.sendBeacon('/api/customer-actions', new Blob([body], { type: 'application/json' }));
+        else fetch('/api/customer-actions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>

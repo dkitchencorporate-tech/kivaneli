@@ -4,7 +4,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" href="/favicon.svg">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>KIVANELI Belleza — Colección de Tocador, Luz &amp; Rutina Diaria</title>
   <meta name="description" content="Colección KIVANELI Belleza: Espejo LED recargable USB-C, Organizador de maquillaje 2 cajones y Limpiador facial recargable. Envío 24h GLS, pago contra reembolso o -2 € con tarjeta, Club Amigas y Bolsa de Sorteos.">
 
@@ -450,7 +450,7 @@
   </section>
 
   <!-- 3. LOS 3 SECRETOS DE TU RUTINA DIARIA -->
-  <section id="formula" class="py-20 bg-[#FAF7F2] relative reveal-on-scroll">
+  <section id="formula" class="py-20 bg-[#FAF7F2] relative reveal-on-scroll scroll-mt-24" style="scroll-margin-top: 88px;">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <div class="text-center max-w-2xl mx-auto space-y-3 mb-16">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F6EAE7] text-[#B86B60] text-xs font-bold uppercase tracking-widest">
@@ -580,7 +580,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-5">
           <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-white aspect-[9/16] max-w-[320px] mx-auto bg-[#F6EAE7]">
-            <video id="vidEspejo" class="w-full h-full object-cover lazy-video" muted loop playsinline preload="none" poster="/assets/images/cod/espejo/imagen-1-hero.jpg" data-src="/assets/videos/cod/espejo-principal.mp4">
+            <video id="vidEspejo" class="w-full h-full object-cover" src="/assets/videos/cod/espejo-principal.mp4" controls autoplay muted loop playsinline preload="metadata" poster="/assets/images/cod/espejo/imagen-1-hero.jpg">
             </video>
             <div class="absolute top-3 left-3 bg-[#181514]/80 backdrop-blur-md px-3 py-1 rounded-full text-amber-300 text-[10px] font-extrabold tracking-wider">
               ⭐ PASO 1: LUZ LED
@@ -632,7 +632,7 @@
         </div>
         <div class="lg:col-span-5 order-1 lg:order-2">
           <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-purple-200 aspect-[9/16] max-w-[320px] mx-auto bg-purple-50">
-            <video id="vidOrganizador" class="w-full h-full object-cover lazy-video" muted loop playsinline preload="none" poster="/assets/images/cod/organizador/imagen-1-hero.jpg" data-src="/assets/videos/cod/organizador-principal.mp4">
+            <video id="vidOrganizador" class="w-full h-full object-cover" src="/assets/videos/cod/organizador-principal.mp4" controls autoplay muted loop playsinline preload="metadata" poster="/assets/images/cod/organizador/imagen-1-hero.jpg">
             </video>
             <div class="absolute top-3 left-3 bg-purple-950/85 backdrop-blur-md px-3 py-1 rounded-full text-purple-200 text-[10px] font-extrabold tracking-wider">
               💜 PASO 2: ORDEN
@@ -648,7 +648,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-5">
           <div class="relative rounded-[2rem] overflow-hidden shadow-2xl border-4 border-amber-200 aspect-[9/16] max-w-[320px] mx-auto bg-amber-50">
-            <video id="vidLimpiador" class="w-full h-full object-cover lazy-video" muted loop playsinline preload="none" poster="/assets/images/cod/limpiador/imagen-1-hero.jpg" data-src="/assets/videos/cod/limpiador-principal.mp4">
+            <video id="vidLimpiador" class="w-full h-full object-cover" src="/assets/videos/cod/limpiador-principal.mp4" controls autoplay muted loop playsinline preload="metadata" poster="/assets/images/cod/limpiador/imagen-1-hero.jpg">
             </video>
             <div class="absolute top-3 left-3 bg-amber-950/85 backdrop-blur-md px-3 py-1 rounded-full text-amber-200 text-[10px] font-extrabold tracking-wider">
               ✨ PASO 3: RUTINA USB
@@ -816,9 +816,9 @@
             </div>
 
             <form onsubmit="handleAmigaGenerate(event)" class="space-y-3">
-              <input type="text" id="amigaName" required placeholder="Tu Nombre" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
-              <input type="email" id="amigaEmail" required placeholder="Tu Correo Electrónico" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
-              <input type="tel" id="amigaPhone" required placeholder="Tu Teléfono Móvil" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-purple-500 bg-stone-50">
+              <input type="text" id="amigaName" required placeholder="Tu Nombre" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-purple-500 bg-stone-50">
+              <input type="email" id="amigaEmail" required placeholder="Tu Correo Electrónico" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-purple-500 bg-stone-50">
+              <input type="tel" id="amigaPhone" required placeholder="Tu Teléfono Móvil" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-purple-500 bg-stone-50">
               <button type="submit" id="amigaSubmitBtn" class="btn-shimmer w-full bg-purple-700 text-white py-3 px-3 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-purple-800 transition">
                 GENERAR MI ENLACE
               </button>
@@ -862,9 +862,9 @@
             </div>
             <form id="raffleForm" onsubmit="handleRaffleEntry(event)" class="space-y-3">
               <input type="text" id="raffleWebsite" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
-              <input type="text" id="raffleName" required placeholder="Tu Nombre y Apellidos *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#B86B60] bg-white">
-              <input type="email" id="raffleEmail" required placeholder="Tu Correo Electrónico *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#B86B60] bg-white">
-              <input type="tel" id="rafflePhone" placeholder="Tu Móvil (opcional, para avisar si ganas)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-xs outline-none focus:border-[#B86B60] bg-white">
+              <input type="text" id="raffleName" required placeholder="Tu Nombre y Apellidos *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-[#B86B60] bg-white">
+              <input type="email" id="raffleEmail" required placeholder="Tu Correo Electrónico *" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-[#B86B60] bg-white">
+              <input type="tel" id="rafflePhone" placeholder="Tu Móvil (opcional, para avisar si ganas)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-base md:text-xs outline-none focus:border-[#B86B60] bg-white">
               <label class="flex items-start gap-2 text-[11px] text-stone-600 cursor-pointer">
                 <input type="checkbox" id="raffleConsent" required class="mt-0.5 accent-[#B86B60]">
                 <span>Acepto participar en la bolsa de sorteos y la <a href="/privacidad?from=/belleza" class="underline text-[#B86B60]">Política de Privacidad</a>.</span>
@@ -1018,7 +1018,7 @@
           <h4 class="text-white font-serif-luxury font-bold text-xs uppercase tracking-wider">Club Privado Kivaneli</h4>
           <p class="text-stone-500 text-[11px]">Suscríbete para recibir un 10% de descuento directo:</p>
           <form onsubmit="handleNewsletterSubmit(event)" class="space-y-2">
-            <input type="email" id="newsletterEmail" required placeholder="tu-email@ejemplo.com" class="w-full px-3 py-2 rounded-lg bg-stone-900 border border-stone-800 text-xs text-white outline-none focus:border-[#D48B80]">
+            <input type="email" id="newsletterEmail" required placeholder="tu-email@ejemplo.com" class="w-full px-3 py-2 rounded-lg bg-stone-900 border border-stone-800 text-base md:text-xs text-white outline-none focus:border-[#D48B80]">
             <button type="submit" class="w-full bg-rose-gradient text-white py-2 rounded-lg font-bold text-xs hover:opacity-90 transition">Unirme al Club VIP</button>
           </form>
           <div id="newsletterSuccess" class="text-emerald-400 text-[10px] hidden font-semibold">✨ ¡Cupón VIP SEDA10 activado!</div>
@@ -1192,6 +1192,17 @@
         });
       }, { threshold: 0.15 });
       document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+      try {
+        if (sessionStorage.getItem('kiv_visit_belleza') !== '1') {
+          sessionStorage.setItem('kiv_visit_belleza', '1');
+          const qs = new URLSearchParams(location.search);
+          const utm = {};
+          ['source','medium','campaign','content','term'].forEach(k => { const v = qs.get('utm_' + k); if (v) utm[k] = v.slice(0,120); });
+          const body = JSON.stringify({ action: 'track_funnel', step: 'visit', landing_path: '/belleza', utm: Object.keys(utm).length ? utm : null, referer: document.referrer || '' });
+          if (navigator.sendBeacon) navigator.sendBeacon('/api/customer-actions', new Blob([body], { type: 'application/json' }));
+          else fetch('/api/customer-actions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+        }
+      } catch (_) {}
     });
   </script>
 </body>
