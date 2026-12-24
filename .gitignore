@@ -6,6 +6,7 @@ extracted_frames/
 __pycache__/
 setup_db.js
 *.txt
+!robots.txt
 .vercel
 .env
 .env.*

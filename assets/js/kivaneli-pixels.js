@@ -54,8 +54,10 @@
   }
 
   function loadGoogle() {
-    const hasAds = isConfigured(cfg.GOOGLE_ADS_ID);
-    const hasGA4 = isConfigured(cfg.GA4_MEASUREMENT_ID);
+    const allowMkt = !window.kivaneliConsent || window.kivaneliConsent.hasMarketingConsent();
+    const allowAna = !window.kivaneliConsent || window.kivaneliConsent.hasAnalyticsConsent();
+    const hasAds = allowMkt && isConfigured(cfg.GOOGLE_ADS_ID);
+    const hasGA4 = allowAna && isConfigured(cfg.GA4_MEASUREMENT_ID);
     if ((!hasAds && !hasGA4) || window.gtag) return;
     const primaryId = hasGA4 ? cfg.GA4_MEASUREMENT_ID : cfg.GOOGLE_ADS_ID;
     const s = document.createElement('script');
@@ -158,8 +160,18 @@
         ga4: { items: [{ item_id: item.id, item_name: item.name, price: item.price, quantity: item.quantity }] }
       }
     ),
+    beginCheckoutGa4: (cart) => fire(
+      { ga4: 'begin_checkout' },
+      {
+        ga4: {
+          value: cart.total,
+          currency: 'EUR',
+          items: cart.item ? [{ item_id: cart.item.id, item_name: cart.item.name, price: cart.item.price, quantity: cart.itemsCount || 1 }] : undefined
+        }
+      }
+    ),
     initiateCheckout: (cart) => fire(
-      { meta: 'InitiateCheckout', tiktok: 'InitiateCheckout', ga4: 'begin_checkout' },
+      { meta: 'InitiateCheckout', tiktok: 'InitiateCheckout', ga4: cart.skipGa4 ? undefined : 'begin_checkout' },
       {
         meta: { value: cart.total, currency: 'EUR', num_items: cart.itemsCount },
         tiktok: { value: cart.total, currency: 'EUR' },

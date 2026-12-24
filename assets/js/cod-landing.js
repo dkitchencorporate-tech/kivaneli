@@ -719,6 +719,14 @@
         formStartLogged = true;
         try { sessionStorage.setItem('kiv_form_start_' + config.slug, '1'); } catch (_) {}
         sendFunnelBeacon('form_start', { payment_method: selectedPayment });
+        if (window.kivaneliTrack && window.kivaneliTrack.beginCheckoutGa4) {
+          const t = getTier(selectedQty);
+          window.kivaneliTrack.beginCheckoutGa4({
+            total: getEffectiveTotal(t, selectedPayment),
+            itemsCount: t.qty,
+            item: { id: config.slug, name: config.shortName, price: t.price }
+          });
+        }
       };
 
       ['codName', 'codPhone', 'codEmail', 'codAddress', 'codZip', 'codCity', 'codProvince'].forEach((id) => {
@@ -767,7 +775,7 @@
         }
 
         if (window.kivaneliTrack) {
-          window.kivaneliTrack.initiateCheckout({ total: effectiveTotal, itemsCount: tier.qty });
+          window.kivaneliTrack.initiateCheckout({ total: effectiveTotal, itemsCount: tier.qty, skipGa4: true });
         }
 
         // Branch A: Secondary CARD payment via Stripe LIVE (-2 EUR applied server-side)
