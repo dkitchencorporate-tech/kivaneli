@@ -132,21 +132,23 @@
 
   function validateZipStatus(zipRaw) {
     const zip = String(zipRaw || '').replace(/\s+/g, '').trim();
-    if (!zip) return { state: 'empty', zip };
-    if (!/^\d{5}$/.test(zip)) {
-      return { state: 'incomplete', zip, message: 'Introduce un código postal de 5 dígitos.' };
-    }
-    const prefix = zip.slice(0, 2);
-    if (EXCLUDED_PREFIXES.has(prefix)) {
+    if (!zip) return { state: 'empty', zip, province: null };
+    const prefix = /^\d{2}/.test(zip) ? zip.slice(0, 2) : '';
+    const earlyProvince = (prefix && !EXCLUDED_PREFIXES.has(prefix)) ? (PROVINCES_BY_PREFIX[prefix] || null) : null;
+    if (prefix && EXCLUDED_PREFIXES.has(prefix)) {
       return {
         state: 'blocked',
         zip,
+        province: null,
         message: 'Lo sentimos, de momento no realizamos envíos a Canarias, Ceuta ni Melilla (solo Península y Baleares).'
       };
     }
+    if (!/^\d{5}$/.test(zip)) {
+      return { state: 'incomplete', zip, province: earlyProvince, message: 'Introduce un código postal de 5 dígitos.' };
+    }
     const province = PROVINCES_BY_PREFIX[prefix];
     if (!province) {
-      return { state: 'invalid', zip, message: 'El código postal no corresponde a una provincia española válida.' };
+      return { state: 'invalid', zip, province: null, message: 'El código postal no corresponde a una provincia española válida.' };
     }
     if (prefix === '07') {
       return {
@@ -174,57 +176,19 @@
     let cardCheckoutEnabled = true;
     let isSubmitting = false;
 
-    // 1. Mount "Completa tu pedido" cross-sell block below quantity selector (2 fixed pairs)
-    (function mountCrossSellBlock() {
-      const lastTier = document.querySelector('[data-tier-qty="3"]');
-      const tierContainer = lastTier ? lastTier.parentElement : null;
-      if (!tierContainer || !pairSlugs.length || document.getElementById('kivCrossSellBlock')) return;
-      const cardsHtml = pairSlugs.map((slug, idx) => {
-        const p = CROSS_SELL_CATALOG[slug];
-        if (!p) return '';
-        const cardP = Math.max(0.50, parseFloat((p.codPrice - CARD_DISCOUNT_EUR).toFixed(2)));
-        const tag = idx === 0 ? 'Misma categoría' : 'Complementario';
-        const href = `${p.route}?utm_source=cross_sell&utm_medium=landing&utm_campaign=cross_sell_origen&cross_sell_origen=${encodeURIComponent(config.slug)}`;
-        return `
-          <div class="rounded-2xl border border-slate-200 bg-white p-3 flex items-center gap-3 shadow-sm">
-            <img src="${p.img}" alt="${p.name}" loading="lazy" class="w-16 h-16 rounded-xl object-cover shrink-0 border border-slate-100">
-            <div class="min-w-0 flex-1">
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-[#B86B60]">${tag}</span>
-              <div class="text-xs font-extrabold text-slate-900 truncate">${p.name}</div>
-              <div class="text-[11px] text-slate-500 leading-snug">${p.benefit6}</div>
-              <div class="mt-1.5 flex items-center justify-between gap-2 flex-wrap">
-                <div class="text-[11px] font-bold text-slate-900">${formatEur(p.codPrice)} COD <span class="text-emerald-700 font-semibold">· ${formatEur(cardP)} tarj.</span></div>
-                <a href="${href}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-[#B86B60] transition shrink-0">Ver oferta</a>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-      const block = document.createElement('div');
-      block.id = 'kivCrossSellBlock';
-      block.className = 'mt-5 space-y-2.5 scroll-mt-24';
-      block.style.scrollMarginTop = '88px';
-      block.innerHTML = `
-        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Completa tu pedido</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cardsHtml}</div>
-      `;
-      tierContainer.insertAdjacentElement('afterend', block);
-
+    // 1. Anchor scroll margin & footer clearance (cross-sell links moved out of #pedido-cod to post-purchase #landingThanksState)
+    (function setupCheckoutSpacing() {
       const pedidoAnchor = document.getElementById('pedido-cod');
       if (pedidoAnchor) pedidoAnchor.style.scrollMarginTop = '96px';
       const footerEl = document.querySelector('footer');
       if (footerEl) footerEl.classList.add('pb-28', 'md:pb-12');
     })();
 
-    // 2. Mount unchecked Bump Checkbox inside checkout form before total bar
+    // 2. Mount unchecked Bump Checkbox inside checkout form before total bar (zero logistics jargon before checking)
     (function mountBumpCheckbox() {
       const totalTitle = document.getElementById('codTotalBarTitle');
       const totalBar = (totalTitle && totalTitle.parentElement) ? totalTitle.parentElement.parentElement : null;
       if (!totalBar || !primaryBumpItem || document.getElementById('codBumpCheckbox')) return;
-      const sameShip = !!(currentCatalogEntry && currentCatalogEntry.sameSupplier36 && primaryBumpItem.sameSupplier36);
-      const shipNote = sameShip
-        ? 'Mismo envío con 20 % dto. sobre su precio COD.'
-        : 'Viaja como segundo pedido vinculado porque sale de otro almacén (20 % dto., sin coste extra).';
       const box = document.createElement('label');
       box.setAttribute('for', 'codBumpCheckbox');
       box.className = 'block rounded-2xl border-2 border-dashed border-[#D48B80]/70 bg-[#FAF7F2] p-3.5 cursor-pointer hover:border-[#B86B60] transition select-none mb-3';
@@ -233,8 +197,8 @@
           <input type="checkbox" id="codBumpCheckbox" class="mt-1 w-4 h-4 accent-[#111827] rounded shrink-0 cursor-pointer">
           <div class="min-w-0 flex-1 text-xs">
             <div class="font-extrabold text-slate-900">Añade ${primaryBumpItem.name} por ${formatEur(bumpUnitPrice)} más</div>
-            <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">${shipNote} (antes ${formatEur(primaryBumpItem.codPrice)} COD).</div>
-            <div id="codBumpBreakdown" class="hidden mt-1.5 text-[11px] font-bold text-slate-800 bg-white/90 border border-slate-200 rounded-lg px-2.5 py-1.5"></div>
+            <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">Ahorras 20 % sobre su precio habitual (${formatEur(primaryBumpItem.codPrice)}) · Envío incluido sin coste extra.</div>
+            <div id="codBumpBreakdown" class="hidden mt-1.5 text-[11px] font-bold text-slate-800 bg-white/90 border border-slate-200 rounded-lg px-2.5 py-1.5 leading-snug"></div>
           </div>
         </div>
       `;
@@ -336,17 +300,12 @@
           : 'Total exacto a pagar al repartidor';
       }
       if (summaryLabel) {
-        const sameShip = !!(currentCatalogEntry && currentCatalogEntry.sameSupplier36 && primaryBumpItem && primaryBumpItem.sameSupplier36);
         const bumpLabel = (selectedBump && primaryBumpItem)
-          ? (sameShip
-              ? ` + ${primaryBumpItem.name} (20 % dto.)`
-              : ` + ${primaryBumpItem.name} (2.º pedido vinculado)`)
+          ? ` + ${primaryBumpItem.name} (-20 %)`
           : '';
         summaryLabel.textContent = selectedPayment === 'CARD'
           ? `${tier.summaryLabel}${bumpLabel} · Cargo único tarjeta (-2,00 €)`
-          : (selectedBump && !sameShip
-              ? `Entrega 1: ${formatEur(tier.price)} + Entrega 2: ${formatEur(bumpUnitPrice)}`
-              : `${tier.summaryLabel}${bumpLabel}`);
+          : `${tier.summaryLabel}${bumpLabel}`;
       }
       const breakdownEl = document.getElementById('codBumpBreakdown');
       if (breakdownEl) {
@@ -354,8 +313,8 @@
         if (selectedBump && primaryBumpItem && !sameShip) {
           breakdownEl.classList.remove('hidden');
           breakdownEl.textContent = selectedPayment === 'CARD'
-            ? `Un solo cargo con tarjeta: ${formatEur(cardPrice)} (-2,00 € sobre el total).`
-            : `Desglose COD por entrega: ${formatEur(tier.price)} (entrega 1) + ${formatEur(bumpUnitPrice)} (entrega 2) = ${formatEur(codPrice)} total.`;
+            ? `Cargo único hoy con tarjeta: ${formatEur(cardPrice)} (-2,00 € de ahorro aplicado). Recibirás ambos artículos con envío gratis sin abonar nada al repartidor.`
+            : `Envío gratis incluido en 2 entregas: abonas ${formatEur(tier.price)} al recibir ${config.shortName} y ${formatEur(bumpUnitPrice)} al recibir ${primaryBumpItem.name} (total exacto sin recargos: ${formatEur(codPrice)}).`;
         } else {
           breakdownEl.classList.add('hidden');
         }
@@ -439,6 +398,7 @@
         zipInput.value = zipInput.value.replace(/\D+/g, '').slice(0, 5);
         updateZipFeedback();
       });
+      zipInput.addEventListener('change', updateZipFeedback);
       zipInput.addEventListener('blur', updateZipFeedback);
     }
 
@@ -527,6 +487,30 @@
           from: window.location.pathname || '/tienda'
         }));
       } catch (_) {}
+
+      // Mount post-purchase cross-sell recommendations ONLY inside #landingThanksState (never inside checkout form)
+      if (thanksSection && pairSlugs.length && !document.getElementById('kivThanksRecommendations')) {
+        const recsHtml = pairSlugs.map((slug) => {
+          const p = CROSS_SELL_CATALOG[slug];
+          if (!p) return '';
+          const href = `${p.route}?utm_source=cross_sell&utm_medium=postcompra&utm_campaign=club10&cross_sell_origen=${encodeURIComponent(config.slug)}`;
+          return `
+            <a href="${href}" class="rounded-xl border border-slate-200 bg-[#FAF7F2] p-2.5 flex items-center gap-2.5 text-left hover:border-[#B86B60] transition">
+              <img src="${p.img}" alt="${p.name}" loading="lazy" class="w-12 h-12 rounded-lg object-cover shrink-0 border border-slate-200">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-extrabold text-slate-900 truncate">${p.name}</div>
+                <div class="text-[10.5px] text-slate-600">${formatEur(p.codPrice)} COD · Usa <strong>CLUB10</strong> (-10 %)</div>
+              </div>
+            </a>
+          `;
+        }).join('');
+        const recBox = document.createElement('div');
+        recBox.id = 'kivThanksRecommendations';
+        recBox.className = 'pt-4 mt-4 border-t border-slate-200 text-left space-y-2';
+        recBox.innerHTML = `<div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">También te puede venir bien (código CLUB10 · -10 %)</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${recsHtml}</div>`;
+        const thanksCard = thanksSection.firstElementChild || thanksSection;
+        thanksCard.appendChild(recBox);
+      }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return trackHref;
@@ -655,8 +639,33 @@
 
     const form = document.getElementById('codOrderForm');
     if (form) {
+      form.setAttribute('novalidate', 'novalidate');
       const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       const touched = new Set();
+
+      // Mejora #3: Mirror trust strip & Elisabet WhatsApp right above submit button
+      const submitBtnEl = document.getElementById('codSubmitBtn');
+      if (submitBtnEl && !document.getElementById('kivCheckoutTrustBlock')) {
+        const trust = document.createElement('div');
+        trust.id = 'kivCheckoutTrustBlock';
+        trust.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 space-y-1.5 text-[11px]';
+        const waText = encodeURIComponent(`Hola Elisabet, tengo una duda antes de confirmar mi pedido de ${config.shortName} en Kivaneli`);
+        trust.innerHTML = `
+          <div class="flex items-center justify-between gap-1 font-extrabold text-emerald-950 text-[10.5px] sm:text-xs">
+            <span>1️⃣ Confirmas hoy 0 €</span>
+            <span class="text-emerald-400">→</span>
+            <span>2️⃣ Entrega 24h GLS</span>
+            <span class="text-emerald-400">→</span>
+            <span>3️⃣ Pagas al repartidor</span>
+          </div>
+          <div class="flex items-center justify-center">
+            <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${waText}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-extrabold text-emerald-900 underline underline-offset-2 hover:text-emerald-700">
+              <span>💬</span><span>¿Dudas antes de confirmar? WhatsApp directo Elisabet: 623 550 119</span>
+            </a>
+          </div>
+        `;
+        submitBtnEl.insertAdjacentElement('beforebegin', trust);
+      }
 
       function setInlineFieldError(inputId, msg) {
         const input = document.getElementById(inputId);
@@ -674,10 +683,7 @@
         input.classList.toggle('border-rose-500', show);
       }
 
-      function validateLiveFields(forceTouchAll = false) {
-        const ids = ['codName', 'codPhone', 'codEmail', 'codAddress', 'codZip', 'codCity', 'codProvince'];
-        if (forceTouchAll) ids.forEach(id => touched.add(id));
-
+      function getFieldValidationMap() {
         const name = (document.getElementById('codName')?.value || '').trim();
         const phoneRaw = (document.getElementById('codPhone')?.value || '').trim();
         const email = (document.getElementById('codEmail')?.value || '').trim().toLowerCase();
@@ -686,30 +692,31 @@
         const province = (document.getElementById('codProvince')?.value || '').trim();
         const zipInfo = updateZipFeedback();
 
-        const eName = name.length < 3 ? 'Escribe tu nombre y apellidos (mín. 3 caracteres).' : '';
-        const ePhone = !normalizeSpanishPhone(phoneRaw) ? 'Teléfono móvil español de 9 dígitos empezando por 6 o 7.' : '';
-        const eEmail = (email && !EMAIL_RE.test(email)) ? 'Introduce un correo electrónico válido o déjalo vacío.' : '';
-        const eAddr = address.length < 5 ? 'Introduce tu dirección completa (calle, número, piso).' : '';
-        const eZip = (zipInfo.state !== 'ok' && zipInfo.state !== 'baleares') ? (zipInfo.message || 'Código postal español inválido (5 dígitos).') : '';
-        const eCity = city.length < 2 ? 'Introduce tu ciudad o localidad.' : '';
-        const eProv = province.length < 2 ? 'Selecciona tu provincia.' : '';
+        return {
+          codName: name.length < 3 ? 'Escribe tu nombre y apellidos (mín. 3 caracteres).' : '',
+          codPhone: !normalizeSpanishPhone(phoneRaw) ? 'Teléfono móvil español de 9 dígitos empezando por 6 o 7.' : '',
+          codAddress: address.length < 5 ? 'Introduce tu dirección completa (calle, número, piso).' : '',
+          codZip: (zipInfo.state !== 'ok' && zipInfo.state !== 'baleares') ? (zipInfo.message || 'Código postal español inválido (5 dígitos).') : '',
+          codCity: city.length < 2 ? 'Introduce tu ciudad o localidad.' : '',
+          codProvince: province.length < 2 ? 'Selecciona tu provincia.' : '',
+          codEmail: (email && !EMAIL_RE.test(email)) ? 'Introduce un correo electrónico válido o déjalo vacío.' : ''
+        };
+      }
 
-        setInlineFieldError('codName', eName);
-        setInlineFieldError('codPhone', ePhone);
-        setInlineFieldError('codEmail', eEmail);
-        setInlineFieldError('codAddress', eAddr);
-        setInlineFieldError('codZip', eZip);
-        setInlineFieldError('codCity', eCity);
-        setInlineFieldError('codProvince', eProv);
+      function validateLiveFields(forceTouchAll = false) {
+        const orderedIds = ['codName', 'codPhone', 'codAddress', 'codZip', 'codCity', 'codProvince', 'codEmail'];
+        if (forceTouchAll) orderedIds.forEach(id => touched.add(id));
 
-        const allValid = !(eName || ePhone || eEmail || eAddr || eZip || eCity || eProv);
+        const errors = getFieldValidationMap();
+        orderedIds.forEach(id => setInlineFieldError(id, errors[id]));
+        const invalidIds = orderedIds.filter(id => !!errors[id]);
+
         const btn = document.getElementById('codSubmitBtn');
         if (btn && !isSubmitting) {
-          btn.disabled = !allValid;
-          btn.classList.toggle('opacity-55', !allValid);
-          btn.classList.toggle('cursor-not-allowed', !allValid);
+          btn.disabled = false;
+          btn.classList.remove('opacity-55', 'cursor-not-allowed');
         }
-        return allValid;
+        return invalidIds.length === 0;
       }
 
       let formStartLogged = false;
@@ -732,10 +739,17 @@
       ['codName', 'codPhone', 'codEmail', 'codAddress', 'codZip', 'codCity', 'codProvince'].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.addEventListener('focus', markFormStarted, { once: true });
         el.addEventListener('blur', () => { touched.add(id); validateLiveFields(false); });
-        el.addEventListener('input', () => { markFormStarted(); if (touched.has(id) || id === 'codPhone' || id === 'codEmail' || id === 'codZip') { touched.add(id); } validateLiveFields(false); });
-        el.addEventListener('change', () => { touched.add(id); validateLiveFields(false); });
+        el.addEventListener('input', () => {
+          if (String(el.value || '').trim().length > 0) markFormStarted();
+          if (touched.has(id) || id === 'codPhone' || id === 'codEmail' || id === 'codZip') { touched.add(id); }
+          validateLiveFields(false);
+        });
+        el.addEventListener('change', () => {
+          if (String(el.value || '').trim().length > 0) markFormStarted();
+          touched.add(id);
+          validateLiveFields(false);
+        });
       });
       validateLiveFields(false);
 
@@ -744,12 +758,29 @@
         if (isSubmitting) return;
         clearFormError();
         if (!validateLiveFields(true)) {
+          const orderedIds = ['codName', 'codPhone', 'codAddress', 'codZip', 'codCity', 'codProvince', 'codEmail'];
+          const errors = getFieldValidationMap();
+          const invalidIds = orderedIds.filter(id => !!errors[id]);
+          const firstId = invalidIds[0];
+          const firstEl = firstId ? document.getElementById(firstId) : null;
           sendFunnelBeacon('checkout_err', {
             payment_method: selectedPayment,
             error_code: 'CLIENT_VALIDATION',
-            error_message: 'Intento de envío con campos incompletos o inválidos'
+            error_message: 'Campos pendientes: ' + invalidIds.join(',')
           });
-          return showFormError('Revisa los campos marcados en rojo antes de confirmar tu pedido.');
+          const box = document.getElementById('codErrorBox');
+          const txt = document.getElementById('codErrorText');
+          if (box && txt) {
+            txt.textContent = (firstId && errors[firstId])
+              ? `Falta revisar: ${errors[firstId]}`
+              : 'Revisa los campos marcados en rojo antes de confirmar tu pedido.';
+            box.classList.remove('hidden');
+          }
+          if (firstEl) {
+            firstEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            try { firstEl.focus({ preventScroll: true }); } catch (_) {}
+          }
+          return;
         }
 
         const name = (document.getElementById('codName')?.value || '').trim();
