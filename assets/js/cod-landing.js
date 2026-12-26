@@ -960,6 +960,13 @@
     // Hero video sound toggle helper
     const heroVideo = document.getElementById('heroProductVideo');
     const soundBtn = document.getElementById('heroVideoSoundBtn');
+    if (heroVideo && heroVideo.getAttribute('preload') === 'none') {
+      const kivIdleVideoLoad = () => {
+        try { heroVideo.load(); heroVideo.play().catch(() => {}); } catch (_) {}
+      };
+      if (document.readyState === 'complete') setTimeout(kivIdleVideoLoad, 650);
+      else window.addEventListener('load', () => setTimeout(kivIdleVideoLoad, 650), { once: true });
+    }
     if (heroVideo && soundBtn) {
       soundBtn.addEventListener('click', () => {
         heroVideo.muted = !heroVideo.muted;
