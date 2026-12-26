@@ -20,139 +20,27 @@ jobs:
           fetch-depth: 0
 
       - name: Step A - Compile Tailwind CSS & optimize hero posters WebP (<80 KB) if needed
-        id: build
         run: |
           if [ -f "assets/css/tailwind-compiled.min.css" ]; then
             echo "Already compiled; skipping build commit."
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-
-          mkdir -p /tmp/build-26dic
+          mkdir -p /tmp/build-26dic assets/css
           cd /tmp/build-26dic
           npm init -y > /dev/null
           npm install --no-save tailwindcss@3.4.17 sharp@0.33.5 > /dev/null
           cd "$GITHUB_WORKSPACE"
-
-          node --input-type=module << 'EOF'
-          import fs from 'node:fs';
-          import path from 'node:path';
-          import { createRequire } from 'node:module';
-          const require = createRequire(import.meta.url);
-          const sharp = require('/tmp/build-26dic/node_modules/sharp');
-
-          const MAP = [
-            { slug: 'bolsas', file: 'bolsas.html', heroSrc: 'assets/images/cod/bolsas/imagen-1-armario-lleno.webp', thumbSrc: 'assets/images/cod/bolsas/imagen-2-doble-espacio.webp' },
-            { slug: 'cepillo', file: 'cepillo.html', heroSrc: 'assets/images/cod/cepillo/imagen-1-adios-pelos.webp', thumbSrc: 'assets/images/cod/cepillo/imagen-3-primer-plano.webp' },
-            { slug: 'perchas', file: 'perchas.html', heroSrc: 'assets/images/cod/perchas/imagen-1-sin-taladro.webp', thumbSrc: 'assets/images/cod/perchas/original-proveedor-0.jpg' },
-            { slug: 'espejo', file: 'espejo.html', heroSrc: 'assets/images/cod/espejo/imagen-1-hero.jpg', thumbSrc: 'assets/images/cod/espejo/imagen-0-portada-comercial.webp' },
-            { slug: 'organizador', file: 'organizador.html', heroSrc: 'assets/images/cod/organizador/imagen-1-hero.jpg', thumbSrc: 'assets/images/cod/organizador/imagen-0-portada-comercial.webp' },
-            { slug: 'limpiador', file: 'limpiador.html', heroSrc: 'assets/images/cod/limpiador/imagen-1-hero.jpg', thumbSrc: 'assets/images/cod/limpiador/imagen-0-portada-comercial.webp' }
-          ];
-
-          async function encodeUnderLimit(src, dest, width, maxBytes) {
-            for (const q of [76, 68, 60, 52, 44]) {
-              await sharp(src).resize(width, width, { fit: 'inside', withoutEnlargement: true }).webp({ quality: q, effort: 6 }).toFile(dest);
-              const bytes = fs.statSync(dest).size;
-              if (bytes < maxBytes) return { q, bytes };
-            }
-            const bytes = fs.statSync(dest).size;
-            throw new Error(`Could not compress ${dest} below ${maxBytes} bytes (got ${bytes})`);
-          }
-
-          const sizes = {};
-          for (const m of MAP) {
-            const heroOut = `assets/images/cod/${m.slug}/hero-800.webp`;
-            const thumbOut = `assets/images/cod/${m.slug}/thumb-600.webp`;
-            const hr = await encodeUnderLimit(m.heroSrc, heroOut, 800, 79500);
-            const tr = await encodeUnderLimit(m.thumbSrc, thumbOut, 600, 59500);
-            sizes[m.slug] = { heroOut, heroBytes: hr.bytes, heroQ: hr.q, thumbOut, thumbBytes: tr.bytes, thumbQ: tr.q };
-            console.log('OPTIMIZED', m.slug, sizes[m.slug]);
-
-            let html = fs.readFileSync(m.file, 'utf8');
-            // Replace preload href, og:image stays high-res for social preview, update hero video poster + preload="none", update mobile thumb
-            html = html.replace(
-              /<link rel="preload" as="image" href="[^"]+" fetchpriority="high">/,
-              `<link rel="preload" as="image" href="/${heroOut}" fetchpriority="high">`
-            );
-            html = html.replace(
-              /(<video id="heroProductVideo"[^>]*?)preload="metadata" poster="[^"]+"/,
-              `$1preload="none" poster="/${heroOut}"`
-            );
-            html = html.replace(
-              new RegExp(`<img src="/${m.thumbSrc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`),
-              `<img src="/${thumbOut}"`
-            );
-            fs.writeFileSync(m.file, html, 'utf8');
-          }
-
-          // Add idle MP4 loader inside assets/js/cod-landing.js so autoplay MP4 never slows down LCP poster
-          let codJs = fs.readFileSync('assets/js/cod-landing.js', 'utf8');
-          if (!codJs.includes('kivIdleVideoLoad')) {
-            codJs = codJs.replace(
-              'if (heroVideo && soundBtn) {',
-              `if (heroVideo && heroVideo.getAttribute('preload') === 'none') {
-      const kivIdleVideoLoad = () => {
-        try { heroVideo.load(); heroVideo.play().catch(() => {}); } catch (_) {}
-      };
-      if (document.readyState === 'complete') setTimeout(kivIdleVideoLoad, 650);
-      else window.addEventListener('load', () => setTimeout(kivIdleVideoLoad, 650), { once: true });
-    }
-    if (heroVideo && soundBtn) {`
-            );
-            fs.writeFileSync('assets/js/cod-landing.js', codJs, 'utf8');
-          }
-
-          fs.mkdirSync('/tmp/audit-26dic-out', { recursive: true });
-          fs.writeFileSync('/tmp/audit-26dic-out/webp_sizes.json', JSON.stringify(sizes, null, 2));
-          EOF
-
-          # Compile Tailwind CSS v3 scanning all HTML + JS files
-          cat > /tmp/build-26dic/tailwind.config.cjs << EOF
-          module.exports = {
-            content: [
-              "${GITHUB_WORKSPACE}/*.html",
-              "${GITHUB_WORKSPACE}/assets/js/*.js"
-            ],
-            theme: { extend: {} },
-            plugins: []
-          };
-          EOF
+          node scripts/build-perf-26dic.mjs
+          printf "module.exports={content:['%s/*.html','%s/assets/js/*.js'],theme:{extend:{}},plugins:[]};\n" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" > /tmp/build-26dic/tailwind.config.cjs
           printf "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n" > /tmp/build-26dic/input.css
-          mkdir -p assets/css
-          /tmp/build-26dic/node_modules/.bin/tailwindcss \
-            -c /tmp/build-26dic/tailwind.config.cjs \
-            -i /tmp/build-26dic/input.css \
-            -o assets/css/tailwind-compiled.min.css \
-            --minify
-
-          CSS_BYTES=$(wc -c < assets/css/tailwind-compiled.min.css)
-          echo "COMPILED_CSS_BYTES=$CSS_BYTES"
-
-          # Replace Tailwind CDN script with compiled CSS link across all root HTML files
-          node -e '
-            const fs = require("node:fs");
-            const files = fs.readdirSync(".").filter(f => f.endsWith(".html"));
-            let changed = 0;
-            for (const f of files) {
-              const s = fs.readFileSync(f, "utf8");
-              const re = /<script\s+src="https:\/\/cdn\.tailwindcss\.com"[^>]*><\/script>/gi;
-              if (re.test(s)) {
-                fs.writeFileSync(f, s.replace(re, `<link rel="stylesheet" href="/assets/css/tailwind-compiled.min.css">`), "utf8");
-                changed++;
-                console.log("SWAPPED_TAILWIND_IN", f);
-              }
-            }
-            console.log("TOTAL_HTML_SWAPPED:", changed);
-          '
-
+          /tmp/build-26dic/node_modules/.bin/tailwindcss -c /tmp/build-26dic/tailwind.config.cjs -i /tmp/build-26dic/input.css -o assets/css/tailwind-compiled.min.css --minify
+          wc -c assets/css/tailwind-compiled.min.css
           node scripts/guardia-credenciales.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/css/tailwind-compiled.min.css assets/js/cod-landing.js assets/images/cod/*/hero-800.webp assets/images/cod/*/thumb-600.webp *.html
           git commit -m "build(perf): compilar Tailwind estatico y posters WebP <80KB"
           git push origin HEAD:feat/perf-26dic
-          echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       - name: Step B - Wait for Vercel Preview alias to serve compiled CSS & WebP posters
         run: |
@@ -181,68 +69,22 @@ jobs:
           npm install --no-save playwright@1.49.1 lighthouse@12.2.1 > /dev/null
           npx playwright install --with-deps chromium
 
-      - name: Step D - Run Playwright Antes/Despues renders (6 landings, 390x844 & 360x800) & checkout checks
+      - name: Step D - Run Playwright Antes/Despues renders (6 landings) & checkout checks
         env:
           PROD_BASE_URL: https://kivaneli.es
           PREVIEW_BASE_URL: https://kivaneli-git-feat-perf-26dic-architect-project.vercel.app
           AUDIT_OUT_DIR: /tmp/audit-26dic-out
         run: node scripts/audit-conversion-and-lcp-26dic.mjs
 
-      - name: Step E - Run Lighthouse Mobile Antes (kivaneli.es) vs Despues (Preview) on all 6 landings
+      - name: Step E - Run Lighthouse Mobile Antes (kivaneli.es) vs Despues (Preview)
         if: always()
+        env:
+          PROD_BASE_URL: https://kivaneli.es
+          PREVIEW_BASE_URL: https://kivaneli-git-feat-perf-26dic-architect-project.vercel.app
+          AUDIT_OUT_DIR: /tmp/audit-26dic-out
         run: |
           CHROME=$(node -e "console.log(require('/tmp/pw-26dic/node_modules/playwright').chromium.executablePath())")
-          export CHROME_PATH="$CHROME"
-          node --input-type=module << 'EOF'
-          import fs from 'node:fs';
-          import path from 'node:path';
-          import { execFileSync } from 'node:child_process';
-
-          const OUT_DIR = '/tmp/audit-26dic-out';
-          const PROD = 'https://kivaneli.es';
-          const PREV = 'https://kivaneli-git-feat-perf-26dic-architect-project.vercel.app';
-          const SLUGS = ['espejo', 'cepillo', 'bolsas', 'perchas', 'organizador', 'limpiador'];
-          const LH = '/tmp/pw-26dic/node_modules/.bin/lighthouse';
-
-          function runLh(url, outFile) {
-            execFileSync(LH, [
-              url,
-              '--only-categories=performance',
-              '--form-factor=mobile',
-              '--screenEmulation.mobile',
-              '--screenEmulation.width=390',
-              '--screenEmulation.height=844',
-              '--chrome-flags=--headless=new --no-sandbox --disable-dev-shm-usage',
-              '--output=json',
-              `--output-path=${outFile}`,
-              '--quiet'
-            ], { stdio: 'pipe', timeout: 120000 });
-            const j = JSON.parse(fs.readFileSync(outFile, 'utf8'));
-            const a = j.audits || {};
-            return {
-              score: Math.round((j.categories.performance.score || 0) * 100),
-              FCP_ms: Math.round((a['first-contentful-paint'] && a['first-contentful-paint'].numericValue) || 0),
-              LCP_ms: Math.round((a['largest-contentful-paint'] && a['largest-contentful-paint'].numericValue) || 0),
-              TBT_ms: Math.round((a['total-blocking-time'] && a['total-blocking-time'].numericValue) || 0),
-              CLS: Number(((a['cumulative-layout-shift'] && a['cumulative-layout-shift'].numericValue) || 0).toFixed(4)),
-              totalByteWeight: Math.round((a['total-byte-weight'] && a['total-byte-weight'].numericValue) || 0)
-            };
-          }
-
-          const results = { compiledCssBytes: fs.existsSync('assets/css/tailwind-compiled.min.css') ? fs.statSync('assets/css/tailwind-compiled.min.css').size : null, landings: {} };
-          for (const slug of SLUGS) {
-            try {
-              const before = runLh(`${PROD}/${slug}`, `/tmp/lh_before_${slug}.json`);
-              const after = runLh(`${PREV}/${slug}`, `/tmp/lh_after_${slug}.json`);
-              results.landings[slug] = { before, after, delta_LCP_ms: after.LCP_ms - before.LCP_ms, delta_score: after.score - before.score };
-              console.log(`LH ${slug}:`, JSON.stringify(results.landings[slug]));
-            } catch (e) {
-              results.landings[slug] = { error: e.message.slice(0, 240) };
-              console.error(`LH ERR ${slug}:`, e.message.slice(0, 240));
-            }
-          }
-          fs.writeFileSync(path.join(OUT_DIR, 'lighthouse_before_after.json'), JSON.stringify(results, null, 2));
-          EOF
+          CHROME_PATH="$CHROME" node scripts/run-lighthouse-26dic.mjs
 
       - name: Step F - Upload Antes/Despues renders, Playwright & Lighthouse report artifact
         if: always()
