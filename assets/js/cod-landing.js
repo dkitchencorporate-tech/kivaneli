@@ -957,18 +957,43 @@
       obs.observe(orderFormBox);
     }
 
-    // Hero video sound toggle helper
+    // Hero video sound toggle & interaction-deferred MP4 loader (keeps initial 4G / LCP fast)
     const heroVideo = document.getElementById('heroProductVideo');
     const soundBtn = document.getElementById('heroVideoSoundBtn');
-    if (heroVideo && heroVideo.getAttribute('preload') === 'none') {
-      const kivIdleVideoLoad = () => {
-        try { heroVideo.load(); heroVideo.play().catch(() => {}); } catch (_) {}
-      };
-      if (document.readyState === 'complete') setTimeout(kivIdleVideoLoad, 650);
-      else window.addEventListener('load', () => setTimeout(kivIdleVideoLoad, 650), { once: true });
+    let heroVideoActivated = false;
+    const activateHeroVideo = (opts = {}) => {
+      if (!heroVideo || heroVideoActivated) return;
+      const deferredSource = heroVideo.querySelector('source[data-src]');
+      if (deferredSource) {
+        deferredSource.setAttribute('src', deferredSource.getAttribute('data-src'));
+        deferredSource.removeAttribute('data-src');
+        heroVideoActivated = true;
+        try {
+          heroVideo.load();
+          if (opts.unmute) heroVideo.muted = false;
+          heroVideo.play().catch(() => {});
+        } catch (_) {}
+      } else {
+        heroVideoActivated = true;
+      }
+      ['pointerdown', 'touchstart', 'scroll', 'wheel', 'keydown'].forEach((ev) => {
+        window.removeEventListener(ev, onFirstHeroInteraction, { passive: true });
+      });
+    };
+    const onFirstHeroInteraction = () => activateHeroVideo();
+    if (heroVideo && heroVideo.querySelector('source[data-src]')) {
+      ['pointerdown', 'touchstart', 'scroll', 'wheel', 'keydown'].forEach((ev) => {
+        window.addEventListener(ev, onFirstHeroInteraction, { passive: true, once: true });
+      });
+      heroVideo.addEventListener('click', () => activateHeroVideo(), { once: true });
     }
     if (heroVideo && soundBtn) {
       soundBtn.addEventListener('click', () => {
+        if (!heroVideoActivated && heroVideo.querySelector('source[data-src]')) {
+          activateHeroVideo({ unmute: true });
+          soundBtn.textContent = heroVideo.muted ? '🔇 Activar sonido' : '🔊 Sonido activado';
+          return;
+        }
         heroVideo.muted = !heroVideo.muted;
         if (heroVideo.paused) heroVideo.play().catch(() => {});
         soundBtn.textContent = heroVideo.muted ? '🔇 Activar sonido' : '🔊 Sonido activado';

@@ -42,23 +42,35 @@ for (const m of MAP) {
     `$1preload="none" poster="/${heroOut}"`
   );
   html = html.replace(
+    /(<video id="heroProductVideo"[\s\S]*?<source\s+)src="(\/assets\/videos\/cod\/[^"]+)"/,
+    `$1data-src="$2"`
+  );
+  html = html.replace(
     new RegExp(`<img src="/${m.thumbSrc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`),
     `<img src="/${thumbOut}"`
   );
   fs.writeFileSync(m.file, html, 'utf8');
 }
 
-// Add idle MP4 loader inside assets/js/cod-landing.js so autoplay MP4 never slows down LCP poster
+// Ensure interaction-deferred MP4 loader inside assets/js/cod-landing.js so autoplay MP4 never slows down LCP poster
 let codJs = fs.readFileSync('assets/js/cod-landing.js', 'utf8');
-if (!codJs.includes('kivIdleVideoLoad')) {
+if (!codJs.includes('activateHeroVideo')) {
   const snippet = [
-    "if (heroVideo && heroVideo.getAttribute('preload') === 'none') {",
-    '      const kivIdleVideoLoad = () => {',
-    '        try { heroVideo.load(); heroVideo.play().catch(() => {}); } catch (_) {}',
-    '      };',
-    "      if (document.readyState === 'complete') setTimeout(kivIdleVideoLoad, 650);",
-    "      else window.addEventListener('load', () => setTimeout(kivIdleVideoLoad, 650), { once: true });",
-    '    }',
+    "let heroVideoActivated = false;",
+    "    const activateHeroVideo = (opts = {}) => {",
+    "      if (!heroVideo || heroVideoActivated) return;",
+    "      const deferredSource = heroVideo.querySelector('source[data-src]');",
+    "      if (deferredSource) {",
+    "        deferredSource.setAttribute('src', deferredSource.getAttribute('data-src'));",
+    "        deferredSource.removeAttribute('data-src');",
+    "        heroVideoActivated = true;",
+    "        try { heroVideo.load(); if (opts.unmute) heroVideo.muted = false; heroVideo.play().catch(() => {}); } catch (_) {}",
+    "      } else { heroVideoActivated = true; }",
+    "    };",
+    "    if (heroVideo && heroVideo.querySelector('source[data-src]')) {",
+    "      ['pointerdown', 'touchstart', 'scroll', 'wheel', 'keydown'].forEach((ev) => window.addEventListener(ev, () => activateHeroVideo(), { passive: true, once: true }));",
+    "      heroVideo.addEventListener('click', () => activateHeroVideo(), { once: true });",
+    "    }",
     '    if (heroVideo && soundBtn) {'
   ].join('\n');
   codJs = codJs.replace('if (heroVideo && soundBtn) {', snippet);

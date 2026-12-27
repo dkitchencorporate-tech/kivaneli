@@ -21,39 +21,51 @@ jobs:
 
       - name: Step A - Compile Tailwind CSS & optimize hero posters WebP (<80 KB) if needed
         run: |
-          if [ -f "assets/css/tailwind-compiled.min.css" ]; then
-            echo "Already compiled; skipping build commit."
-            exit 0
-          fi
           mkdir -p /tmp/build-26dic assets/css
           cd /tmp/build-26dic
           npm init -y > /dev/null
           npm install --no-save tailwindcss@3.4.17 sharp@0.33.5 > /dev/null
           cd "$GITHUB_WORKSPACE"
-          node scripts/build-perf-26dic.mjs
+          if [ ! -f "assets/images/cod/bolsas/hero-800.webp" ]; then
+            node scripts/build-perf-26dic.mjs
+          else
+            echo "WebP posters already exist; recompiling Tailwind CSS only."
+          fi
           printf "module.exports={content:['%s/*.html','%s/assets/js/*.js'],theme:{extend:{}},plugins:[]};\n" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" > /tmp/build-26dic/tailwind.config.cjs
           printf "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n" > /tmp/build-26dic/input.css
           /tmp/build-26dic/node_modules/.bin/tailwindcss -c /tmp/build-26dic/tailwind.config.cjs -i /tmp/build-26dic/input.css -o assets/css/tailwind-compiled.min.css --minify
           wc -c assets/css/tailwind-compiled.min.css
-          node scripts/guardia-credenciales.mjs
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/css/tailwind-compiled.min.css assets/js/cod-landing.js assets/images/cod/*/hero-800.webp assets/images/cod/*/thumb-600.webp *.html
-          git commit -m "build(perf): compilar Tailwind estatico y posters WebP <80KB"
-          git push origin HEAD:feat/perf-26dic
+          CHANGED=$(git status --porcelain assets/ *.html)
+          if [ -n "$CHANGED" ]; then
+            node scripts/guardia-credenciales.mjs
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/css/tailwind-compiled.min.css
+            if [ -f "assets/images/cod/bolsas/hero-800.webp" ]; then
+              git add assets/js/cod-landing.js assets/images/cod/*/hero-800.webp assets/images/cod/*/thumb-600.webp *.html
+            fi
+            git commit -m "build(perf): recompilar Tailwind estatico actualizado"
+            git push origin HEAD:feat/perf-26dic
+          else
+            echo "No asset changes after Tailwind recompile; skipping commit."
+          fi
 
-      - name: Step B - Wait for Vercel Preview alias to serve compiled CSS & WebP posters
+      - name: Step B - Wait for Vercel Preview alias to serve compiled CSS & deferred video HTML
         run: |
           BASE="https://kivaneli-git-feat-perf-26dic-architect-project.vercel.app"
           for i in $(seq 1 48); do
             TS=$(date +%s%N)
-            CSS_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/assets/css/tailwind-compiled.min.css?_cb=$TS" || true)
+            CSS_BODY=$(curl -s "$BASE/assets/css/tailwind-compiled.min.css?_cb=$TS" || true)
+            CSS_HAS_TRACKING=$(echo "$CSS_BODY" | grep -c "tracking-normal" || true)
+            HTML_BODY=$(curl -s "$BASE/espejo?_cb=$TS" || true)
+            HTML_HAS_DEFERRED=$(echo "$HTML_BODY" | grep -c "data-src=" || true)
+            HTML_HAS_SHORT_LABEL=$(echo "$HTML_BODY" | grep -c "Espejo LED · Envío 24h" || true)
             IMG_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/assets/images/cod/espejo/hero-800.webp?_cb=$TS" || true)
-            if [ "$CSS_CODE" = "200" ] && [ "$IMG_CODE" = "200" ]; then
-              echo "Preview is live with compiled Tailwind + WebP (attempt $i)."
+            if [ "$CSS_HAS_TRACKING" -ge 1 ] && [ "$HTML_HAS_DEFERRED" -ge 1 ] && [ "$HTML_HAS_SHORT_LABEL" -ge 1 ] && [ "$IMG_CODE" = "200" ]; then
+              echo "Preview is live with updated CSS + deferred MP4 + short label (attempt $i)."
               break
             fi
-            echo "Waiting for Vercel Preview feat/perf-26dic (attempt $i/48): css=$CSS_CODE img=$IMG_CODE"
+            echo "Waiting for Vercel Preview feat/perf-26dic (attempt $i/48): css=$CSS_HAS_TRACKING deferred=$HTML_HAS_DEFERRED label=$HTML_HAS_SHORT_LABEL img=$IMG_CODE"
             sleep 5
             if [ "$i" -eq 48 ]; then
               echo "ERROR: Timed out waiting for Vercel Preview feat/perf-26dic"

@@ -95,10 +95,14 @@ async function main() {
           const trust = document.getElementById('kivHeroTrustBlock');
           const waInline = document.querySelector('#kivHeroTrustBlock a[href*="wa.me/34623550119"]');
           const preload = document.querySelector('link[rel="preload"][as="image"]');
+          const sub = document.querySelector('.kiv-card .text-emerald-800.truncate');
           return {
             horizontalOverflow: document.documentElement.scrollWidth - window.innerWidth,
             hasIaLabel: /Presentaci[oó]n ilustrativa \(IA\)/i.test(document.body.innerText || ''),
             preloadHref: preload ? preload.getAttribute('href') : null,
+            subLabelText: sub ? sub.textContent.trim() : null,
+            subLabelTruncated: sub ? (sub.scrollWidth > sub.clientWidth + 1) : false,
+            heroVideoDeferred: !!(video && video.querySelector('source[data-src]')),
             bannerRect: rectOf(banner),
             stickyRect: rectOf(sticky),
             videoRect: rectOf(video),
@@ -122,6 +126,7 @@ async function main() {
         if (!metrics.preloadHref || !metrics.preloadHref.endsWith('.webp')) failures.push(`${slug}@${key}: hero preload is not .webp (${metrics.preloadHref})`);
         if (heroPreloadBytes == null || heroPreloadBytes >= 81920) failures.push(`${slug}@${key}: hero preload bytes=${heroPreloadBytes} (expected < 81920)`);
         if (metrics.hasIaLabel) failures.push(`${slug}@${key}: IA caption still visible`);
+        if (metrics.subLabelTruncated) failures.push(`${slug}@${key}: sub-label truncated ("${metrics.subLabelText}")`);
         if (metrics.horizontalOverflow > 2) failures.push(`${slug}@${key}: horizontalOverflow=${metrics.horizontalOverflow}px`);
 
         const bannerTop = metrics.bannerRect ? metrics.bannerRect.y : h;
