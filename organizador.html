@@ -19,11 +19,11 @@
   <meta name="msvalidate.01" content="PEGAR_CODIGO_BING_AQUI">
   -->
   <link rel="icon" type="image/svg+xml" href="/favicon-tienda.svg">
-  <link rel="preload" as="image" href="/assets/images/cod/organizador/imagen-1-hero.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="/assets/images/cod/organizador/hero-800.webp" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/css/tailwind-compiled.min.css">
   <link rel="stylesheet" href="/assets/css/kivaneli-store.css">
   <script type="application/ld+json">
 {
@@ -175,59 +175,90 @@
   <main id="landingMainContent" class="hero-canvas">
 
     <!-- HERO -->
-    <section id="top" class="max-w-5xl mx-auto px-4 pt-6 pb-8 md:py-12">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+    <section id="top" class="max-w-5xl mx-auto px-4 pt-2.5 pb-5 md:py-12">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-8 items-center">
 
-        <div class="md:col-span-7 md:order-2 space-y-4">
-          <div class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-800 text-[11px] font-bold px-3 py-1 rounded-full shadow-sm">
+        <!-- Child 1: Category Pill + Headline (+ Desktop Copy) -->
+        <div class="order-1 md:col-span-7 md:col-start-6 md:row-start-1 space-y-1.5 md:space-y-4">
+          <div class="inline-flex items-center gap-1.5 md:gap-2 bg-white border border-slate-200 text-slate-800 text-[10.5px] md:text-[11px] font-bold px-2.5 md:px-3 py-0.5 md:py-1 rounded-full shadow-sm">
             <span class="pulse-dot"></span>
             <span>Belleza · Orden en tocador</span>
             <span class="text-slate-300">•</span>
             <span class="text-emerald-700">Stock en España</span>
           </div>
 
-          <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-[#0E1116] leading-[1.06]">
+          <h1 class="font-display text-[19px] sm:text-4xl md:text-5xl font-extrabold text-[#0E1116] leading-[1.13] md:leading-[1.06]">
             Tu maquillaje y brochas <span class="text-[#C2410C]">siempre ordenados y a la vista</span>
           </h1>
 
-          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+          <p class="hidden md:block text-slate-600 text-base leading-relaxed">
             Organizador compacto de acrílico transparente con 2 cajones con base antideslizante y bandeja superior de varios compartimentos. Encuentra cada labial, brocha o joya al instante sin revolver el cajón.
           </p>
+        </div>
 
-          <!-- Trust Strip visible WITHOUT scroll on mobile -->
-          <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-slate-800">
+        <!-- Child 2: Product Visual (Mobile: video + product photo side-by-side above the fold; Desktop: tall 9:16 video) -->
+        <div class="order-2 md:col-span-5 md:col-start-1 md:row-start-1 md:row-span-2 flex flex-col items-center">
+          <div id="kivHeroVisual" class="w-full grid grid-cols-2 gap-2 md:block md:w-auto">
+            <div class="video-stage relative w-full h-[178px] sm:h-[205px] md:h-auto md:max-w-[320px] md:aspect-[9/16] rounded-2xl md:rounded-[30px] overflow-hidden bg-[#0E1116]">
+              <video id="heroProductVideo" class="w-full h-full object-cover" autoplay muted loop playsinline controls preload="none" poster="/assets/images/cod/organizador/hero-800.webp">
+                <source data-src="/assets/videos/cod/organizador-principal.mp4" type="video/mp4">
+              </video>
+              <button type="button" id="heroVideoSoundBtn" class="absolute top-2 right-2 md:top-3 md:right-3 bg-slate-950/80 hover:bg-slate-950 text-white text-[10px] md:text-[11px] font-bold px-2 py-1 md:px-3 md:py-1.5 rounded-full backdrop-blur border border-white/20 transition">
+                🔇 Sonido
+              </button>
+            </div>
+            <a href="#pedido-cod" class="md:hidden h-[178px] sm:h-[205px] rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-sm flex flex-col justify-between p-1.5">
+              <img src="/assets/images/cod/organizador/thumb-600.webp" alt="Organizador de maquillaje acrílico transparente con 2 cajones" class="w-full h-[144px] sm:h-[170px] object-contain" fetchpriority="high">
+              <span class="block text-center text-[10px] font-bold text-slate-700 bg-slate-50 rounded-lg py-0.5 px-1 truncate">19×11,2×16 cm · 2 cajones</span>
+            </a>
+          </div>
+          <p class="hidden md:block text-[11px] text-slate-500 mt-2.5 text-center">Medidas: 19 × 11,2 × 16 cm · Acrílico transparente con 2 cajones</p>
+        </div>
+
+        <!-- Child 3: Price + Primary CTA + Trust Strip + Direct WhatsApp Elisabet -->
+        <div class="order-3 md:col-span-7 md:col-start-6 md:row-start-2 space-y-2 md:space-y-4">
+          <!-- Desktop 3-box trust strip (preserved for desktop 72/72) -->
+          <div class="hidden md:grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-slate-800">
             <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm">🚚 24h Península<br><span class="font-normal text-slate-500 text-[10px]">48–72h Baleares</span></div>
             <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm">💶 0 € hoy COD<br><span class="font-semibold text-emerald-700 text-[10px]">o -2 € tarjeta</span></div>
             <div class="bg-white rounded-2xl p-2.5 border border-slate-200/80 shadow-sm">🛡️ 14 días / 2 años<br><span class="font-normal text-slate-500 text-[10px]">Devolución y garantía</span></div>
           </div>
 
-          <!-- Elevated Price + Primary CTA Box -->
-          <div class="kiv-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">1 Organizador 2 Cajones · Envío incluido</div>
-              <div class="flex items-baseline gap-2.5 mt-0.5">
-                <span class="text-3xl font-black text-[#0E1116] num-tabular">34,99 €</span>
-                <span class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">32,99 € con tarjeta</span>
+          <div class="kiv-card rounded-2xl p-2.5 sm:p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold uppercase tracking-normal sm:tracking-wider text-emerald-800 truncate">2 Cajones · Envío 24h</div>
+                <div class="flex items-baseline flex-wrap gap-x-1.5 gap-y-0.5 mt-0.5">
+                  <span class="text-2xl sm:text-3xl font-black text-[#0E1116] num-tabular leading-none">34,99 €</span>
+                  <span class="text-[10px] sm:text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap">32,99 € tarj.</span>
+                </div>
               </div>
-              <p class="text-xs text-slate-500 mt-1">Sin registro · Seguimiento directo al confirmar.</p>
+              <a href="#pedido-cod" class="cta-primary cta-shimmer shrink-0 text-center font-extrabold text-xs sm:text-sm px-3.5 sm:px-6 py-2.5 sm:py-3.5 rounded-xl whitespace-nowrap">
+                Pedir 0 € hoy →
+              </a>
             </div>
-            <a href="#pedido-cod" class="cta-primary cta-shimmer w-full sm:w-auto text-center font-extrabold text-sm px-6 py-4 rounded-xl">
-              ELEGIR MI PACK →
-            </a>
-          </div>
-        </div>
 
-        <!-- Vertical Video Column -->
-        <div class="md:col-span-5 md:order-1 flex flex-col items-center">
-          <div class="video-stage relative w-full max-w-[320px] aspect-[9/16] rounded-[30px] overflow-hidden bg-[#0E1116]">
-            <video id="heroProductVideo" class="w-full h-full object-cover" autoplay muted loop playsinline controls preload="metadata" poster="/assets/images/cod/organizador/imagen-1-hero.jpg">
-              <source src="/assets/videos/cod/organizador-principal.mp4" type="video/mp4">
-            </video>
-            <button type="button" id="heroVideoSoundBtn" class="absolute top-3 right-3 bg-slate-950/80 hover:bg-slate-950 text-white text-[11px] font-bold px-3 py-1.5 rounded-full backdrop-blur border border-white/20 transition">
-              🔇 Activar sonido
-            </button>
+            <!-- Mejora #3: 3-step COD GLS + Elisabet WhatsApp visible even with cookie banner open -->
+            <div id="kivHeroTrustBlock" class="pt-2 border-t border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between gap-1 font-bold text-slate-800 text-[10px] sm:text-xs whitespace-nowrap">
+                <span>1️⃣ Confirmas 0 €</span>
+                <span class="text-slate-300">→</span>
+                <span>2️⃣ GLS 24h</span>
+                <span class="text-slate-300">→</span>
+                <span>3️⃣ Pagas al recibir</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-600">
+                <span class="truncate">🛡️ 14 días · 2 años garantía</span>
+                <a href="https://wa.me/34623550119?text=Hola%20Elisabet%2C%20tengo%20una%20duda%20sobre%20el%20Organizador%20de%20Maquillaje%20en%20Kivaneli" target="_blank" rel="noopener" class="kiv-inline-wa inline-flex items-center gap-1 font-extrabold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+                  <span>💬</span><span>WhatsApp 623 550 119</span>
+                </a>
+              </div>
+            </div>
           </div>
-          <p class="text-[11px] text-slate-500 mt-2.5 text-center">Presentación ilustrativa (IA) · Toca para activar el sonido</p>
+
+          <p class="md:hidden text-slate-600 text-xs leading-relaxed pt-1">
+            Organizador compacto de acrílico transparente con 2 cajones con base antideslizante y bandeja superior de varios compartimentos. Encuentra cada labial, brocha o joya al instante sin revolver el cajón.
+          </p>
         </div>
 
       </div>
@@ -533,7 +564,7 @@
             </div>
             <div>
               <label for="codProvince" class="block text-xs font-bold text-slate-700 mb-1">Provincia *</label>
-              <select id="codProvince" required class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-base md:text-sm bg-white focus:border-[#0E1116] outline-none">
+              <select id="codProvince" required autocomplete="address-level1" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-base md:text-sm bg-white focus:border-[#0E1116] outline-none">
                 <option value="">Selecciona provincia</option>
               </select>
             </div>

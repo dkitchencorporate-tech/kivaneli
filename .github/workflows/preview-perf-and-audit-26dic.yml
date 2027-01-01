@@ -1,0 +1,107 @@
+name: Build Perf (Tailwind + WebP), Playwright & Lighthouse (26/12)
+
+on:
+  push:
+    branches:
+      - feat/perf-26dic
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_and_audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout feat/perf-26dic
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Step A - Compile Tailwind CSS & optimize hero posters WebP (<80 KB) if needed
+        run: |
+          mkdir -p /tmp/build-26dic assets/css
+          cd /tmp/build-26dic
+          npm init -y > /dev/null
+          npm install --no-save tailwindcss@3.4.17 sharp@0.33.5 > /dev/null
+          cd "$GITHUB_WORKSPACE"
+          if [ ! -f "assets/images/cod/bolsas/hero-800.webp" ]; then
+            node scripts/build-perf-26dic.mjs
+          else
+            echo "WebP posters already exist; recompiling Tailwind CSS only."
+          fi
+          printf "module.exports={content:['%s/*.html','%s/assets/js/*.js'],theme:{extend:{}},plugins:[]};\n" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" > /tmp/build-26dic/tailwind.config.cjs
+          printf "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n" > /tmp/build-26dic/input.css
+          /tmp/build-26dic/node_modules/.bin/tailwindcss -c /tmp/build-26dic/tailwind.config.cjs -i /tmp/build-26dic/input.css -o assets/css/tailwind-compiled.min.css --minify
+          wc -c assets/css/tailwind-compiled.min.css
+          CHANGED=$(git status --porcelain assets/ *.html)
+          if [ -n "$CHANGED" ]; then
+            node scripts/guardia-credenciales.mjs
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/css/tailwind-compiled.min.css
+            if [ -f "assets/images/cod/bolsas/hero-800.webp" ]; then
+              git add assets/js/cod-landing.js assets/images/cod/*/hero-800.webp assets/images/cod/*/thumb-600.webp *.html
+            fi
+            git commit -m "build(perf): recompilar Tailwind estatico actualizado"
+            git push origin HEAD:feat/perf-26dic
+          else
+            echo "No asset changes after Tailwind recompile; skipping commit."
+          fi
+
+      - name: Step B - Wait for Vercel Preview alias to serve compiled CSS & deferred video HTML
+        run: |
+          BASE="https://kivaneli-git-feat-perf-26dic-architect-project.vercel.app"
+          for i in $(seq 1 48); do
+            TS=$(date +%s%N)
+            CSS_BODY=$(curl -s "$BASE/assets/css/tailwind-compiled.min.css?_cb=$TS" || true)
+            CSS_HAS_TRACKING=$(echo "$CSS_BODY" | grep -c "tracking-normal" || true)
+            HTML_BODY=$(curl -s "$BASE/espejo?_cb=$TS" || true)
+            HTML_HAS_DEFERRED=$(echo "$HTML_BODY" | grep -c "data-src=" || true)
+            HTML_HAS_SHORT_LABEL=$(echo "$HTML_BODY" | grep -c "Espejo LED · Envío 24h" || true)
+            IMG_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/assets/images/cod/espejo/hero-800.webp?_cb=$TS" || true)
+            if [ "$CSS_HAS_TRACKING" -ge 1 ] && [ "$HTML_HAS_DEFERRED" -ge 1 ] && [ "$HTML_HAS_SHORT_LABEL" -ge 1 ] && [ "$IMG_CODE" = "200" ]; then
+              echo "Preview is live with updated CSS + deferred MP4 + short label (attempt $i)."
+              break
+            fi
+            echo "Waiting for Vercel Preview feat/perf-26dic (attempt $i/48): css=$CSS_HAS_TRACKING deferred=$HTML_HAS_DEFERRED label=$HTML_HAS_SHORT_LABEL img=$IMG_CODE"
+            sleep 5
+            if [ "$i" -eq 48 ]; then
+              echo "ERROR: Timed out waiting for Vercel Preview feat/perf-26dic"
+              exit 1
+            fi
+          done
+
+      - name: Step C - Install Playwright & Lighthouse CLI in /tmp/pw-26dic
+        run: |
+          mkdir -p /tmp/pw-26dic /tmp/audit-26dic-out
+          cd /tmp/pw-26dic
+          npm init -y > /dev/null
+          npm install --no-save playwright@1.49.1 lighthouse@12.2.1 > /dev/null
+          npx playwright install --with-deps chromium
+
+      - name: Step D - Run Playwright Antes/Despues renders (6 landings) & checkout checks
+        env:
+          PROD_BASE_URL: https://kivaneli.es
+          PREVIEW_BASE_URL: https://kivaneli-git-feat-perf-26dic-architect-project.vercel.app
+          AUDIT_OUT_DIR: /tmp/audit-26dic-out
+        run: node scripts/audit-conversion-and-lcp-26dic.mjs
+
+      - name: Step E - Run Lighthouse Mobile Antes (kivaneli.es) vs Despues (Preview)
+        if: always()
+        env:
+          PROD_BASE_URL: https://kivaneli.es
+          PREVIEW_BASE_URL: https://kivaneli-git-feat-perf-26dic-architect-project.vercel.app
+          AUDIT_OUT_DIR: /tmp/audit-26dic-out
+        run: |
+          CHROME=$(node -e "console.log(require('/tmp/pw-26dic/node_modules/playwright').chromium.executablePath())")
+          CHROME_PATH="$CHROME" node scripts/run-lighthouse-26dic.mjs
+
+      - name: Step F - Upload Antes/Despues renders, Playwright & Lighthouse report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditoria-mejoras-26dic
+          path: /tmp/audit-26dic-out
+          retention-days: 14
